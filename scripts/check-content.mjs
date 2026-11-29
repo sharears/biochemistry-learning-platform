@@ -6,6 +6,8 @@ import {moleculeGraphs} from '../src/amino/moleculeGraphs.js';
 import {parts,chapters,pathwayCatalog,metabolicCategories} from '../src/courseCatalog.js';
 import {biomoleculeLessons,chapterIntroductions} from '../src/biomolecules/biomoleculeLessons.js';
 import {waterLessons,waterIntroduction} from '../src/water/waterLessons.js';
+import {calculateSolution,solutionKinds,DEFAULT_STEPS} from '../src/water/solutionCalculators.js';
+import {PH_STOPS,phIndicatorColor,PH_GRADIENT,phChipStyle} from '../src/water/phIndicator.js';
 import {acidPairs,acidSpecies,bufferSystems,bufferTargetRatio,hendersonPH,strongAcidPH,bufferPH,bufferSeries,saltBridgeExample,KW_25C} from '../src/water/waterChemistry.js';
 import {readFileSync} from 'node:fs';
 import {glycolysis,sumEnergy} from '../src/metabolism/pathways.js';
@@ -250,7 +252,11 @@ for(let i=0;i<dilutionSeries.length;i++){
 }
 assert(Math.abs(strongAcidPH(1e-8)-6.978)<.002,'At 10^-8 M water matters: pH near 6.98, not 8');
 assert(Math.abs(strongAcidPH(1e-10)-6.99978)<.0003,'At 10^-10 M pH approaches 7 from below');
-assert(waterUI.includes('HCL_DILUTION_STEPS')&&waterUI.includes('<HClDilutionPlot'),'Strong-acid calculator needs dilution controls and its graph');
+const phCalcUI=readFileSync(new URL('../src/water/PHCalculator.jsx',import.meta.url),'utf8');
+assert(waterUI.includes('<PHCalculator/>'),'Chapter 2 must render the modular calculator');
+assert(phCalcUI.includes('<HClDilutionPlot'),'Preserve existing HCl dilution visualization');
+assert(phCalcUI.includes('<OtherDilutionPlot'),'Other acid/base modules need visualizations');
+assert(phCalcUI.includes('parseCustom(custom)')&&phCalcUI.includes('inputMode="decimal"'),'Allow custom concentration and scientific notation');
 const dilutionUI=readFileSync(new URL('../src/water/HClDilutionPlot.jsx',import.meta.url),'utf8');
 assert(dilutionUI.includes('KW_25C/h')&&dilutionUI.includes('water autoionization'),'Graph must explain water-derived H+');
 
@@ -275,3 +281,50 @@ const hisAt5=saltBridgeExample(5,.01),hisAt8=saltBridgeExample(8,.15);
 assert(hisAt5.hisProtonated>.9&&hisAt8.hisProtonated<.02,'pH affects histidinium protonation');
 assert(hisAt5.debyeLengthNm>hisAt8.debyeLengthNm,'Electrostatic screening length decreases with ionic strength');
 console.log('Chapter 2 checks passed: 4 detailed topics, 20 learning stages, 16 questions, acid/base equilibria, buffer titration and noncovalent interactions.');
+
+
+/* Four pH modules: mass and charge balance, dilution, universal-indicator colors. */
+assert.deepEqual(Object.keys(solutionKinds),['strong-acid','strong-base','weak-acid','weak-base']);
+assert.equal(DEFAULT_STEPS.at(-1)[0],'0','Pure-water preset must be available');
+assert(DEFAULT_STEPS.some(([c])=>Number(c)===1e-8),'Extreme-dilution checkpoint');
+for(const kind of Object.keys(solutionKinds)){
+ const values=[1,.1,.01,.001,1e-5,1e-6,1e-7,1e-8,1e-9,1e-12,1e-14,0];
+ let last=null;
+ for(const c of values){
+  const r=calculateSolution(kind,c);
+  assert(Number.isFinite(r.ph)&&r.ph>=0&&r.ph<=14,'Finite pH in 0..14 for '+kind+' '+c);
+  assert(Math.abs(r.H*r.OH-KW_25C)<1e-19,'Water ion product should be conserved');
+  if(c===0)assert(Math.abs(r.ph-7)<1e-7,'Pure water should be neutral');
+  if(kind.endsWith('acid'))assert(r.ph<=7+1e-8,'Acid-only water should not become basic');
+  else assert(r.ph>=7-1e-8,'Base-only water should not become acidic');
+  if(last!==null){
+   if(kind.endsWith('acid'))assert(r.ph>=last-1e-8,'Acid dilutes toward neutrality');
+   else assert(r.ph<=last+1e-8,'Base dilutes toward neutrality');
+  }
+  last=r.ph;
+  if(kind==='strong-acid')assert(Math.abs(r.H-r.OH-c)<1e-9,'Strong acid charge balance');
+  if(kind==='strong-base')assert(Math.abs(r.OH-r.H-c)<1e-9,'Strong base charge balance');
+  if(kind==='weak-acid')assert(Math.abs(r.H-r.OH-r.ionizedM)<1e-9,'Weak acid mass/charge balance');
+  if(kind==='weak-base')assert(Math.abs(r.OH-r.H-r.ionizedM)<1e-9,'Weak base mass/charge balance');
+  if(r.ionizedFraction!==null)assert(r.ionizedFraction>=0&&r.ionizedFraction<=1,'Ionized fraction must be a probability');
+ }
+}
+assert(Math.abs(calculateSolution('strong-acid',.01).ph-2)<.001);
+assert(Math.abs(calculateSolution('strong-base',.01).ph-12)<.001);
+assert(Math.abs(calculateSolution('weak-acid',.01).ph-3.39)<.03,'0.01 M acetic acid pH near 3.39');
+assert(Math.abs(calculateSolution('weak-base',.01).ph-10.62)<.03,'0.01 M ammonia pH near 10.62');
+assert(Math.abs(calculateSolution('strong-base',1e-8).ph-7.022)<.002,'10^-8 M NaOH includes water');
+assert(Math.abs(calculateSolution('weak-acid',1e-8).ph-6.978)<.002,'10^-8 M acetic acid includes water');
+assert(calculateSolution('weak-acid',.01).ionizedFraction<.1);
+assert(calculateSolution('weak-base',.01).ionizedFraction<.1);
+for(const invalid of [-1,1.01,NaN,Infinity])assert.throws(()=>calculateSolution('strong-acid',invalid));
+assert.throws(()=>calculateSolution('not-a-kind',.1));
+assert.equal(PH_STOPS.length,11,'Same 11 pH indicator stops as amino acids');
+assert.equal(phIndicatorColor(0),'#d83a3a');
+assert.equal(phIndicatorColor(7),'#39a94d');
+assert.equal(phIndicatorColor(14),'#903da7');
+assert.equal(PH_GRADIENT.includes('#39a94d'),true);
+assert.equal(phChipStyle(7).backgroundColor,'#39a94d');
+assert(phCalcUI.includes('PHColorLegend')&&phCalcUI.includes('PHBadge'),'Calculated pH must use indicator scale');
+assert(waterUI.includes('<PHGradientRange')&&waterUI.includes('phChipStyle(currentPH)'),'pH sliders and buffer output must use indicator scale');
+console.log('Four-module pH checks passed: strong/weak acid/base, preset and custom input, water correction, concentration graphs, and universal pH scale.');

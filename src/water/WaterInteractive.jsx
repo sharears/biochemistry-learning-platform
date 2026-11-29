@@ -3,7 +3,8 @@ import {
  acidPairs,acidSpecies,strongAcidPH,bufferSystems,bufferTargetRatio,
  hendersonPH,bufferPH,bufferSeries,saltBridgeExample
 } from './waterChemistry.js';
-import HClDilutionPlot,{HCL_DILUTION_STEPS} from './HClDilutionPlot.jsx';
+import PHCalculator,{PHBadge,PHGradientRange,PHColorLegend} from './PHCalculator.jsx';
+import {phChipStyle,phIndicatorColor,PH_STOPS} from './phIndicator.js';
 import './water.css';
 
 const percent=v=>(100*v).toFixed(1)+'%';
@@ -103,17 +104,17 @@ function PopulationBar({acid,base,acidName,baseName}){
  </div>;
 }
 function AcidBaseExplorer(){
- const [selected,setSelected]=useState('acetate'),[ph,setPH]=useState(7),[acidM,setAcidM]=useState('.01');
+ const [selected,setSelected]=useState('acetate'),[ph,setPH]=useState(7);
  const pair=acidPairs[selected],state=acidSpecies(ph,pair.pKa);
- const strongPH=strongAcidPH(Number(acidM));
  return <section className="bm-lab wa-lab">
   <span className="aa-label">ACID–BASE EQUILIBRIUM LAB</span><h3>How does pH change protonation?</h3>
   <div className="wa-controls"><label>Conjugate acid/base pair
     <select value={selected} onChange={e=>setSelected(e.target.value)}>{Object.entries(acidPairs).map(([k,v])=><option value={k} key={k}>{v.name}</option>)}</select>
-   </label><label>pH checkpoint<button className="wa-secondary" onClick={()=>setPH(pair.pKa)}>Set pH = pKa ({pair.pKa.toFixed(2)})</button></label></div>
-  <label className="wa-slider-label" htmlFor="wa-acid-ph">Solution pH <strong>{ph.toFixed(1)}</strong></label>
-  <input className="wa-slider" type="range" min="0" max="14" step=".1" id="wa-acid-ph" value={ph} onChange={e=>setPH(Number(e.target.value))}/>
+   </label><label>pH checkpoint<button className="wa-secondary" onClick={()=>setPH(pair.pKa)} style={{...phChipStyle(pair.pKa),borderColor:'#52685a'}}>Set pH = pKa ({pair.pKa.toFixed(2)})</button></label></div>
+  <div className="wa-ph-readout"><label className="wa-slider-label" htmlFor="wa-acid-ph">Solution pH</label><PHBadge ph={ph} small label="Selected pH"/></div>
+  <PHGradientRange value={ph} onChange={setPH} id="wa-acid-ph"/>
   <div className="wa-range-hints"><span>Strongly acidic</span><span>Neutral (7)</span><span>Strongly basic</span></div>
+  <PHColorLegend/>
   <div className="wa-equilibrium-diagram" aria-label="Two-state acid dissociation equilibrium">
    <div><small>Protonated form (acid)</small><strong>{pair.acid}</strong></div><span className="wa-equilibrium-arrow">⇌<small>− H⁺ / + H⁺</small></span>
    <div><small>Deprotonated form (base)</small><strong>{pair.base}</strong></div>
@@ -124,19 +125,8 @@ function AcidBaseExplorer(){
   <div className="bm-insight"><strong>Henderson–Hasselbalch calculation</strong>
    <p>pH = pKa + log₁₀([base]/[acid]). Here, [base]/[acid] = 10<sup>({ph.toFixed(2)} − {pair.pKa.toFixed(2)})</sup> = <b>{ratioLabel(state.ratio)}</b>.
     {' '}At this pH, the {state.predominant==='equal'?'two forms are equally populated':state.predominant==='acid'?'protonated acid predominates':'deprotonated base predominates'}.</p></div>
-  <div className="wa-sub-lab"><span className="aa-label">STRONG-ACID pH CALCULATOR</span><h4>Why HCl dilution approaches pH 7</h4>
-   <p>Explore the effect of diluting HCl. The correct calculation includes hydrogen ions from water, so pH moves toward 7 rather than becoming basic.</p>
-   <div className="wa-controls"><label>HCl analytical concentration
-     <select value={acidM} onChange={e=>setAcidM(e.target.value)}>
-      {HCL_DILUTION_STEPS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
-     </select>
-    </label><div className="wa-big-number"><small>CALCULATED pH</small><strong>{strongPH.toFixed(2)}</strong></div></div>
-   <label className="wa-slider-label" htmlFor="wa-hcl-dilution">Dilute the acid <strong>{Number(acidM)===0?'Pure water':Number(acidM).toExponential(1)+' M'}</strong></label>
-   <input className="wa-slider" id="wa-hcl-dilution" type="range" min="0" max={HCL_DILUTION_STEPS.length-1} step="1" value={HCL_DILUTION_STEPS.findIndex(([value])=>value===acidM)} onChange={e=>setAcidM(HCL_DILUTION_STEPS[Number(e.target.value)][0])} aria-label="Dilute hydrochloric acid from 0.1 molar to pure water"/>
-   <div className="wa-range-hints"><span>More concentrated HCl</span><span>More dilute → pure water</span></div>
-   <HClDilutionPlot concentrationM={Number(acidM)}/>
-  </div>
-  <p className="bm-disclaimer">The population slider specifies a solution pH; it does not predict the pH obtained by dissolving an arbitrary quantity of weak acid. The strong-acid example assumes ideal dilute water near 25 °C, pKw ≈ 14, and no other solutes.</p>
+  <div className="wa-sub-lab"><PHCalculator/></div>
+  <p className="bm-disclaimer">The protonation slider specifies a solution pH; it does not predict the pH obtained by dissolving an arbitrary amount of weak acid. The four calculator modules model isolated solutions with explicitly stated assumptions.</p>
  </section>;
 }
 
@@ -149,12 +139,15 @@ function TitrationCurve({options,ratio,totalM,selectedDose,selectedPH}){
  const ticks=[0,2,4,6,8,10,12,14];
  return <div className="wa-curve">
   <svg viewBox="0 0 680 316" className="bm-wide-svg" role="img" aria-label={'Buffer titration curve; selected pH '+selectedPH.toFixed(2)+' after '+selectedDose.toFixed(1)+' millimolar strong acid or base'}>
+   <defs><linearGradient id="wa-titration-ph" x1="0" y1={y(14)} x2="0" y2={y(0)} gradientUnits="userSpaceOnUse">
+    {PH_STOPS.slice().reverse().map(([p,c])=><stop key={p} offset={(14-p)/14*100+'%'} stopColor={c}/>)}
+   </linearGradient></defs>
    <rect x="56" y="45" width="582" height="215" rx="7" fill="#fff" stroke="#d3e4d9"/>
    {ticks.map(t=><g key={t}><line x1="56" y1={y(t)} x2="638" y2={y(t)} stroke="#e6efe9" strokeWidth="1"/><text x="44" y={y(t)+4} textAnchor="end" fontSize="12" fill="#638875">{t}</text></g>)}
    <line x1={x(0)} y1="45" x2={x(0)} y2="260" stroke="#94bca6" strokeDasharray="5 5" strokeWidth="2"/>
-   <path d={path} stroke="#258263" strokeWidth="3.7" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
+   <path d={path} stroke="url(#wa-titration-ph)" strokeWidth="3.7" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
    <line x1={x(selectedDose)} y1={y(selectedPH)} x2={x(selectedDose)} y2="260" stroke="#b27e45" strokeDasharray="5 5" strokeWidth="2.2"/>
-   <circle cx={x(selectedDose)} cy={y(selectedPH)} r="7" fill="#b27e45" stroke="white" strokeWidth="2.5"/>
+   <circle cx={x(selectedDose)} cy={y(selectedPH)} r="7" fill={phIndicatorColor(selectedPH)} stroke="white" strokeWidth="2.5"/>
    <text x="55" y="28" fontSize="14" fontWeight="800" fill="#547c69">pH</text>
    <text x="56" y="277" fontSize="12" fill="#668777">−{span.toFixed(0)}</text><text x={x(0)} y="277" fontSize="12" textAnchor="middle" fill="#668777">0</text>
    <text x="638" y="277" fontSize="12" textAnchor="end" fill="#668777">+{span.toFixed(0)}</text>
@@ -184,21 +177,23 @@ function BufferExplorer(){
   </label><div className="wa-target"><span>Required [base]/[acid] ≈ <strong>{ratioLabel(recommended)} : 1</strong></span>
    <button className="wa-secondary" onClick={setTargetRatio}>Use ratio for target pH</button>
   </div></div>
+  <div className="wa-ph-target-preview"><PHBadge ph={target} small label="Target pH"/></div>
   {!inRange&&<p className="wa-warning">This target is more than one pH unit from the selected buffer pKa; choose a better-matched buffer for substantial capacity. The ratio control is limited to 0.1–10.</p>}
   <label className="wa-slider-label" htmlFor="wa-buffer-ratio">Base : acid concentration ratio <strong>{ratio.toFixed(2)} : 1</strong></label>
   <input type="range" id="wa-buffer-ratio" className="wa-slider" min=".1" max="10" step=".05" value={ratio} onChange={e=>{setRatio(Number(e.target.value));setDose(0);}}/>
   <div className="wa-range-hints"><span>More conjugate acid</span><span>1 : 1 at pKa</span><span>More conjugate base</span></div>
   <div className="wa-equilibrium-diagram"><div><small>Conjugate acid</small><strong>{p.acid}</strong></div><span className="wa-equilibrium-arrow">⇌<small>H⁺</small></span><div><small>Conjugate base</small><strong>{p.base}</strong></div></div>
   <div className="bm-result-grid wa-three">
-   <div><small>BASELINE pH · BEFORE ADDITION</small><strong>{initialPH.toFixed(2)}</strong></div>
-   <div><small>IDEAL H–H pH</small><strong>{idealPH.toFixed(2)}</strong></div>
+   <div><small>BASELINE pH · BEFORE ADDITION</small><strong className="wa-color-number" style={phChipStyle(initialPH)}>{initialPH.toFixed(2)}</strong></div>
+   <div><small>IDEAL H–H pH</small><strong className="wa-color-number" style={phChipStyle(idealPH)}>{idealPH.toFixed(2)}</strong></div>
    <div><small>SELECTED pKa</small><strong>{p.pKa.toFixed(2)}</strong></div>
   </div>
   <label className="wa-slider-label" htmlFor="wa-buffer-dose">Add strong acid (− HCl) or base (+ NaOH) <strong>{signed(dose)} mM</strong></label>
   <input className="wa-slider" type="range" id="wa-buffer-dose" min={-maxDose} max={maxDose} step="1" value={dose} onChange={e=>setDose(Number(e.target.value))}/>
   <div className="wa-range-hints"><span>HCl added</span><button type="button" onClick={()=>setDose(0)} className="wa-small-reset">Reset addition to 0</button><span>NaOH added</span></div>
-  <div className="wa-buffer-outcome"><div><small>pH AFTER ADDITION</small><strong>{currentPH.toFixed(2)}</strong></div>
+  <div className="wa-buffer-outcome"><div><small>pH AFTER ADDITION</small><strong className="wa-color-number" style={phChipStyle(currentPH)}>{currentPH.toFixed(2)}</strong></div>
    <div><small>CHANGE FROM BASELINE</small><strong>{currentPH-initialPH>=0?'+':''}{(currentPH-initialPH).toFixed(2)} pH units</strong></div></div>
+  <PHColorLegend/>
   <TitrationCurve options={p} ratio={ratio} totalM={totalM} selectedDose={dose} selectedPH={currentPH}/>
   <div className="bm-insight"><strong>Why is the pH changing?</strong><p>
    {dose<0?'Added H⁺ consumes available conjugate base and increases conjugate acid.':dose>0?'Added OH⁻ consumes available conjugate acid and increases conjugate base.':'No strong acid or base is added, so the initial acid/base ratio determines the pH.'}
@@ -270,8 +265,9 @@ function InteractionExplorer(){
   <div className="bm-insight"><strong>{data.heading}</strong><p>{data.note}</p></div>
   {kind==='ionic'&&<>
    <h4 className="wa-subheading">Challenge a model His–Glu ionic contact</h4>
-   <label className="wa-slider-label" htmlFor="wa-ion-ph">pH <strong>{ph.toFixed(1)}</strong></label>
-   <input className="wa-slider" type="range" id="wa-ion-ph" min="3" max="10" step=".1" value={ph} onChange={e=>setPH(Number(e.target.value))}/>
+   <div className="wa-ph-readout"><label className="wa-slider-label" htmlFor="wa-ion-ph">Solution pH</label><PHBadge ph={ph} small label="Selected pH"/></div>
+   <PHGradientRange value={ph} onChange={setPH} id="wa-ion-ph" min={3} max={10}/>
+   <PHColorLegend/>
    <label className="wa-slider-label" htmlFor="wa-salt">Monovalent electrolyte ionic strength <strong>{salt.toFixed(2)} M</strong></label>
    <input className="wa-slider" type="range" id="wa-salt" min=".01" max=".30" step=".01" value={salt} onChange={e=>setSalt(Number(e.target.value))}/>
    <div className="wa-stat-row"><div><small>HisH⁺ FRACTION · pKa 6</small><strong>{percent(status.hisProtonated)}</strong></div>

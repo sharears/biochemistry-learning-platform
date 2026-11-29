@@ -156,3 +156,18 @@ All topics have substantive Learn content, a biochemistry case, an embedded inte
 **Scientific scope:** Numerical tools assume ideal dilute aqueous behavior at roughly 25 °C. Buffer titration uses a two-state monoprotic conjugate-pair mass/charge-balance model at fixed volume, including water autoionization, so it remains mathematically defined after buffer depletion. Phosphate is treated using only its second dissociation, not a complete multi-pKa equilibrium; biological bicarbonate/CO₂ is an open system and is intentionally excluded from this isolated-pair simulation. Schematic interactions and the approximate Debye screening length do not predict real protein binding energies.
 
 Implementation: \`src/water/waterLessons.js\`, \`src/water/waterChemistry.js\`, \`src/water/WaterInteractive.jsx\`, and \`src/water/water.css\`. The existing shared \`src/biomolecules/BiomoleculeChapter.jsx\` layout now also supports Chapter 2. Numerical tests are in \`scripts/check-content.mjs\`.
+
+
+## v0.8 — Chapter 2 four-module pH calculator and indicator colors
+
+Topic 2.2 **Acids, Bases, and pH** now combines a pH-dependent protonation explorer with a **four-module concentration-to-pH calculator**:
+- **Strong acid:** HCl, with the original dilution-versus-pH curve and water-autoionization explanation preserved.
+- **Strong base:** NaOH, with water-corrected hydroxide and hydrogen concentrations, a dilution graph, and a detailed pH/pOH calculation.
+- **Weak acid:** CH₃COOH / acetate, with Ka, equilibrium ionized fraction, and a dilution curve.
+- **Weak base:** NH₃ / NH₄⁺, with Kb, equilibrium protonation fraction, and a dilution curve.
+
+Users select a module tile, choose a preset or enter their **own concentration** from 0 to 1 M, including scientific notation (e.g., \`2.5e-8\`). The pH display, concentration trend, aqueous ionic concentrations, ionization proportions, and equations update immediately. A step-based dilution control is retained. Solutions with no solute (0 M) approach pH 7 at ~25 °C. Simple shortcuts are shown as dashed curves alongside charge-balanced, water-corrected equilibrium calculations and are clearly labeled as approximations.
+
+A common **universal pH indicator color legend**, matching the existing Chapter 4 palette (red acidic → green near pH 7 → purple alkaline), now applies to dynamic pH sliders, numerical pH results, the HCl and other dilution curves, the buffer simulator's baseline/ideal/actual pH readouts and titration curve, and the noncovalent-contact pH slider. These colors are an approximate indicator teaching key, not a prediction of actual solution color without indicator.
+
+The chemistry module \`src/water/solutionCalculators.js\` implements charge/mass-balance roots for the weak species, explicit water autoionization for all four solution classes, and guarded inputs. The reusable React UI is in \`src/water/PHCalculator.jsx\`; the palette is \`src/water/phIndicator.js\`. Chapter 2 teaching text and automated regression checks were updated. In the ideal single-solute model, added acid cannot make water basic and added base cannot make water acidic. All calculations assume an isolated dilute aqueous system at ~25 °C; high concentrations and real samples may require ion-activity and other corrections.

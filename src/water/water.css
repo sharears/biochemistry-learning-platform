@@ -87,3 +87,74 @@
  .wa-dilution-chart{padding:5px 2px 9px}
  .wa-dilution-legend{font-size:10px;gap:6px 12px}
 }
+
+
+/* Chapter 2: universal indicator scale shared with amino-acid pH lab. */
+.wa-ph-readout{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 10px}
+.wa-ph-readout .wa-slider-label{margin:0}
+.wa-ph-chip{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px;border-radius:10px;border:1px solid #0002;min-width:105px;max-width:100%;font-size:11px;box-shadow:0 2px 5px #17382814}
+.wa-ph-chip>span{font-size:11px;font-weight:750}
+.wa-ph-chip>strong{font-size:26px;font-variant-numeric:tabular-nums}
+.wa-ph-chip.small{padding:9px 12px;min-width:0}
+.wa-ph-chip.small strong{font-size:19px}
+.wa-color-number{display:inline-block!important;align-self:flex-start;border-radius:7px;padding:7px 13px;font-size:17px!important;color:inherit;font-variant-numeric:tabular-nums}
+.wa-buffer-outcome .wa-color-number{font-size:24px!important}
+.wa-ph-target-preview{margin:3px 0 12px}
+.wa-indicator-key{margin:14px 0 20px;padding:13px 14px;border:1px solid #d8e7dd;border-radius:10px;background:#fff}
+.wa-indicator-titles{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:11px}
+.wa-indicator-titles strong{font-size:11px;color:#416c56}
+.wa-indicator-titles small{font-size:10px;color:#7b9885}
+.wa-indicator-strip{height:12px;border-radius:999px;border:1px solid #0002}
+.wa-indicator-labels{display:flex;justify-content:space-between;gap:10px;color:#65836d;font-size:10px;margin-top:7px}
+.wa-ph-gradient-slider{-webkit-appearance:none;appearance:none;width:100%;height:12px;border:0;border-radius:999px;margin:12px 0;cursor:pointer}
+.wa-ph-gradient-slider::-webkit-slider-runnable-track{background:transparent;height:12px;border-radius:999px}
+.wa-ph-gradient-slider::-moz-range-track{background:transparent;height:12px;border-radius:999px}
+.wa-ph-gradient-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border:3px solid #fff;border-radius:50%;margin-top:-5px;background:#293d37;box-shadow:0 0 0 1px #425a53,0 2px 4px #0003}
+.wa-ph-gradient-slider::-moz-range-thumb{width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:#293d37;box-shadow:0 0 0 1px #425a53,0 2px 4px #0003}
+.wa-ph-gradient-slider:focus-visible{outline:3px solid #246da2;outline-offset:5px}
+
+/* Four interactive pH modules with independent preset/custom entry. */
+.wa-ph-calculator{max-width:100%;min-width:0}
+.wa-ph-calculator h3{color:#2e644b;font-size:20px;margin:9px 0}
+.wa-calculator-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:19px 0}
+.wa-calculator-tiles button{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:6px;min-height:81px;padding:15px 12px;border-radius:11px;border:1px solid #d1e4d7;background:#fff;color:#2c6a50;text-align:left;cursor:pointer;transition:background .14s,border-color .14s}
+.wa-calculator-tiles button strong{font-size:13px;line-height:1.4}
+.wa-calculator-tiles button span{font-size:11px;opacity:.84}
+.wa-calculator-tiles button.chosen{border-color:#2a8b62;background:#e5f6ec;box-shadow:inset 0 0 0 1px #2a8b62}
+.wa-calculator-tiles button:hover{background:#edf8f0}
+.wa-calculator-tiles button:focus-visible{outline:3px solid #236e92;outline-offset:3px}
+.wa-calculator-inner{border:1px solid #d1e6d9;border-radius:12px;background:#fff;padding:19px;min-width:0}
+.wa-calculator-inner>h4{font-size:18px;color:#2a7152;margin:0 0 6px}
+.wa-calculator-inner>p{font-size:12px;line-height:1.8;color:#64836c}
+.wa-calculator-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 5px}
+.wa-calculator-inputs label{display:flex;min-width:0;flex-direction:column;gap:8px;font-size:12px;font-weight:750;color:#4b7860}
+.wa-calculator-inputs select,.wa-calculator-inputs input{width:100%;min-width:0;max-width:100%;min-height:43px;box-sizing:border-box;background:#fff;color:#255b44;border:1px solid #b7d5c1;border-radius:8px;padding:9px 11px;font:inherit;font-size:13px}
+.wa-calculator-inputs input[aria-invalid=true]{border-color:#b24841;box-shadow:0 0 0 1px #b24841}
+.wa-input-hint{font-size:11px!important;color:#7d9784!important;line-height:1.75!important}
+.wa-input-error{background:#fff2ef;border:1px solid #e6b0a4;border-radius:8px;padding:11px 12px;font-size:12px!important;color:#a3322b!important}
+.wa-calculator-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin:17px 0}
+.wa-calculator-results .wa-ph-chip{flex-direction:column;gap:3px;min-width:0;justify-content:center}
+.wa-calculator-results .wa-ph-chip>strong{font-size:30px}
+.wa-calculator-results>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;border-radius:10px;padding:12px;background:#f6faf7;border:1px solid #d9e9df;min-width:0}
+.wa-calculator-results>div small{color:#779785;font-size:10px;font-weight:750;letter-spacing:.03em}
+.wa-calculator-results>div strong{font-size:16px;color:#2d7453;word-break:break-word;font-variant-numeric:tabular-nums}
+.wa-math-toggle{border:1px solid #97c9a7;border-radius:8px;background:#edf7f1;color:#286c4d;font-weight:750;font-size:12px;cursor:pointer;padding:12px 14px;margin:12px 0}
+.wa-math-toggle:hover{background:#e1f3e7}
+.wa-solution-math{background:#f7fbf8;border:1px solid #d7e8dd;padding:15px 17px;border-radius:10px;margin:0 0 14px;color:#4d755b}
+.wa-solution-math p{line-height:1.9;color:#52775f;font-size:12px}
+.wa-solution-equation{font-size:17px;font-weight:750;color:#246e51;margin-bottom:13px}
+.wa-calculation-values{display:grid;gap:7px;padding:12px 13px;border-radius:8px;background:#fff;border:1px solid #e1ebe2}
+.wa-calculation-values span{font-size:12px;line-height:1.7;color:#587761}
+.wa-calculation-values b{color:#286e4f;font-variant-numeric:tabular-nums}
+.wa-model-note{font-size:11px!important;color:#81988a!important}
+@media(max-width:960px){.wa-calculator-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){
+ .wa-calculator-inner{padding:13px}
+ .wa-calculator-inputs,.wa-calculator-results{grid-template-columns:1fr}
+ .wa-calculator-tiles button{padding:12px;min-height:68px}
+ .wa-ph-readout{flex-wrap:wrap}
+ .wa-indicator-titles{display:block}
+ .wa-indicator-titles small{display:block;margin-top:5px}
+ .wa-ph-chip{gap:5px}
+ .wa-calculator-results .wa-ph-chip{align-items:center}
+}
