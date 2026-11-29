@@ -240,6 +240,20 @@ for(const pair of Object.values(acidPairs)){
 assert(Math.abs(strongAcidPH(.01)-2)<.001,'10 mM HCl should be pH 2');
 assert(Math.abs(strongAcidPH(0)-7)<.001,'Pure water pH 7 near 25 C');
 assert(Math.abs(strongAcidPH(.000001)-5.996)<.01);
+
+/* Water autoionization must keep acid-only solutions below neutral pH. */
+const dilutionSeries=[.1,.01,.001,.0001,1e-5,1e-6,1e-7,1e-8,1e-9,1e-10,1e-12,1e-14,0];
+for(let i=0;i<dilutionSeries.length;i++){
+ const current=strongAcidPH(dilutionSeries[i]);
+ assert(Number.isFinite(current)&&current<=7+1e-12,'Diluting HCl cannot exceed pH 7 at 25 C');
+ if(i>0)assert(current>=strongAcidPH(dilutionSeries[i-1]),'Dilution should not decrease pH');
+}
+assert(Math.abs(strongAcidPH(1e-8)-6.978)<.002,'At 10^-8 M water matters: pH near 6.98, not 8');
+assert(Math.abs(strongAcidPH(1e-10)-6.99978)<.0003,'At 10^-10 M pH approaches 7 from below');
+assert(waterUI.includes('HCL_DILUTION_STEPS')&&waterUI.includes('<HClDilutionPlot'),'Strong-acid calculator needs dilution controls and its graph');
+const dilutionUI=readFileSync(new URL('../src/water/HClDilutionPlot.jsx',import.meta.url),'utf8');
+assert(dilutionUI.includes('KW_25C/h')&&dilutionUI.includes('water autoionization'),'Graph must explain water-derived H+');
+
 assert(Math.abs(bufferTargetRatio(7.4,7.21)-1.5488166)<.00001);
 assert(Math.abs(hendersonPH(7.21,bufferTargetRatio(7.4,7.21))-7.4)<1e-10);
 const phosphate={pKa:7.21,totalM:.05,ratio:1};
