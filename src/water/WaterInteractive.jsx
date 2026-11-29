@@ -3,6 +3,7 @@ import {
  acidPairs,acidSpecies,strongAcidPH,bufferSystems,bufferTargetRatio,
  hendersonPH,bufferPH,bufferSeries,saltBridgeExample
 } from './waterChemistry.js';
+import HClDilutionPlot,{HCL_DILUTION_STEPS} from './HClDilutionPlot.jsx';
 import './water.css';
 
 const percent=v=>(100*v).toFixed(1)+'%';
@@ -123,15 +124,17 @@ function AcidBaseExplorer(){
   <div className="bm-insight"><strong>Henderson–Hasselbalch calculation</strong>
    <p>pH = pKa + log₁₀([base]/[acid]). Here, [base]/[acid] = 10<sup>({ph.toFixed(2)} − {pair.pKa.toFixed(2)})</sup> = <b>{ratioLabel(state.ratio)}</b>.
     {' '}At this pH, the {state.predominant==='equal'?'two forms are equally populated':state.predominant==='acid'?'protonated acid predominates':'deprotonated base predominates'}.</p></div>
-  <div className="wa-sub-lab"><span className="aa-label">STRONG-ACID pH CALCULATOR</span><h4>Estimate pH from HCl concentration</h4>
-   <p>Choose an idealized dilute strong-acid concentration. The calculator assumes complete dissociation at ≈25 °C and includes water autoionization.</p>
+  <div className="wa-sub-lab"><span className="aa-label">STRONG-ACID pH CALCULATOR</span><h4>Why HCl dilution approaches pH 7</h4>
+   <p>Explore the effect of diluting HCl. The correct calculation includes hydrogen ions from water, so pH moves toward 7 rather than becoming basic.</p>
    <div className="wa-controls"><label>HCl analytical concentration
      <select value={acidM} onChange={e=>setAcidM(e.target.value)}>
-      <option value=".1">0.100 M</option><option value=".01">0.010 M</option><option value=".001">0.001 M</option>
-      <option value=".0001">0.0001 M</option><option value=".000001">1.0 × 10⁻⁶ M</option><option value="0">Pure water (0 M added HCl)</option>
+      {HCL_DILUTION_STEPS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
      </select>
     </label><div className="wa-big-number"><small>CALCULATED pH</small><strong>{strongPH.toFixed(2)}</strong></div></div>
-   <div className="wa-math">[H⁺] = (C + √(C² + 4K<sub>w</sub>)) / 2; pH = −log₁₀[H⁺] (dilute-solution approximation)</div>
+   <label className="wa-slider-label" htmlFor="wa-hcl-dilution">Dilute the acid <strong>{Number(acidM)===0?'Pure water':Number(acidM).toExponential(1)+' M'}</strong></label>
+   <input className="wa-slider" id="wa-hcl-dilution" type="range" min="0" max={HCL_DILUTION_STEPS.length-1} step="1" value={HCL_DILUTION_STEPS.findIndex(([value])=>value===acidM)} onChange={e=>setAcidM(HCL_DILUTION_STEPS[Number(e.target.value)][0])} aria-label="Dilute hydrochloric acid from 0.1 molar to pure water"/>
+   <div className="wa-range-hints"><span>More concentrated HCl</span><span>More dilute → pure water</span></div>
+   <HClDilutionPlot concentrationM={Number(acidM)}/>
   </div>
   <p className="bm-disclaimer">The population slider specifies a solution pH; it does not predict the pH obtained by dissolving an arbitrary quantity of weak acid. The strong-acid example assumes ideal dilute water near 25 °C, pKw ≈ 14, and no other solutes.</p>
  </section>;
