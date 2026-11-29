@@ -140,3 +140,19 @@ Every topic has five stages: **Learn** (substantive core content, a biochemistry
 The structural and membrane diagrams are educational schematics. They are not atom-complete structures or numerical simulations of membrane physical properties. The course still contains 28 chapters; Chapters 17 and 18 about carbohydrate/lipid **metabolism** remain separate planned modules.
 
 Code lives in \`src/biomolecules/\` and is checked by \`scripts/check-content.mjs\`.
+
+
+## v0.7 — Chapter 2: Water, pH, and Biological Buffers (November 2026)
+
+**Chapter 2** is now a complete undergraduate teaching chapter with four topics and all five learning stages (**Learn · Explore · Practice · Apply · Review**). Its topics retain the established textbook outline:
+
+1. **Properties of water** — H₂O geometry and polarity, hydrogen bonds and hydration, heat capacity, dielectric effects and the hydrophobic effect. Guided water/solute interaction diagram with water–water H bonds, cation/anion hydration, polar glucose-like surface and nonpolar hydrocarbon.
+2. **Acids, bases and pH** — Brønsted–Lowry pairs, 25 °C water autoionization and pKw, activity versus concentration, strong and weak acids, Ka/pKa and Henderson–Hasselbalch. Interactive conjugate-species fractions against pH; ideal dilute strong-acid pH calculator including Kw.
+3. **Buffers in biology** — acid/base neutralization, base:acid ratios, capacity and buffering range, half-equivalence, phosphate, acetate, HEPES and open-system bicarbonate. A **virtual buffer-preparation and titration simulator** allows changing system, total concentration, ratio, target pH, and an added strong acid/base dose. It shows a continuously recalculated titration curve, baseline/actual pH, and an equation explanation.
+4. **Noncovalent interactions** — H bonds, ionic interactions, ion–dipole, van der Waals, hydrophobic effect and environmental dependence. A molecular-interaction explorer includes a His–Glu illustrative salt-bridge example with independently modeled pH-dependent charge fractions and approximate ionic-strength screening length.
+
+All topics have substantive Learn content, a biochemistry case, an embedded interactive repeated in Explore with a scientific investigation prompt, four practice questions with feedback, one application exercise and a Review checklist. Local progress and answers use the same browser storage key as Chapters 4, 7 and 8. New chapter routes are linked from Textbook, Home, Practice and My Progress.
+
+**Scientific scope:** Numerical tools assume ideal dilute aqueous behavior at roughly 25 °C. Buffer titration uses a two-state monoprotic conjugate-pair mass/charge-balance model at fixed volume, including water autoionization, so it remains mathematically defined after buffer depletion. Phosphate is treated using only its second dissociation, not a complete multi-pKa equilibrium; biological bicarbonate/CO₂ is an open system and is intentionally excluded from this isolated-pair simulation. Schematic interactions and the approximate Debye screening length do not predict real protein binding energies.
+
+Implementation: \`src/water/waterLessons.js\`, \`src/water/waterChemistry.js\`, \`src/water/WaterInteractive.jsx\`, and \`src/water/water.css\`. The existing shared \`src/biomolecules/BiomoleculeChapter.jsx\` layout now also supports Chapter 2. Numerical tests are in \`scripts/check-content.mjs\`.

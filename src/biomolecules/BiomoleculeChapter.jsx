@@ -3,6 +3,13 @@ import {chapters} from '../courseCatalog.js';
 import {learningStages,topicsForChapter,findTopic} from '../topicCatalog.js';
 import {biomoleculeLessons,chapterIntroductions} from './biomoleculeLessons.js';
 import BiomoleculeInteractive from './BiomoleculeInteractive.jsx';
+import WaterInteractive from '../water/WaterInteractive.jsx';
+import {waterLessons,waterIntroduction} from '../water/waterLessons.js';
+const allLessons={...biomoleculeLessons,2:waterLessons};
+const allIntroductions={...chapterIntroductions,2:waterIntroduction};
+function ChapterInteractive({chapter,topicId}){
+ return chapter===2?<WaterInteractive topicId={topicId}/>:<BiomoleculeInteractive chapter={chapter} topicId={topicId}/>;
+}
 import '../amino/amino.css';
 import './biomolecules.css';
 
@@ -53,13 +60,13 @@ function Apply({application,answer,onAnswer,inputId}){
   <span className="aa-label">APPLIED BIOCHEMISTRY</span><h3>{application.title}</h3><p>{application.prompt}</p>
   {isChoice?<div className="aa-answer-grid">{application.options.map((option,i)=><button key={i} onClick={()=>onAnswer({value:i,checked:true})} className={value===i?'active':''} aria-pressed={value===i}><strong>{'ABCD'[i]}</strong>{option}</button>)}</div>:
    <div className="aa-numeric-form"><label htmlFor={inputId}>Your answer</label>
-    <input type="number" id={inputId} step="1" value={value??''} onChange={e=>onAnswer({value:e.target.value,checked:false})}/>
+    <input type="number" id={inputId} step="any" value={value??''} onChange={e=>onAnswer({value:e.target.value,checked:false})}/>
     <button disabled={!hasValue||!Number.isFinite(numeric)} onClick={()=>onAnswer({value,checked:true})}>Check answer</button></div>}
   {answer?.checked&&<div className={'aa-feedback '+(correct?'good':'try')} role="status"><strong>{correct?'Correct!':'Try again'}</strong><p>{correct?application.why:'Revisit the reasoning in Learn and try another answer.'}</p></div>}
  </section>;
 }
 function TopicStages({chapter,topic,stage,progress,setProgress}){
- const lesson=biomoleculeLessons[chapter][topic.id];
+ const lesson=allLessons[chapter][topic.id];
  const base=chapter+'/'+topic.id+'/';
  const key=progressKey(chapter,topic.id,stage);
  const done=progress.completed.includes(key);
@@ -78,12 +85,12 @@ function TopicStages({chapter,topic,stage,progress,setProgress}){
     <div className="aa-learning-card"><h3>Core ideas</h3>{lesson.points.map((text,i)=><div className="aa-point" key={i}><span>{String(i+1).padStart(2,'0')}</span><p>{text}</p></div>)}</div>
     <div className="bm-case"><span className="aa-label">BIOCHEMISTRY CONNECTION</span><h3>{lesson.caseStudy.title}</h3><p>{lesson.caseStudy.text}</p></div>
     <div className="aa-stage-intro interactive"><span className="aa-label">INTERACTIVE EXAMPLE · EMBEDDED IN LEARN</span><h2>See it in action</h2><p>{lesson.callout}</p></div>
-    <BiomoleculeInteractive chapter={chapter} topicId={topic.id}/>
+    <ChapterInteractive chapter={chapter} topicId={topic.id}/>
   </>}
   {stage==='explore'&&<>
     <div className="aa-stage-intro"><span className="aa-label">EXPLORE · INVESTIGATE INDEPENDENTLY</span><h2>Test your understanding</h2><p>Change the variables, inspect the diagrams, and look for the chemical principle behind the result.</p></div>
     <div className="aa-prompt-card"><strong>Try this investigation</strong><p>{lesson.explore}</p></div>
-    <BiomoleculeInteractive chapter={chapter} topicId={topic.id}/>
+    <ChapterInteractive chapter={chapter} topicId={topic.id}/>
   </>}
   {stage==='practice'&&<>
     <div className="aa-stage-intro"><span className="aa-label">PRACTICE · IMMEDIATE FEEDBACK</span><h2>Check your understanding</h2><p>Select an answer and review the feedback. Your selections are saved in this browser.</p></div>
@@ -106,7 +113,7 @@ function TopicStages({chapter,topic,stage,progress,setProgress}){
 }
 export default function BiomoleculeChapter({number,navigate,topicId,stageId}){
  const chapter=chapters.find(c=>c.number===number);
- const lessons=biomoleculeLessons[number];
+ const lessons=allLessons[number];
  const topics=topicsForChapter(number),topic=findTopic(number,topicId);
  const [progress,setProgress]=useTopicProgress();
  const stage=learningStages.some(s=>s.id===stageId)?stageId:'learn';
@@ -115,7 +122,7 @@ export default function BiomoleculeChapter({number,navigate,topicId,stageId}){
  if(!chapter||!lessons)return null;
  if(!topic)return <div className="aa-page bm-chapter">
    <BreadCrumb navigate={navigate} chapter={chapter}/>
-   <div className="aa-chapter-hero"><span className="aa-label">PART II · STRUCTURE AND FUNCTION OF BIOMOLECULES</span><h1>Chapter {number} — {chapter.title}</h1><p>{chapterIntroductions[number]}</p>
+   <div className="aa-chapter-hero"><span className="aa-label">{number===2?'PART I · FOUNDATIONS OF BIOCHEMISTRY':'PART II · STRUCTURE AND FUNCTION OF BIOMOLECULES'}</span><h1>Chapter {number} — {chapter.title}</h1><p>{allIntroductions[number]}</p>
      <div><span>{topics.length} topics</span><span>Learn · Explore · Practice · Apply · Review</span><span>{completed}/{topics.length*5} stages marked complete</span></div></div>
    <div className="aa-chapter-intro"><h2>Choose a topic</h2><p>Each topic contains guided reading, interactive exploration, practice, application and review. Activities are embedded in the lessons.</p></div>
    <div className="aa-topic-cards">{topics.map(t=><button key={t.id} onClick={()=>visit(t.id)}>

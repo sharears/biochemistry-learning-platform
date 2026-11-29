@@ -5,6 +5,8 @@ import {chargeBreakdown,protonationAtomLabels,TITRATABLE_ATOM_INDICES,displayCha
 import {moleculeGraphs} from '../src/amino/moleculeGraphs.js';
 import {parts,chapters,pathwayCatalog,metabolicCategories} from '../src/courseCatalog.js';
 import {biomoleculeLessons,chapterIntroductions} from '../src/biomolecules/biomoleculeLessons.js';
+import {waterLessons,waterIntroduction} from '../src/water/waterLessons.js';
+import {acidPairs,acidSpecies,bufferSystems,bufferTargetRatio,hendersonPH,strongAcidPH,bufferPH,bufferSeries,saltBridgeExample,KW_25C} from '../src/water/waterChemistry.js';
 import {readFileSync} from 'node:fs';
 import {glycolysis,sumEnergy} from '../src/metabolism/pathways.js';
 
@@ -184,3 +186,78 @@ assert(chapters.find(ch=>ch.number===4).implemented,'Existing amino acid chapter
 assert(!chapters.find(ch=>ch.number===17).implemented,'Metabolic carbohydrate chapter 17 remains planned');
 assert(!chapters.find(ch=>ch.number===18).implemented,'Metabolic lipid chapter 18 remains planned');
 console.log('Biomolecule chapter checks passed: 8 topics, 40 learning stages, 8 embedded interactives, 24 practice questions and 8 applications.');
+
+
+/* Chapter 2 has independent lesson content and demonstrably functional chemistry. */
+const waterChapter=chapters.find(ch=>ch.number===2);
+assert(waterChapter?.implemented,'Water and biological buffers chapter must be available');
+assert.equal(waterChapter.title,'Water, pH, and Biological Buffers');
+assert(waterIntroduction.length>=100);
+const chapter2Topics=topicsForChapter(2);
+assert.equal(chapter2Topics.length,4,'Chapter 2 should keep its four original topics');
+for(const topic of chapter2Topics){
+ assert(topic.implemented,'Topic 2 must be available: '+topic.id);
+ const lesson=waterLessons[topic.id];
+ assert(lesson,'Missing water chapter lesson: '+topic.id);
+ assert(lesson.intro.length>=130);
+ assert(lesson.points.length>=5,'Detailed content for '+topic.id);
+ assert(lesson.points.every(s=>s.length>=95),'Substantive chemistry explanations for '+topic.id);
+ assert(lesson.caseStudy?.text.length>=100,'Biochemistry case study required for '+topic.id);
+ assert(lesson.callout?.length>=110&&lesson.explore?.length>=110,'Interactive prompt required for '+topic.id);
+ assert(lesson.questions.length>=3,'Practice questions required for '+topic.id);
+ for(const q of lesson.questions){
+  assert(q.options?.length===4&&q.correct>=0&&q.correct<4&&Number.isInteger(q.correct),'Practice options invalid');
+  assert(q.why?.length>=50,'Explanatory answer key required');
+ }
+ assert(lesson.apply?.title&&lesson.apply?.prompt&&lesson.apply?.why,'Application activity required');
+ if(lesson.apply.kind==='choice')assert(lesson.apply.options?.length===4&&Number.isInteger(lesson.apply.correct));
+ else assert(lesson.apply.kind==='number'&&Number.isFinite(lesson.apply.answer)&&Number.isFinite(lesson.apply.tolerance));
+ assert(lesson.key.length>=4,'Review checklist missing');
+}
+const waterUI=readFileSync(new URL('../src/water/WaterInteractive.jsx',import.meta.url),'utf8');
+for(const topic of chapter2Topics)assert(waterUI.includes("if(topicId==='"+topic.id+"')"),'Missing interactive for Chapter 2 topic '+topic.id);
+const reusableUI=readFileSync(new URL('../src/biomolecules/BiomoleculeChapter.jsx',import.meta.url),'utf8');
+assert(reusableUI.includes('chapter===2?<WaterInteractive'),'Chapter 2 must use actual interactive lessons');
+const platformUI=readFileSync(new URL('../src/Platform.jsx',import.meta.url),'utf8');
+assert(platformUI.includes('[2,7,8].includes(Number(numberMatch[1]))'),'Chapter 2 chapter routing missing');
+assert(platformUI.includes('[2,7,8].includes(Number(topicMatch[1]))'),'Chapter 2 topic routing missing');
+assert(platformUI.includes('[2,7,8].map(n=>'),'Chapter 2 progress reporting missing');
+assert(platformUI.includes('/chapters/2/topics/acids-bases-and-ph/practice'),'Practice page must include Chapter 2');
+
+assert.equal(KW_25C,1e-14,'25 C water Kw');
+assert.equal(Object.keys(acidPairs).length,3);
+assert.equal(Object.keys(bufferSystems).length,3);
+for(const pair of Object.values(acidPairs)){
+ const at=acidSpecies(pair.pKa,pair.pKa);
+ const plus=acidSpecies(pair.pKa+1,pair.pKa);
+ const minus=acidSpecies(pair.pKa-1,pair.pKa);
+ assert(Math.abs(at.acidFraction-.5)<1e-12);
+ assert(Math.abs(at.baseFraction-.5)<1e-12);
+ assert(Math.abs(plus.ratio-10)<1e-9);
+ assert(Math.abs(plus.baseFraction-10/11)<1e-12);
+ assert(Math.abs(minus.acidFraction-10/11)<1e-12);
+}
+assert(Math.abs(strongAcidPH(.01)-2)<.001,'10 mM HCl should be pH 2');
+assert(Math.abs(strongAcidPH(0)-7)<.001,'Pure water pH 7 near 25 C');
+assert(Math.abs(strongAcidPH(.000001)-5.996)<.01);
+assert(Math.abs(bufferTargetRatio(7.4,7.21)-1.5488166)<.00001);
+assert(Math.abs(hendersonPH(7.21,bufferTargetRatio(7.4,7.21))-7.4)<1e-10);
+const phosphate={pKa:7.21,totalM:.05,ratio:1};
+const baseline=bufferPH(phosphate);
+const acidAdded=bufferPH({...phosphate,addedStrongMm:-5});
+const baseAdded=bufferPH({...phosphate,addedStrongMm:5});
+assert(Math.abs(baseline-7.21)<.003,'50 mM phosphate at 1:1 ~ pKa');
+assert(acidAdded<baseline&&baseAdded>baseline,'Strong acid/base additions move pH correctly');
+const dilute={...phosphate,totalM:.01};
+const diluteShift=Math.abs(bufferPH({...dilute,addedStrongMm:-5})-bufferPH(dilute));
+const concentratedShift=Math.abs(acidAdded-baseline);
+assert(diluteShift>concentratedShift,'Lower total buffer concentration resists less');
+const curve=bufferSeries(phosphate,81);
+assert.equal(curve.length,81,'Titration chart data points');
+assert(curve.every((p,i)=>Number.isFinite(p.ph)&&(i===0||p.ph>=curve[i-1].ph)),'Buffer pH must rise monotonically with base addition');
+assert(Math.abs(curve[40].addedStrongMm)<1e-8);
+assert(Math.abs(curve[40].ph-baseline)<1e-6);
+const hisAt5=saltBridgeExample(5,.01),hisAt8=saltBridgeExample(8,.15);
+assert(hisAt5.hisProtonated>.9&&hisAt8.hisProtonated<.02,'pH affects histidinium protonation');
+assert(hisAt5.debyeLengthNm>hisAt8.debyeLengthNm,'Electrostatic screening length decreases with ionic strength');
+console.log('Chapter 2 checks passed: 4 detailed topics, 20 learning stages, 16 questions, acid/base equilibria, buffer titration and noncovalent interactions.');
