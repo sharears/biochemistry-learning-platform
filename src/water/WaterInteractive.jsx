@@ -56,7 +56,7 @@ function WaterExplorer(){
     {(mode==='cation'||mode==='anion')&&<g>
       <circle cx="320" cy="145" r="36" fill={mode==='cation'?'#4f8dbb':'#cf9763'} stroke="white" strokeWidth="3"/>
       <text x="320" y="152" fill="white" textAnchor="middle" fontSize="23" fontWeight="800">{mode==='cation'?'Na⁺':'Cl⁻'}</text>
-      {[[162,113,0],[481,102,180],[315,255,-95]].map(([x,y,rotation],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+rotation+')'}>
+      {[[162,113,0],[481,102,180],[315,255,-95]].map(([x,y,rotation],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+(mode==='cation'?rotation:rotation+180)+')'}>
        {mode==='cation'?<g>
         <line x1="0" y1="0" x2="-38" y2="-39" stroke="#81989e" strokeWidth="6"/>
         <line x1="0" y1="0" x2="-38" y2="38" stroke="#81989e" strokeWidth="6"/>
