@@ -67,3 +67,23 @@
  .wa-buffer-outcome{grid-template-columns:1fr}
  .wa-range-hints{font-size:9px}
 }
+
+/* HCl dilution teaching graph: legible at desktop and phone widths. */
+.wa-dilution-chart{margin:16px 0;border:1px solid #d8e8df;border-radius:10px;background:#f9fcfa;padding:10px 8px 12px}
+.wa-dilution-chart svg{display:block;width:100%;height:auto}
+.wa-dilution-chart figcaption{font-size:12px;color:#557b69;line-height:1.75;padding:10px 8px 2px}
+.wa-dilution-legend{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:11px;color:#4e735f;margin:4px 8px}
+.wa-dilution-legend span{display:inline-flex;align-items:center;gap:7px}
+.wa-dilution-swatch{display:inline-block;width:23px;height:0;border-top:4px solid #24876b}
+.wa-dilution-swatch.naive{border-color:#c08042;border-top-style:dashed}
+.wa-dilution-swatch.chosen{border-color:#8056a5;border-top-style:dashed}
+.wa-dilution-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+.wa-dilution-stats>div{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #dceadf;border-radius:8px;padding:11px;min-width:0}
+.wa-dilution-stats small{font-size:11px;color:#577c67;line-height:1.4}
+.wa-dilution-stats strong{font-size:16px;color:#256b4c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wa-dilution-explanation{font-size:12px;color:#446d55;line-height:1.8;margin:12px 0 0}
+@media(max-width:520px){
+ .wa-dilution-stats{grid-template-columns:1fr}
+ .wa-dilution-chart{padding:5px 2px 9px}
+ .wa-dilution-legend{font-size:10px;gap:6px 12px}
+}
