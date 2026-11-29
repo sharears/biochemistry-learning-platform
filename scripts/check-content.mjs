@@ -292,7 +292,7 @@ for(const kind of Object.keys(solutionKinds)){
  let last=null;
  for(const c of values){
   const r=calculateSolution(kind,c);
-  assert(Number.isFinite(r.ph)&&r.ph>=0&&r.ph<=14,'Finite pH in 0..14 for '+kind+' '+c);
+  assert(Number.isFinite(r.ph)&&r.ph>=-1e-8&&r.ph<=14+1e-8,'Finite pH in 0..14, within numerical rounding, for '+kind+' '+c);
   assert(Math.abs(r.H*r.OH-KW_25C)<1e-19,'Water ion product should be conserved');
   if(c===0)assert(Math.abs(r.ph-7)<1e-7,'Pure water should be neutral');
   if(kind.endsWith('acid'))assert(r.ph<=7+1e-8,'Acid-only water should not become basic');
