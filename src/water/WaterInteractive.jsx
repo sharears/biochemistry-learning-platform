@@ -3,7 +3,7 @@ import {
  acidPairs,acidSpecies,strongAcidPH,bufferSystems,bufferTargetRatio,
  hendersonPH,bufferPH,bufferSeries,saltBridgeExample
 } from './waterChemistry.js';
-import PHCalculator,{PHBadge,PHGradientRange,PHColorLegend} from './PHCalculator.jsx';
+import PHCalculator,{PHBadge,PHGradientRange} from './PHCalculator.jsx';
 import {phChipStyle,phIndicatorColor,PH_STOPS} from './phIndicator.js';
 import './water.css';
 
@@ -114,7 +114,7 @@ function AcidBaseExplorer(){
   <div className="wa-ph-readout"><label className="wa-slider-label" htmlFor="wa-acid-ph">Solution pH</label><PHBadge ph={ph} small label="Selected pH"/></div>
   <PHGradientRange value={ph} onChange={setPH} id="wa-acid-ph"/>
   <div className="wa-range-hints"><span>Strongly acidic</span><span>Neutral (7)</span><span>Strongly basic</span></div>
-  <PHColorLegend/>
+  <p className="wa-indicator-caption">Approximate universal indicator colors: red indicates acidic pH, green indicates neutral pH (7 at 25 °C), and blue–purple indicates basic pH.</p>
   <div className="wa-equilibrium-diagram" aria-label="Two-state acid dissociation equilibrium">
    <div><small>Protonated form (acid)</small><strong>{pair.acid}</strong></div><span className="wa-equilibrium-arrow">⇌<small>− H⁺ / + H⁺</small></span>
    <div><small>Deprotonated form (base)</small><strong>{pair.base}</strong></div>
@@ -193,7 +193,7 @@ function BufferExplorer(){
   <div className="wa-range-hints"><span>HCl added</span><button type="button" onClick={()=>setDose(0)} className="wa-small-reset">Reset addition to 0</button><span>NaOH added</span></div>
   <div className="wa-buffer-outcome"><div><small>pH AFTER ADDITION</small><strong className="wa-color-number" style={phChipStyle(currentPH)}>{currentPH.toFixed(2)}</strong></div>
    <div><small>CHANGE FROM BASELINE</small><strong>{currentPH-initialPH>=0?'+':''}{(currentPH-initialPH).toFixed(2)} pH units</strong></div></div>
-  <PHColorLegend/>
+  <p className="wa-indicator-caption">Curve and pH readout colors follow the approximate universal indicator scale; these are reference colors, not the observed color of a solution without indicator.</p>
   <TitrationCurve options={p} ratio={ratio} totalM={totalM} selectedDose={dose} selectedPH={currentPH}/>
   <div className="bm-insight"><strong>Why is the pH changing?</strong><p>
    {dose<0?'Added H⁺ consumes available conjugate base and increases conjugate acid.':dose>0?'Added OH⁻ consumes available conjugate acid and increases conjugate base.':'No strong acid or base is added, so the initial acid/base ratio determines the pH.'}
@@ -267,7 +267,7 @@ function InteractionExplorer(){
    <h4 className="wa-subheading">Challenge a model His–Glu ionic contact</h4>
    <div className="wa-ph-readout"><label className="wa-slider-label" htmlFor="wa-ion-ph">Solution pH</label><PHBadge ph={ph} small label="Selected pH"/></div>
    <PHGradientRange value={ph} onChange={setPH} id="wa-ion-ph" min={3} max={10}/>
-   <PHColorLegend/>
+   <p className="wa-indicator-caption">Approximate universal indicator pH colors; shown only over this slider’s pH 3–10 range.</p>
    <label className="wa-slider-label" htmlFor="wa-salt">Monovalent electrolyte ionic strength <strong>{salt.toFixed(2)} M</strong></label>
    <input className="wa-slider" type="range" id="wa-salt" min=".01" max=".30" step=".01" value={salt} onChange={e=>setSalt(Number(e.target.value))}/>
    <div className="wa-stat-row"><div><small>HisH⁺ FRACTION · pKa 6</small><strong>{percent(status.hisProtonated)}</strong></div>

@@ -19,13 +19,6 @@ function PHBadge({ph,small=false,label='Calculated pH'}){
   <span>{label}</span><strong>{ph.toFixed(2)}</strong>
  </span>;
 }
-export function PHColorLegend(){
- return <div className="wa-indicator-key">
-  <div className="wa-indicator-titles"><strong>Universal indicator pH colors (approximate)</strong><small>Color is a teaching key—not an actual solution color without indicator</small></div>
-  <div className="wa-indicator-strip" style={{background:PH_GRADIENT}} role="img" aria-label="Universal pH color scale: red acidic, green neutral at 7, purple basic"/>
-  <div className="wa-indicator-labels"><span>0 · acidic</span><span>7 · neutral at 25 °C</span><span>14 · basic</span></div>
- </div>;
-}
 function PHGradientRange({value,onChange,min=0,max=14,step=.1,id}){
  const stops=[min,...PH_STOPS.map(([p])=>p).filter(p=>p>min&&p<max),max];
  const gradient=min===0&&max===14?PH_GRADIENT:'linear-gradient(to right,'+stops.map(p=>phIndicatorColor(p)+' '+((p-min)/(max-min)*100).toFixed(3)+'%').join(',')+')';
@@ -164,6 +157,6 @@ export default function PHCalculator(){
     {showMath&&<CalculationDetail kind={kind} C={C} r={r}/>}
    </>}
   </div>
-  <PHColorLegend/>
+  <p className="wa-indicator-caption">Displayed pH colors use the approximate universal indicator scale: red for acidic, green near neutral (pH 7 at 25 °C), and blue–purple for basic conditions. Actual solutions do not have these colors unless an indicator is added.</p>
  </div>;
 }

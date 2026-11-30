@@ -325,6 +325,22 @@ assert.equal(phIndicatorColor(7),'#39a94d');
 assert.equal(phIndicatorColor(14),'#903da7');
 assert.equal(PH_GRADIENT.includes('#39a94d'),true);
 assert.equal(phChipStyle(7).backgroundColor,'#39a94d');
-assert(phCalcUI.includes('PHColorLegend')&&phCalcUI.includes('PHBadge'),'Calculated pH must use indicator scale');
+assert(phCalcUI.includes('PHBadge'),'Calculated pH must use indicator scale');
+assert(!phCalcUI.includes('PHColorLegend')&&!waterUI.includes('PHColorLegend'),'Remove redundant universal pH scale bars');
+assert(waterUI.includes('className="wa-indicator-caption"')&&phCalcUI.includes('className="wa-indicator-caption"'),'Replace redundant bar with clear captions');
 assert(waterUI.includes('<PHGradientRange')&&waterUI.includes('phChipStyle(currentPH)'),'pH sliders and buffer output must use indicator scale');
 console.log('Four-module pH checks passed: strong/weak acid/base, preset and custom input, water correction, concentration graphs, and universal pH scale.');
+
+
+/* Typography regression: active style sheets should not use unreadably small
+ * fixed CSS font sizes; larger titles and responsive clamps retain hierarchy. */
+for(const sheet of ['styles.css','platform.css','amino/amino.css','biomolecules/biomolecules.css','water/water.css']){
+ const content=readFileSync(new URL('../src/'+sheet,import.meta.url),'utf8');
+ const sizes=[...content.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/gi)].map(m=>Number(m[1]));
+ assert(sizes.length>10,'Expected typography declarations in '+sheet);
+ assert(sizes.every(px=>px>=12),'Tiny text remains in '+sheet+': '+Math.min(...sizes)+'px');
+}
+const waterStyle=readFileSync(new URL('../src/water/water.css',import.meta.url),'utf8');
+assert(waterStyle.includes('.wa-indicator-caption'),'pH explanatory caption style required');
+assert(!waterStyle.includes('.wa-indicator-strip'),'Redundant color bar style should be removed');
+console.log('Readability checks passed: improved text sizing and no duplicate Chapter 2 pH indicator bars.');

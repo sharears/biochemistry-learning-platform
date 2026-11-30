@@ -2,57 +2,57 @@
 .wa-lab{--wa-ink:#2c684f}
 .wa-lab p{line-height:1.8}
 .wa-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px;margin:18px 0 19px}
-.wa-controls>label{display:flex;flex-direction:column;gap:8px;min-width:180px;flex:1;font-size:12px;color:#4e8067;font-weight:750}
-.wa-controls select,.wa-controls input[type="number"]{min-height:41px;padding:9px 12px;max-width:100%;width:100%;background:#fff;color:#285b43;border:1px solid #bed8c6;border-radius:8px;font-size:13px}
+.wa-controls>label{display:flex;flex-direction:column;gap:8px;min-width:180px;flex:1;font-size:14px;color:#4e8067;font-weight:750}
+.wa-controls select,.wa-controls input[type="number"]{min-height:41px;padding:9px 12px;max-width:100%;width:100%;background:#fff;color:#285b43;border:1px solid #bed8c6;border-radius:8px;font-size:15px}
 .wa-controls .wa-checkbox{display:flex;align-items:center;gap:8px;flex-direction:row;flex:1;font-weight:650;min-height:42px}
 .wa-checkbox input{width:17px;height:17px;accent-color:#237f5f}
-.wa-secondary{border:1px solid #8cbfa2;border-radius:8px;background:#eaf6ed;color:#237958;font-size:12px;padding:10px 13px;min-height:41px;cursor:pointer;font-weight:750}
+.wa-secondary{border:1px solid #8cbfa2;border-radius:8px;background:#eaf6ed;color:#237958;font-size:14px;padding:10px 13px;min-height:41px;cursor:pointer;font-weight:750}
 .wa-secondary:hover{background:#ddefe4}
 .wa-stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:15px 0}
 .wa-stat-row>div{display:flex;flex-direction:column;gap:9px;border:1px solid #d8e7dd;padding:13px;border-radius:10px;background:#f5fbf6;min-width:0}
-.wa-stat-row small{font-size:10px;line-height:1.5;letter-spacing:.04em;color:#68937a;font-weight:750}
+.wa-stat-row small{font-size:12px;line-height:1.5;letter-spacing:.04em;color:#68937a;font-weight:750}
 .wa-stat-row strong{font-size:17px;color:#277356;overflow-wrap:anywhere}
-.wa-slider-label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;color:#54806a;font-size:12px;font-weight:750}
+.wa-slider-label{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 8px;color:#54806a;font-size:14px;font-weight:750}
 .wa-slider-label strong{font-size:19px;color:#217b55;font-variant-numeric:tabular-nums}
 .wa-slider{width:100%;accent-color:#288a66;cursor:pointer;min-height:25px}
-.wa-range-hints{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;color:#7b9987;margin:3px 0 17px}
+.wa-range-hints{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#7b9987;margin:3px 0 17px}
 .wa-population{margin:21px 0}
 .wa-population-bar{height:24px;display:flex;overflow:hidden;border-radius:8px;background:#edf4ef;border:1px solid #e0eae3}
 .wa-acid-segment{background:#d6a46a;transition:width .08s linear}
 .wa-base-segment{background:#4d9b7a;transition:width .08s linear}
-.wa-population-labels{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:#537f69;margin-top:11px}
+.wa-population-labels{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:14px;color:#537f69;margin-top:11px}
 .wa-population-labels span{display:flex;gap:7px;align-items:center}
 .wa-dot{width:10px;height:10px;display:inline-block;border-radius:50%}
 .wa-dot.acid{background:#d6a46a}.wa-dot.base{background:#4d9b7a}
 .wa-equilibrium-diagram{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:13px;align-items:center;margin:16px 0 20px}
 .wa-equilibrium-diagram>div{display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:center;padding:14px 10px;min-height:84px;border-radius:10px;background:#eaf5ee;border:1px solid #cbe3d2;text-align:center}
-.wa-equilibrium-diagram small{font-size:10px;color:#6e8f78}
+.wa-equilibrium-diagram small{font-size:12px;color:#6e8f78}
 .wa-equilibrium-diagram strong{font-size:clamp(14px,2vw,18px);color:#236c4e;overflow-wrap:anywhere}
 .wa-equilibrium-arrow{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:31px;color:#317b57}
-.wa-equilibrium-arrow small{font-size:10px;color:#779789}
+.wa-equilibrium-arrow small{font-size:12px;color:#779789}
 .wa-sub-lab{background:#f4f9f5;border:1px solid #dceae1;border-radius:10px;padding:17px;margin:23px 0 12px}
 .wa-sub-lab h4,.wa-subheading{margin:8px 0;color:#2e6e4d;font-size:16px}
 .wa-sub-lab .wa-controls{align-items:center}
 .wa-big-number{padding:12px 20px;display:flex;flex-direction:column;align-items:center;min-width:165px;gap:5px;border:1px solid #a8d4b8;border-radius:8px;background:#e3f4e9}
-.wa-big-number small{color:#648873;font-size:11px}
+.wa-big-number small{color:#648873;font-size:13px}
 .wa-big-number strong{font-size:28px;color:#1b7a51;font-variant-numeric:tabular-nums}
-.wa-math{font-size:12px;line-height:1.8;color:#567d65;border-radius:7px;background:white;padding:10px 13px;overflow-wrap:anywhere}
+.wa-math{font-size:14px;line-height:1.8;color:#567d65;border-radius:7px;background:white;padding:10px 13px;overflow-wrap:anywhere}
 .wa-target{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:2}
-.wa-target span{font-size:12px;color:#547d6b}
+.wa-target span{font-size:14px;color:#547d6b}
 .wa-target strong{color:#237d58}
 .wa-warning{border-radius:8px;border-left:3px solid #c99b53;padding:12px;background:#fff7e7!important;color:#82663c!important}
 .wa-double>label{flex:1}
 .bm-result-grid.wa-three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.wa-small-reset{font-size:11px;border:0;background:transparent;color:#277b57;text-decoration:underline;cursor:pointer;padding:5px}
+.wa-small-reset{font-size:13px;border:0;background:transparent;color:#277b57;text-decoration:underline;cursor:pointer;padding:5px}
 .wa-buffer-outcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#e5f6eb;border-radius:11px;padding:13px;margin-top:14px}
 .wa-buffer-outcome>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;text-align:center;min-width:0}
-.wa-buffer-outcome small{font-size:10px;color:#71927d;font-weight:750}
+.wa-buffer-outcome small{font-size:12px;color:#71927d;font-weight:750}
 .wa-buffer-outcome strong{font-size:24px;color:#197b50;font-variant-numeric:tabular-nums}
 .wa-curve{border:1px solid #d9e8df;border-radius:10px;background:#f8fcf9;margin:16px 0;padding:12px 5px 0}
 .wa-curve svg{max-height:370px}
 .wa-method{background:#f6faf6;border:1px solid #d8e6dc;border-radius:10px;margin:18px 0;padding:13px 16px}
-.wa-method summary{cursor:pointer;color:#287856;font-size:12px;font-weight:800}
-.wa-method p{font-size:12px;line-height:1.85;color:#567d65}
+.wa-method summary{cursor:pointer;color:#287856;font-size:14px;font-weight:800}
+.wa-method p{font-size:14px;line-height:1.85;color:#567d65}
 .wa-lab button:focus-visible,.wa-lab select:focus-visible,.wa-lab input:focus-visible{outline:3px solid #9cd7af;outline-offset:3px}
 @media(max-width:770px){
  .wa-stat-row{grid-template-columns:1fr}
@@ -61,51 +61,45 @@
  .wa-target{flex:unset}
  .bm-result-grid.wa-three{grid-template-columns:1fr}
  .wa-equilibrium-diagram{grid-template-columns:minmax(0,1fr) 37px minmax(0,1fr);gap:5px}
- .wa-equilibrium-diagram strong{font-size:13px}
+ .wa-equilibrium-diagram strong{font-size:15px}
  .wa-equilibrium-arrow{font-size:22px}
- .wa-equilibrium-arrow small{font-size:8px}
+ .wa-equilibrium-arrow small{font-size:12px}
  .wa-buffer-outcome{grid-template-columns:1fr}
- .wa-range-hints{font-size:9px}
+ .wa-range-hints{font-size:12px}
 }
 
 /* HCl dilution teaching graph: legible at desktop and phone widths. */
 .wa-dilution-chart{margin:16px 0;border:1px solid #d8e8df;border-radius:10px;background:#f9fcfa;padding:10px 8px 12px}
 .wa-dilution-chart svg{display:block;width:100%;height:auto}
-.wa-dilution-chart figcaption{font-size:12px;color:#557b69;line-height:1.75;padding:10px 8px 2px}
-.wa-dilution-legend{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:11px;color:#4e735f;margin:4px 8px}
+.wa-dilution-chart figcaption{font-size:14px;color:#557b69;line-height:1.75;padding:10px 8px 2px}
+.wa-dilution-legend{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:13px;color:#4e735f;margin:4px 8px}
 .wa-dilution-legend span{display:inline-flex;align-items:center;gap:7px}
 .wa-dilution-swatch{display:inline-block;width:23px;height:0;border-top:4px solid #24876b}
 .wa-dilution-swatch.naive{border-color:#c08042;border-top-style:dashed}
 .wa-dilution-swatch.chosen{border-color:#8056a5;border-top-style:dashed}
 .wa-dilution-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
 .wa-dilution-stats>div{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #dceadf;border-radius:8px;padding:11px;min-width:0}
-.wa-dilution-stats small{font-size:11px;color:#577c67;line-height:1.4}
+.wa-dilution-stats small{font-size:13px;color:#577c67;line-height:1.4}
 .wa-dilution-stats strong{font-size:16px;color:#256b4c;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.wa-dilution-explanation{font-size:12px;color:#446d55;line-height:1.8;margin:12px 0 0}
+.wa-dilution-explanation{font-size:14px;color:#446d55;line-height:1.8;margin:12px 0 0}
 @media(max-width:520px){
  .wa-dilution-stats{grid-template-columns:1fr}
  .wa-dilution-chart{padding:5px 2px 9px}
- .wa-dilution-legend{font-size:10px;gap:6px 12px}
+ .wa-dilution-legend{font-size:12px;gap:6px 12px}
 }
 
 
 /* Chapter 2: universal indicator scale shared with amino-acid pH lab. */
 .wa-ph-readout{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 10px}
 .wa-ph-readout .wa-slider-label{margin:0}
-.wa-ph-chip{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px;border-radius:10px;border:1px solid #0002;min-width:105px;max-width:100%;font-size:11px;box-shadow:0 2px 5px #17382814}
-.wa-ph-chip>span{font-size:11px;font-weight:750}
+.wa-ph-chip{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px;border-radius:10px;border:1px solid #0002;min-width:105px;max-width:100%;font-size:13px;box-shadow:0 2px 5px #17382814}
+.wa-ph-chip>span{font-size:13px;font-weight:750}
 .wa-ph-chip>strong{font-size:26px;font-variant-numeric:tabular-nums}
 .wa-ph-chip.small{padding:9px 12px;min-width:0}
 .wa-ph-chip.small strong{font-size:19px}
 .wa-color-number{display:inline-block!important;align-self:flex-start;border-radius:7px;padding:7px 13px;font-size:17px!important;color:inherit;font-variant-numeric:tabular-nums}
 .wa-buffer-outcome .wa-color-number{font-size:24px!important}
 .wa-ph-target-preview{margin:3px 0 12px}
-.wa-indicator-key{margin:14px 0 20px;padding:13px 14px;border:1px solid #d8e7dd;border-radius:10px;background:#fff}
-.wa-indicator-titles{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:11px}
-.wa-indicator-titles strong{font-size:11px;color:#416c56}
-.wa-indicator-titles small{font-size:10px;color:#7b9885}
-.wa-indicator-strip{height:12px;border-radius:999px;border:1px solid #0002}
-.wa-indicator-labels{display:flex;justify-content:space-between;gap:10px;color:#65836d;font-size:10px;margin-top:7px}
 .wa-ph-gradient-slider{-webkit-appearance:none;appearance:none;width:100%;height:12px;border:0;border-radius:999px;margin:12px 0;cursor:pointer}
 .wa-ph-gradient-slider::-webkit-slider-runnable-track{background:transparent;height:12px;border-radius:999px}
 .wa-ph-gradient-slider::-moz-range-track{background:transparent;height:12px;border-radius:999px}
@@ -118,35 +112,35 @@
 .wa-ph-calculator h3{color:#2e644b;font-size:20px;margin:9px 0}
 .wa-calculator-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:19px 0}
 .wa-calculator-tiles button{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:6px;min-height:81px;padding:15px 12px;border-radius:11px;border:1px solid #d1e4d7;background:#fff;color:#2c6a50;text-align:left;cursor:pointer;transition:background .14s,border-color .14s}
-.wa-calculator-tiles button strong{font-size:13px;line-height:1.4}
-.wa-calculator-tiles button span{font-size:11px;opacity:.84}
+.wa-calculator-tiles button strong{font-size:15px;line-height:1.4}
+.wa-calculator-tiles button span{font-size:13px;opacity:.84}
 .wa-calculator-tiles button.chosen{border-color:#2a8b62;background:#e5f6ec;box-shadow:inset 0 0 0 1px #2a8b62}
 .wa-calculator-tiles button:hover{background:#edf8f0}
 .wa-calculator-tiles button:focus-visible{outline:3px solid #236e92;outline-offset:3px}
 .wa-calculator-inner{border:1px solid #d1e6d9;border-radius:12px;background:#fff;padding:19px;min-width:0}
 .wa-calculator-inner>h4{font-size:18px;color:#2a7152;margin:0 0 6px}
-.wa-calculator-inner>p{font-size:12px;line-height:1.8;color:#64836c}
+.wa-calculator-inner>p{font-size:14px;line-height:1.8;color:#64836c}
 .wa-calculator-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 5px}
-.wa-calculator-inputs label{display:flex;min-width:0;flex-direction:column;gap:8px;font-size:12px;font-weight:750;color:#4b7860}
-.wa-calculator-inputs select,.wa-calculator-inputs input{width:100%;min-width:0;max-width:100%;min-height:43px;box-sizing:border-box;background:#fff;color:#255b44;border:1px solid #b7d5c1;border-radius:8px;padding:9px 11px;font:inherit;font-size:13px}
+.wa-calculator-inputs label{display:flex;min-width:0;flex-direction:column;gap:8px;font-size:14px;font-weight:750;color:#4b7860}
+.wa-calculator-inputs select,.wa-calculator-inputs input{width:100%;min-width:0;max-width:100%;min-height:43px;box-sizing:border-box;background:#fff;color:#255b44;border:1px solid #b7d5c1;border-radius:8px;padding:9px 11px;font:inherit;font-size:15px}
 .wa-calculator-inputs input[aria-invalid=true]{border-color:#b24841;box-shadow:0 0 0 1px #b24841}
-.wa-input-hint{font-size:11px!important;color:#7d9784!important;line-height:1.75!important}
-.wa-input-error{background:#fff2ef;border:1px solid #e6b0a4;border-radius:8px;padding:11px 12px;font-size:12px!important;color:#a3322b!important}
+.wa-input-hint{font-size:13px!important;color:#7d9784!important;line-height:1.75!important}
+.wa-input-error{background:#fff2ef;border:1px solid #e6b0a4;border-radius:8px;padding:11px 12px;font-size:14px!important;color:#a3322b!important}
 .wa-calculator-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin:17px 0}
 .wa-calculator-results .wa-ph-chip{flex-direction:column;gap:3px;min-width:0;justify-content:center}
 .wa-calculator-results .wa-ph-chip>strong{font-size:30px}
 .wa-calculator-results>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;border-radius:10px;padding:12px;background:#f6faf7;border:1px solid #d9e9df;min-width:0}
-.wa-calculator-results>div small{color:#779785;font-size:10px;font-weight:750;letter-spacing:.03em}
+.wa-calculator-results>div small{color:#779785;font-size:12px;font-weight:750;letter-spacing:.03em}
 .wa-calculator-results>div strong{font-size:16px;color:#2d7453;word-break:break-word;font-variant-numeric:tabular-nums}
-.wa-math-toggle{border:1px solid #97c9a7;border-radius:8px;background:#edf7f1;color:#286c4d;font-weight:750;font-size:12px;cursor:pointer;padding:12px 14px;margin:12px 0}
+.wa-math-toggle{border:1px solid #97c9a7;border-radius:8px;background:#edf7f1;color:#286c4d;font-weight:750;font-size:14px;cursor:pointer;padding:12px 14px;margin:12px 0}
 .wa-math-toggle:hover{background:#e1f3e7}
 .wa-solution-math{background:#f7fbf8;border:1px solid #d7e8dd;padding:15px 17px;border-radius:10px;margin:0 0 14px;color:#4d755b}
-.wa-solution-math p{line-height:1.9;color:#52775f;font-size:12px}
+.wa-solution-math p{line-height:1.9;color:#52775f;font-size:14px}
 .wa-solution-equation{font-size:17px;font-weight:750;color:#246e51;margin-bottom:13px}
 .wa-calculation-values{display:grid;gap:7px;padding:12px 13px;border-radius:8px;background:#fff;border:1px solid #e1ebe2}
-.wa-calculation-values span{font-size:12px;line-height:1.7;color:#587761}
+.wa-calculation-values span{font-size:14px;line-height:1.7;color:#587761}
 .wa-calculation-values b{color:#286e4f;font-variant-numeric:tabular-nums}
-.wa-model-note{font-size:11px!important;color:#81988a!important}
+.wa-model-note{font-size:13px!important;color:#81988a!important}
 @media(max-width:960px){.wa-calculator-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:630px){
  .wa-calculator-inner{padding:13px}
@@ -157,4 +151,11 @@
  .wa-indicator-titles small{display:block;margin-top:5px}
  .wa-ph-chip{gap:5px}
  .wa-calculator-results .wa-ph-chip{align-items:center}
+}
+
+/* The pH gradient itself is the legend; place a readable caption below it. */
+.wa-indicator-caption{font-size:13px!important;line-height:1.7!important;color:#53755f!important;margin:8px 0 17px!important;max-width:75ch}
+@media(max-width:680px){
+ .wa-dilution-chart,.wa-curve{overflow-x:auto;overscroll-behavior-inline:contain}
+ .wa-dilution-chart svg,.wa-curve svg{min-width:580px;max-height:none}
 }
