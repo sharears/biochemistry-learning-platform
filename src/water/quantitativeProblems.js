@@ -28,14 +28,14 @@ export const quantitativeProblems=[
   step('Calculate the pOH.',-Math.log10(.006),'pOH','Treat NaOH as fully dissociated and compute −log₁₀[OH⁻].','pOH ≈ −log₁₀(0.0060) = 2.22.'),
   step('Calculate the pH.',pHFromHydroxide(.006),'pH','For this 25 °C model, pH = 14 − pOH.','pH = 14 − 2.22 = 11.78.',.025)
  ]]),
- p(['a03','practice','mM to M conversion','A preparation contains 0.080 mM HCl at 25 °C.',[
+ p(['a03','practice','mM to M conversion','A laboratory sample contains 0.080 mM HCl at 25 °C. Assume the acid dissociates completely in dilute water.',[
   step('Convert the concentration to molarity (M).',mmToM(.08),'M','1 mM is 10⁻³ M. Divide the numerical mM value by 1000.','0.080 mM = 0.000080 M = 8.0 × 10⁻⁵ M.'),
   step('Calculate the approximate solution pH.',strongAcidPH(mmToM(.08)),'pH','Use the molarity, not the number expressed in mM, in −log₁₀[H⁺].','pH ≈ −log₁₀(8.0 × 10⁻⁵) = 4.10.',.025)
  ]]),
- p(['a04','practice','Find [H⁺] from pH','A dilute sample has a measured pH of 3.25.',[
+ p(['a04','practice','Find [H⁺] from pH','A dilute aqueous sample has a measured pH of 3.25 at 25 °C. Calculate hydrogen-ion concentration using the usual introductory approximation.',[
   step('Find the hydrogen-ion concentration using the dilute-solution approximation.',hydrogenFromPH(3.25),'M','Reverse the logarithm: [H⁺] ≈ 10⁻ᵖᴴ.','[H⁺] ≈ 10⁻³·²⁵ = 5.62 × 10⁻⁴ M.')
  ]]),
- p(['a05','practice','Find [OH⁻] from basic pH','A dilute aqueous sample has pH 8.65 at 25 °C.',[
+ p(['a05','practice','Find [OH⁻] from basic pH','An aqueous sample has a measured pH of 8.65 at 25 °C. Use the approximate water ion product to determine hydroxide concentration.',[
   step('What is its pOH?',14-8.65,'pOH','Use pH + pOH ≈ 14 at 25 °C.','pOH = 14 − 8.65 = 5.35.',.025),
   step('Calculate [OH⁻] in molar units.',hydroxideFromPH(8.65),'M','[OH⁻] ≈ 10⁻ᵖᴼᴴ.','[OH⁻] ≈ 10⁻⁵·³⁵ = 4.47 × 10⁻⁶ M.')
  ]]),
