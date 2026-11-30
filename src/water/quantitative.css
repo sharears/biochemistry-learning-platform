@@ -1,0 +1,58 @@
+/* Chapter 2 · quantitative skill building, worked examples and true-volume buffer recipes. */
+.wa-quant-worked,.wa-quant-practice{margin:25px 0;border:1px solid #d6e8da;background:#fff;border-radius:14px;padding:22px;min-width:0}
+.wa-quant-worked h3,.wa-quant-practice h3{font-size:21px;color:#266c51;margin:8px 0 14px}
+.wa-quant-worked p,.wa-quant-practice p,.wa-stock-lab p{font-size:14px;line-height:1.8;color:#547663}
+.wa-worked-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.wa-worked-card{padding:17px 16px;background:#f6fbf7;border:1px solid #dcebe0;border-radius:11px;min-width:0}
+.wa-worked-card h4,.wa-stock-lab h4{font-size:16px;color:#2d6950;margin:0 0 12px;line-height:1.4}
+.wa-worked-card p{font-size:14px;color:#537863;margin:9px 0 11px}
+.wa-math-line{font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:normal;overflow-wrap:anywhere;background:#fff;color:#255c4b;padding:10px 12px;border:1px solid #e1ebe3;border-radius:7px;line-height:1.6;margin-bottom:8px}
+.wa-quant-footnote{font-size:13px!important;color:#728d7a!important;line-height:1.75!important;margin:14px 0 0!important}
+.wa-stock-lab{margin-top:18px}
+.wa-stock-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:17px 0 15px}
+.wa-stock-form.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wa-stock-form label{min-width:0;display:flex;flex-direction:column;gap:8px;color:#436b57;font-weight:750;font-size:13px;line-height:1.4}
+.wa-stock-form label select,.wa-stock-form label input{display:block;width:100%;min-width:0;min-height:43px;border:1px solid #bdd8c6;border-radius:9px;background:#fff;color:#235640;padding:10px 11px;font-size:14px}
+.wa-stock-form label select:focus-visible,.wa-stock-form label input:focus-visible{outline:3px solid #99d9af;outline-offset:2px}
+.wa-stock-recipe,.wa-stock-mixing{margin:17px 0;background:#f6fbf7;border:1px solid #dce9de;padding:17px;border-radius:11px;min-width:0}
+.wa-stock-mixing{background:#fcfefc}
+.wa-stock-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.wa-stock-results>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;background:#fff;border:1px solid #d8e8dd;border-radius:9px;min-width:0;padding:13px}
+.wa-stock-results>div small{font-size:12px;font-weight:800;letter-spacing:.025em;color:#698d79}
+.wa-stock-results>div strong{color:#266a50;font-size:19px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wa-stock-results .wa-ph-chip{white-space:normal}
+.wa-quant-question-menu{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.wa-quant-question-menu button{border:1px solid #c4ddcf;border-radius:9px;color:#416e57;background:#f7fbf8;padding:10px 12px;font-size:13px;line-height:1.4;min-height:42px;cursor:pointer;text-align:left}
+.wa-quant-question-menu button:hover{background:#e8f6ed}
+.wa-quant-question-menu button.active{background:#24795c;color:#fff;border-color:#24795c}
+.wa-quant-question-menu button:focus-visible,.wa-quant-answer-form button:focus-visible,.wa-quant-actions button:focus-visible,.wa-quant-navigation button:focus-visible{outline:3px solid #6eb69b;outline-offset:3px}
+.wa-quant-progress{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;color:#4d7a62;font-size:13px;margin-bottom:12px}
+.wa-quant-question{border:1px solid #d7e7dc;background:#f6faf7;border-radius:12px;padding:20px;min-width:0}
+.wa-quant-question-head{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.wa-quant-question-head h4{margin:0;color:#2b6750;font-size:18px}
+.wa-quant-question-head>span{white-space:nowrap;font-size:13px;font-weight:800;color:#6f8e79}
+.wa-quant-question>p{margin-top:11px}
+.wa-quant-step-track{display:flex;gap:6px;margin:18px 0}
+.wa-quant-step-track span{height:7px;background:#d9e7de;border-radius:99px;flex:1}
+.wa-quant-step-track span.current{background:#80bea1}
+.wa-quant-step-track span.done{background:#258761}
+.wa-quant-answer-form{display:grid;gap:10px}
+.wa-quant-answer-form>label{font-size:15px;font-weight:750;line-height:1.5;color:#2b604d}
+.wa-quant-answer-form>div{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.wa-quant-answer-form input{flex:1;min-width:130px;max-width:330px;border:1px solid #bdd6c4;background:#fff;border-radius:9px;color:#225740;padding:10px 12px;min-height:44px;font-size:16px}
+.wa-quant-unit{font-weight:750;font-size:14px;color:#4d705e;min-width:42px;overflow-wrap:anywhere}
+.wa-quant-answer-form button,.wa-quant-navigation button:not(.wa-quant-muted){background:#267c5d;border:1px solid #267c5d;color:#fff;border-radius:8px;font-size:14px;font-weight:750;min-height:43px;padding:11px 14px;cursor:pointer}
+.wa-quant-answer-form button:hover,.wa-quant-navigation button:not(.wa-quant-muted):hover{background:#1b664b}
+.wa-quant-actions,.wa-quant-navigation{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:14px}
+.wa-quant-muted{border:1px solid #bbd8c7;background:#fff;color:#2e7457;border-radius:8px;font-size:14px;font-weight:750;min-height:40px;padding:10px 12px;cursor:pointer}
+.wa-quant-navigation button:disabled,.wa-quant-actions button:disabled{opacity:.55;cursor:not-allowed}
+.wa-quant-feedback,.wa-quant-solution,.wa-quant-hint{border-radius:9px;padding:12px 15px;margin-top:12px}
+.wa-quant-hint{background:#edf6ff;border:1px solid #c5dcea;color:#315d73}
+.wa-quant-feedback.good,.wa-quant-solution{background:#e7f6ec;border:1px solid #c0ddc9;color:#287052}
+.wa-quant-feedback.try{background:#fff2e6;border:1px solid #efceac;color:#9d6737}
+.wa-quant-hint strong,.wa-quant-solution strong{font-size:14px}
+.wa-quant-hint p,.wa-quant-solution p{color:inherit}
+.wa-quant-exact{font-size:13px!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wa-quant-complete{background:#e6f5ec;padding:12px;border-radius:8px}
+@media(max-width:1080px){.wa-stock-results{grid-template-columns:repeat(2,minmax(0,1fr))}.wa-stock-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.wa-quant-worked,.wa-quant-practice{padding:15px}.wa-quant-question{padding:14px}.wa-stock-form,.wa-stock-form.two,.wa-stock-results{grid-template-columns:1fr}.wa-quant-answer-form>div{align-items:stretch}.wa-quant-answer-form input{max-width:none;min-width:0;width:100%;flex-basis:100%}.wa-quant-answer-form button{flex:1}.wa-quant-question-menu button{flex:1 1 100%}.wa-quant-question-head{display:block}.wa-quant-question-head span{display:block;margin-top:8px}}

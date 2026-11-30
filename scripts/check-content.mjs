@@ -7,6 +7,10 @@ import {parts,chapters,pathwayCatalog,metabolicCategories} from '../src/courseCa
 import {biomoleculeLessons,chapterIntroductions} from '../src/biomolecules/biomoleculeLessons.js';
 import {waterLessons,waterIntroduction} from '../src/water/waterLessons.js';
 import {calculateSolution,solutionKinds,DEFAULT_STEPS} from '../src/water/solutionCalculators.js';
+import {hydrogenFromPH,hydroxideFromPH,pHFromHydrogen,pHFromHydroxide,mmToM,
+ pKaFromKa,KaFromPKa,hhRatio,hhPH,weakAcidKaFromPH,weakAcidPH,
+ planBufferRecipe,mixedBufferPH,bufferRecipeSystems} from '../src/water/quantitativeChemistry.js';
+import {quantitativeProblems,problemForTopic} from '../src/water/quantitativeProblems.js';
 import {PH_STOPS,phIndicatorColor,PH_GRADIENT,phChipStyle} from '../src/water/phIndicator.js';
 import {acidPairs,acidSpecies,bufferSystems,bufferTargetRatio,hendersonPH,strongAcidPH,bufferPH,bufferSeries,saltBridgeExample,KW_25C} from '../src/water/waterChemistry.js';
 import {readFileSync} from 'node:fs';
@@ -344,3 +348,76 @@ const waterStyle=readFileSync(new URL('../src/water/water.css',import.meta.url),
 assert(waterStyle.includes('.wa-indicator-caption'),'pH explanatory caption style required');
 assert(!waterStyle.includes('.wa-indicator-strip'),'Redundant color bar style should be removed');
 console.log('Readability checks passed: improved text sizing and no duplicate Chapter 2 pH indicator bars.');
+
+
+/* Phase 1: quantitative worked chemistry, real stock-volume buffer
+ * preparation, and 18 original stepwise numerical practice problems. */
+assert.equal(mmToM(.08),.00008);
+assert(Math.abs(hydrogenFromPH(3.25)-10**(-3.25))<1e-15);
+assert(Math.abs(hydroxideFromPH(8.65)-10**(-5.35))<1e-15);
+assert(Math.abs(pHFromHydrogen(.0008)-3.09691)<.0001);
+assert(Math.abs(pHFromHydroxide(.006)-11.77815)<.0001);
+assert(Math.abs(KaFromPKa(4.76)-10**(-4.76))<1e-12);
+assert(Math.abs(pKaFromKa(3.16e-6)-5.5003)<.001);
+assert(Math.abs(hhRatio(5.36,4.76)-3.98107)<.0001);
+assert(Math.abs(hhPH(4.76,1.5)-4.93609)<.0001);
+const weakMeasured=weakAcidKaFromPH(.015,3.8);
+assert(weakMeasured.Ka>0&&weakMeasured.pKa>0);
+assert(Math.abs(weakMeasured.h-weakMeasured.oh-weakMeasured.ionized)<1e-15);
+assert(Math.abs(weakMeasured.ionized+weakMeasured.undissociated-.015)<1e-12);
+assert(Math.abs(weakAcidPH(.015,weakMeasured.Ka)-3.8)<.00001,'Ka inverse calculation');
+assert.throws(()=>weakAcidKaFromPH(.015,7.5),'Invalid pH input for pure weak acid should be rejected');
+assert.throws(()=>weakAcidKaFromPH(.0001,2.0),'Ionized concentration cannot exceed analytical concentration');
+assert.throws(()=>planBufferRecipe({pKa:4.76,targetPH:5.06,totalM:.3,finalVolumeL:1,acidStockM:.1,baseStockM:.1}),'Impossible dilution must be caught');
+assert.equal(Object.keys(bufferRecipeSystems).length,2,'Stock lab covers acetate and effective-pair phosphate');
+const acetatePlan=planBufferRecipe({pKa:4.76,targetPH:5.06,totalM:.06,finalVolumeL:.25,acidStockM:.2,baseStockM:.2});
+assert(Math.abs(acetatePlan.totalMoles-.015)<1e-12);
+assert(Math.abs(acetatePlan.acidMoles+acetatePlan.baseMoles-.015)<1e-12);
+assert(Math.abs(acetatePlan.acidVolumeL+acetatePlan.baseVolumeL+acetatePlan.waterVolumeL-.25)<1e-12);
+assert(Math.abs(acetatePlan.acidVolumeL-.025)<.0001);
+assert(Math.abs(acetatePlan.baseVolumeL-.05)<.0001);
+const phosphatePlan=planBufferRecipe({pKa:7.21,targetPH:7.21,totalM:.04,finalVolumeL:.5,acidStockM:.1,baseStockM:.1});
+assert(Math.abs(phosphatePlan.acidVolumeL-.1)<1e-12);
+assert(Math.abs(phosphatePlan.baseVolumeL-.1)<1e-12);
+assert(Math.abs(phosphatePlan.waterVolumeL-.3)<1e-12);
+const noAddition=mixedBufferPH({pKa:4.76,acidMoles:acetatePlan.acidMoles,baseMoles:acetatePlan.baseMoles,finalVolumeL:.25});
+const withHCl=mixedBufferPH({pKa:4.76,acidMoles:acetatePlan.acidMoles,baseMoles:acetatePlan.baseMoles,addedHClMoles:.001,finalVolumeL:.26});
+const withNaOH=mixedBufferPH({pKa:4.76,acidMoles:acetatePlan.acidMoles,baseMoles:acetatePlan.baseMoles,addedNaOHMoles:.001,finalVolumeL:.26});
+assert(Math.abs(noAddition.pH-5.06)<.002,'Exact mixing baseline matches ideal HH');
+assert(withHCl.pH<noAddition.pH&&withNaOH.pH>noAddition.pH,'Actual addition changes pH in expected directions');
+assert(Math.abs(withHCl.totalM-.015/.26)<1e-10,'Adding 10 mL changes buffer concentration');
+for(const r of [noAddition,withHCl,withNaOH]){
+ assert(Math.abs(r.acidConcentration+r.baseConcentration-r.totalM)<1e-12,'Buffer mass conservation');
+ assert(Math.abs(r.h*r.oh-KW_25C)<1e-19,'Kw in stock-volume mixing');
+}
+const exhausted=mixedBufferPH({pKa:4.76,acidMoles:.004,baseMoles:.001,addedHClMoles:.002,finalVolumeL:.11});
+assert.equal(exhausted.hhEstimate,null,'HH shortcut cannot extend beyond buffer exhaustion');
+assert(exhausted.pH<4.76,'Excess strong acid lowers pH');
+assert.equal(quantitativeProblems.length,18,'Eighteen original numeric problems');
+assert.equal(new Set(quantitativeProblems.map(p=>p.id)).size,18,'Unique numerical problem IDs');
+for(const topic of ['acids-bases-and-ph','buffers-in-biology']){
+ assert.equal(quantitativeProblems.filter(q=>q.topic===topic).length,9,'Nine numerical problems per topic');
+ assert.equal(problemForTopic(topic,'practice').length,7);
+ assert.equal(problemForTopic(topic,'apply').length,2);
+}
+for(const p of quantitativeProblems){
+ assert(['practice','apply'].includes(p.level)&&p.scenario.length>45&&p.steps.length>=1,'Numerical problem metadata');
+ for(const step of p.steps){
+  assert(step.prompt.length>12&&step.hint.length>=15&&step.worked.length>=15,'Each step requires a useful prompt, hint, and explanation');
+  assert(Number.isFinite(step.answer)&&Number.isFinite(step.tolerance)&&step.tolerance>0,'Finite numeric key and tolerance');
+  assert(typeof step.unit==='string'&&step.unit.length>=1,'Clear answer units');
+ }
+}
+const practiceUI=readFileSync(new URL('../src/water/QuantitativeActivities.jsx',import.meta.url),'utf8');
+const chapterUI=readFileSync(new URL('../src/biomolecules/BiomoleculeChapter.jsx',import.meta.url),'utf8');
+assert(practiceUI.includes('function BufferStockLab')&&practiceUI.includes('mixedBufferPH'),'Real stock-volume mixer must be functional');
+assert(practiceUI.includes('function GuidedNumericalPractice')&&practiceUI.includes('numericalInput(raw)'),'Stepwise numeric answer checking required');
+assert(practiceUI.includes('Show worked solution')&&practiceUI.includes('Give me a hint'),'Hints and worked answers must be available');
+assert(practiceUI.includes('function WorkedQuantitativeExamples'),'Worked examples required on Learn');
+assert(waterUI.includes('<BufferStockLab/>'),'Stock mixing laboratory should be visible with buffer explorer');
+assert(chapterUI.includes('<WorkedQuantitativeExamples')&&chapterUI.includes('level="practice"')&&chapterUI.includes('level="apply"'),'Learn, Practice, Apply stage integration required');
+const quantitativeCSS=readFileSync(new URL('../src/water/quantitative.css',import.meta.url),'utf8');
+assert(quantitativeCSS.includes('.wa-stock-form')&&quantitativeCSS.includes('.wa-quant-answer-form'),'Responsive lab and practice styling required');
+assert(waterLessons['acids-bases-and-ph'].points.some(x=>x.includes('ICE-table mass balance')),'Weak acid quantitative explanation missing');
+assert(waterLessons['buffers-in-biology'].points.some(x=>x.includes('stock volume')),'Buffer stock recipe lesson missing');
+console.log('Phase 1 checks passed: 18 guided quantitative problems, stock-mixing mass/charge conservation, two-stage worked examples, and Learn/Explore/Practice/Apply integration.');

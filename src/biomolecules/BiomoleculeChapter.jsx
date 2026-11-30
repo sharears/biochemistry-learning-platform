@@ -4,6 +4,7 @@ import {learningStages,topicsForChapter,findTopic} from '../topicCatalog.js';
 import {biomoleculeLessons,chapterIntroductions} from './biomoleculeLessons.js';
 import BiomoleculeInteractive from './BiomoleculeInteractive.jsx';
 import WaterInteractive from '../water/WaterInteractive.jsx';
+import {WorkedQuantitativeExamples,GuidedNumericalPractice} from '../water/QuantitativeActivities.jsx';
 import {waterLessons,waterIntroduction} from '../water/waterLessons.js';
 const allLessons={...biomoleculeLessons,2:waterLessons};
 const allIntroductions={...chapterIntroductions,2:waterIntroduction};
@@ -67,6 +68,7 @@ function Apply({application,answer,onAnswer,inputId}){
 }
 function TopicStages({chapter,topic,stage,progress,setProgress}){
  const lesson=allLessons[chapter][topic.id];
+ const isQuantChapter2=chapter===2&&['acids-bases-and-ph','buffers-in-biology'].includes(topic.id);
  const base=chapter+'/'+topic.id+'/';
  const key=progressKey(chapter,topic.id,stage);
  const done=progress.completed.includes(key);
@@ -83,6 +85,7 @@ function TopicStages({chapter,topic,stage,progress,setProgress}){
   {stage==='learn'&&<>
     <div className="aa-stage-intro"><span className="aa-label">LEARN · EXPLANATIONS WITH GUIDED INTERACTIONS</span><h2>Understand the chemistry</h2><p>{lesson.intro}</p></div>
     <div className="aa-learning-card"><h3>Core ideas</h3>{lesson.points.map((text,i)=><div className="aa-point" key={i}><span>{String(i+1).padStart(2,'0')}</span><p>{text}</p></div>)}</div>
+    {isQuantChapter2&&<WorkedQuantitativeExamples topicId={topic.id}/>}
     <div className="bm-case"><span className="aa-label">BIOCHEMISTRY CONNECTION</span><h3>{lesson.caseStudy.title}</h3><p>{lesson.caseStudy.text}</p></div>
     <div className="aa-stage-intro interactive"><span className="aa-label">INTERACTIVE EXAMPLE · EMBEDDED IN LEARN</span><h2>See it in action</h2><p>{lesson.callout}</p></div>
     <ChapterInteractive chapter={chapter} topicId={topic.id}/>
@@ -95,10 +98,12 @@ function TopicStages({chapter,topic,stage,progress,setProgress}){
   {stage==='practice'&&<>
     <div className="aa-stage-intro"><span className="aa-label">PRACTICE · IMMEDIATE FEEDBACK</span><h2>Check your understanding</h2><p>Select an answer and review the feedback. Your selections are saved in this browser.</p></div>
     <Practice questions={lesson.questions} answers={progress.answers} onAnswer={setAnswer} prefix={base}/>
+    {isQuantChapter2&&<GuidedNumericalPractice topicId={topic.id} level="practice"/>}
   </>}
   {stage==='apply'&&<>
     <div className="aa-stage-intro"><span className="aa-label">APPLY · CHEMICAL REASONING</span><h2>Use what you learned</h2><p>Solve a problem that draws on the structural and biochemical ideas in this topic.</p></div>
     <Apply application={lesson.apply} answer={progress.applications[chapter+'/'+topic.id]} onAnswer={setApplication} inputId={'bm-apply-'+chapter+'-'+topic.id}/>
+    {isQuantChapter2&&<GuidedNumericalPractice topicId={topic.id} level="apply"/>}
   </>}
   {stage==='review'&&<>
     <div className="aa-stage-intro"><span className="aa-label">REVIEW · CONSOLIDATE</span><h2>What should you remember?</h2><p>Check each takeaway as you become confident with it. You can always revisit the interactive example.</p></div>

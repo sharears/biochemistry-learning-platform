@@ -178,3 +178,23 @@ The chemistry module \`src/water/solutionCalculators.js\` implements charge/mass
 Improved typography across the entire Biochemistry Learning Platform: formerly micro-sized 8–11 px text now uses readable 12–13 px minimums, 12–14 px body and explanatory text scales to 14–16 px, and heading/metric hierarchy remains intact. The update covers navigation, learning stages, instructional notes, interactive controls, practice and review, and reference content across the existing modules. Graphs in the Chapter 2 pH calculator and buffer simulator retain a horizontally scrollable minimum width on narrow displays so axis labels do not shrink to tiny text.
 
 In **Chapter 2 → Acids, Bases, and pH**, the separate redundant universal-indicator color bar was removed. The existing gradient pH slider remains unchanged, with a concise note directly underneath identifying the approximate universal-indicator colors. The same minimalist approach replaces additional duplicate bar components in the pH calculator, the buffer visual, and the pH-sensitive ionic-contact demonstration. Scientific calculations and interaction behaviors remain unchanged. Regression tests enforce readable CSS font minima, the pH slider, and removal of the duplicated legend.
+
+
+## Phase 1 quantitative problem-solving expansion — Chapter 2 (November 30, 2026)
+
+Topic 2.2 (**Acids, Bases, and pH**) and Topic 2.3 (**Buffers in Biology**) now include a progressive quantitative learning experience, without changing the original four-topic chapter or its five Learn → Explore → Practice → Apply → Review stages:
+
+- **Learn:** three worked examples for each topic. Acid/base examples teach mM → M conversion, pH/pOH, inverse logarithms and measured-pH-to-Ka/pKa with a monoprotic weak-acid mass balance. Buffer examples teach Henderson–Hasselbalch ratio, stock-volume preparation, mole-based neutralization and final-volume correction.
+- **Explore:** the existing pH calculator and fixed-volume buffer simulator remain. A new **virtual stock-solution preparation lab** accepts acetate or second-pair phosphate, target pH, analytical buffer concentration, final volume, and individual acid/base stock concentrations. It calculates the volumes needed and the amount of water required to reach the final mark. Students may then add measured volumes of 0.10 M HCl/NaOH. The final volume and concentration change accordingly; final pH is calculated via charge balance and mass balance, including water autoionization. The teaching model detects impossible recipes and explains its assumptions (effective two-state model for phosphate).
+- **Practice:** 14 original guided numerical exercises (seven in each topic). Students enter decimal or scientific-notation answers, receive stepwise tolerance-based feedback, optional hints, and worked methods after success or explicit reveal.
+- **Apply:** four additional original multistep or advanced quantitative problems (two per topic) with the same feedback workflow. The 18 original problems jointly span pH/pOH, [H⁺]/[OH⁻], weak-acid Ka/pKa, acid-base fractions, acetate/phosphate preparation, HCl/NaOH additions, concentration dilution, and a monoprotic HEPES neutralization recipe.
+
+This is **Phase 1**, not a complete treatment of polyprotic acid speciation, full phosphate charge accounting, open-system bicarbonate buffering, or advanced experimental titration curves; those remain appropriate for later phases. The activities are self-contained and *not copied from a textbook problem set*. The learning models assume dilute aqueous solutions at ~25 °C and do not substitute for measured pH or professional buffer preparation instructions.
+
+Source modules:
+- \`src/water/quantitativeChemistry.js\`: concentration conversions, measured weak-acid pH ↔ Ka, stock recipe planning, and volume-aware equilibrium after acid/base mixing.
+- \`src/water/quantitativeProblems.js\`: 18 checked numerical exercise specifications, including per-step numeric answers, units, hints, and derivations.
+- \`src/water/QuantitativeActivities.jsx\`: worked examples, stock preparation lab, numeric practice UI.
+- \`src/water/quantitative.css\`: readable, mobile-responsive quantitative activity styling.
+
+Regression tests in \`scripts/check-content.mjs\` verify original practice items, equilibrium laws, weak-acid inversion, impossible recipe validation, volume conservation, buffer exhaustion behavior, and the chapter stage integrations.

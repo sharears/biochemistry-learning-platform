@@ -4,6 +4,7 @@ import {
  hendersonPH,bufferPH,bufferSeries,saltBridgeExample
 } from './waterChemistry.js';
 import PHCalculator,{PHBadge,PHGradientRange} from './PHCalculator.jsx';
+import {BufferStockLab} from './QuantitativeActivities.jsx';
 import {phChipStyle,phIndicatorColor,PH_STOPS} from './phIndicator.js';
 import './water.css';
 
@@ -164,7 +165,7 @@ function BufferExplorer(){
  const maxDose=totalMm*1.2;
  const inRange=Math.abs(target-p.pKa)<=1;
  const setTargetRatio=()=>{setRatio(Math.min(10,Math.max(.1,Number(recommended.toFixed(3)))));setDose(0);};
- return <section className="bm-lab wa-lab">
+ return <><section className="bm-lab wa-lab">
   <span className="aa-label">BUFFER PREPARATION AND TITRATION SIMULATOR</span><h3>Prepare a buffer, then challenge its pH</h3>
   <p>Select a conjugate pair, prepare a total concentration, set its base:acid ratio, and add a known amount of strong acid or base. Observe how total buffer capacity alters the pH response.</p>
   <div className="wa-controls wa-double"><label>Buffer system
@@ -205,7 +206,7 @@ function BufferExplorer(){
     <p>Counterion bookkeeping treats the selected pair as an isolated effective two-state system. This is not a full multi-pKa phosphate or ionic-activity model; actual mixing changes volume and activity coefficients, and HEPES pKa depends on temperature.</p>
   </details>
   <p className="bm-disclaimer">Idealized closed, fixed-volume aqueous buffer model at approximately 25 °C. “Add 5 mM” means an analytical final concentration increment, not a literal volume of concentrated stock. Bicarbonate/CO₂ in blood is an open, physiologically regulated system and is deliberately not represented by this isolated-pair simulator.</p>
- </section>;
+ </section><BufferStockLab/></>;
 }
 
 const interactionTypes={
