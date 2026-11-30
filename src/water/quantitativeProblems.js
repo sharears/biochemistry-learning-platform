@@ -61,7 +61,7 @@ export const quantitativeProblems=[
   step('Find [HPO₄²⁻]/[H₂PO₄⁻].',hhRatio(7.50,7.21),'base/acid','Use the second phosphate pKa. [base]/[acid] = 10^(target pH − pKa₂).','Ratio ≈ 10⁰·²⁹ ≈ 1.95.',.06)
  ]]),
  b(['b03','practice','Design an acetate buffer recipe','Make 250 mL of 0.060 M acetate buffer at target pH 5.06 (pKa 4.76) using separate 0.20 M acetic-acid and sodium-acetate stocks. Dilute with water to the final volume.',[
-  step('Calculate the needed base:acid mole ratio.',acetateRecipe.ratio,'base/acid','Use 10^(5.06 − 4.76).','Ratio ≈ 2.00.',.06),
+  step('Calculate the needed base:acid mole ratio.',acetateRecipe.ratio,'base/acid','Use 10^(5.06 − 4.76).','Henderson–Hasselbalch gives r = 10⁰·³⁰ ≈ 2.00 moles of base for every mole of acid.',.06),
   step('Volume of 0.20 M acetic-acid stock?',acetateRecipe.acidVolumeL*1000,'mL','Total acetate moles = 0.060 × 0.250. Acid moles = total/(1 + ratio), then volume = moles/0.20.','Acid stock volume ≈ '+(acetateRecipe.acidVolumeL*1000).toFixed(2)+' mL.',.6),
   step('Volume of 0.20 M sodium-acetate stock?',acetateRecipe.baseVolumeL*1000,'mL','Base moles = total − acid moles. Divide by the base stock molarity.','Base stock volume ≈ '+(acetateRecipe.baseVolumeL*1000).toFixed(2)+' mL.',.8),
   step('Approximate water volume to 250 mL?',acetateRecipe.waterVolumeL*1000,'mL','Subtract both stock volumes from final volume (ideal volume additivity).','Add water to the 250 mL mark; the idealized volume difference is ≈ '+(acetateRecipe.waterVolumeL*1000).toFixed(2)+' mL.',1)
@@ -83,7 +83,7 @@ export const quantitativeProblems=[
  ]]),
  b(['b07','practice','Strong-base challenge to phosphate','A 100 mL phosphate buffer contains 0.040 M total phosphate, with equal moles of H₂PO₄⁻ and HPO₄²⁻. Add 10 mL of 0.10 M NaOH. Use pKa₂ = 7.21.',[
   step('After neutralization, how many mmol H₂PO₄⁻ remain (stoichiometric model)?',1,'mmol','Initially: 0.040 M × 0.100 L / 2 = 2 mmol acid. The added NaOH contributes 1 mmol.','2 − 1 = 1 mmol H₂PO₄⁻; 3 mmol HPO₄²⁻ remain.',.025),
-  step('New base:acid mole ratio?',baseAddRatio,'base/acid','3 mmol HPO₄²⁻ divided by 1 mmol H₂PO₄⁻.','Ratio = 3.0.',.06),
+  step('New base:acid mole ratio?',baseAddRatio,'base/acid','3 mmol HPO₄²⁻ divided by 1 mmol H₂PO₄⁻.','The new mole ratio is 3 mmol base divided by 1 mmol acid = 3.0.',.06),
   step('Estimate final pH.',hhPH(7.21,baseAddRatio),'pH','pH = pKa₂ + log₁₀(3).','pH ≈ '+hhPH(7.21,baseAddRatio).toFixed(3)+'.',.035)
  ]]),
  b(['b08','apply','Recover an unknown buffer pKa','A buffer has measured pH 7.95 and its conjugate base-to-acid concentration ratio is 4.0:1.',[
