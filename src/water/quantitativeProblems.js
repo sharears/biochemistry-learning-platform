@@ -51,7 +51,7 @@ export const quantitativeProblems=[
   step('Calculate its equilibrium pH.',weakAcidPH(.03,2e-5),'pH','Write Ka = x²/(C−x) when water is negligible; solve the quadratic rather than assume 100% dissociation.','Solving the charge/mass balance gives pH ≈ '+weakAcidPH(.03,2e-5).toFixed(3)+'.',.035)
  ]]),
  p(['a09','apply','From Ka to protonation ratio','An unknown monoprotic weak acid has Ka = 3.16 × 10⁻⁶ M. The solution pH is independently maintained at 6.00.',[
-  step('Calculate its pKa.',pKaFromKa(3.16e-6),'pKa','pKa = −log₁₀(Ka).','pKa ≈ '+pKaFromKa(3.16e-6).toFixed(2)+'.',.035),
+  step('Calculate its pKa.',pKaFromKa(3.16e-6),'pKa','pKa = −log₁₀(Ka).','Convert Ka to pKa using −log₁₀(3.16 × 10⁻⁶) ≈ '+pKaFromKa(3.16e-6).toFixed(2)+'.',.035),
   step('Calculate [A⁻]/[HA] at pH 6.00.',hhRatio(6,pKaFromKa(3.16e-6)),'base/acid','Rearrange Henderson–Hasselbalch: [A⁻]/[HA] = 10^(pH − pKa).','Ratio ≈ 10^(6.00 − 5.50) ≈ 3.16.',.08)
  ]]),
  b(['b01','practice','Acetate concentration ratio','For acetate at 25 °C, pKa = 4.76. A buffer is held at pH 5.36.',[
@@ -84,7 +84,7 @@ export const quantitativeProblems=[
  b(['b07','practice','Strong-base challenge to phosphate','A 100 mL phosphate buffer contains 0.040 M total phosphate, with equal moles of H₂PO₄⁻ and HPO₄²⁻. Add 10 mL of 0.10 M NaOH. Use pKa₂ = 7.21.',[
   step('After neutralization, how many mmol H₂PO₄⁻ remain (stoichiometric model)?',1,'mmol','Initially: 0.040 M × 0.100 L / 2 = 2 mmol acid. The added NaOH contributes 1 mmol.','2 − 1 = 1 mmol H₂PO₄⁻; 3 mmol HPO₄²⁻ remain.',.025),
   step('New base:acid mole ratio?',baseAddRatio,'base/acid','3 mmol HPO₄²⁻ divided by 1 mmol H₂PO₄⁻.','The new mole ratio is 3 mmol base divided by 1 mmol acid = 3.0.',.06),
-  step('Estimate final pH.',hhPH(7.21,baseAddRatio),'pH','pH = pKa₂ + log₁₀(3).','pH ≈ '+hhPH(7.21,baseAddRatio).toFixed(3)+'.',.035)
+  step('Estimate final pH.',hhPH(7.21,baseAddRatio),'pH','pH = pKa₂ + log₁₀(3).','Use pH = 7.21 + log₁₀(3/1) ≈ '+hhPH(7.21,baseAddRatio).toFixed(3)+'.',.035)
  ]]),
  b(['b08','apply','Recover an unknown buffer pKa','A buffer has measured pH 7.95 and its conjugate base-to-acid concentration ratio is 4.0:1.',[
   step('Calculate its pKa.',7.95-Math.log10(4),'pKa','Rearrange Henderson–Hasselbalch: pKa = pH − log₁₀([base]/[acid]).','pKa = 7.95 − log₁₀(4) ≈ '+(7.95-Math.log10(4)).toFixed(3)+'.',.035)
