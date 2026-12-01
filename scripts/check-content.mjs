@@ -396,7 +396,7 @@ const exhausted=mixedBufferPH({pKa:4.76,acidMoles:.004,baseMoles:.001,addedHClMo
 assert.equal(exhausted.hhEstimate,null,'HH shortcut cannot extend beyond buffer exhaustion');
 assert(exhausted.pH<4.76,'Excess strong acid lowers pH');
 assert.equal(quantitativeProblems.length,30,'Thirty original numeric problems across Phases 1 and 2');
-assert.equal(new Set(quantitativeProblems.map(p=>p.id)).size,18,'Unique numerical problem IDs');
+assert.equal(new Set(quantitativeProblems.map(p=>p.id)).size,30,'Unique numerical problem IDs');
 for(const topic of ['acids-bases-and-ph','buffers-in-biology']){
  assert.equal(quantitativeProblems.filter(q=>q.topic===topic).length,15,'Fifteen numerical problems per topic');
  assert.equal(problemForTopic(topic,'practice').length,10);
