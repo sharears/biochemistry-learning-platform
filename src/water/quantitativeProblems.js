@@ -1,4 +1,6 @@
 import {strongAcidPH} from './waterChemistry.js';
+import {polyproticDistribution,triproticTitration,planPolyproticBuffer,challengePolyproticBuffer,unknownMonoproticTitration} from './polyproticChemistry.js';
+
 import {calculateSolution} from './solutionCalculators.js';
 import {
  hydrogenFromPH,hydroxideFromPH,pHFromHydroxide,mmToM,KaFromPKa,pKaFromKa,
@@ -15,6 +17,17 @@ const step=(prompt,answer,unit,hint,worked,tolerance)=>({
 const q=(id,topic,level,title,scenario,steps)=>({id,topic,level,title,scenario,steps});
 const p=([id,level,title,scenario,steps])=>q(id,'acids-bases-and-ph',level,title,scenario,steps);
 const b=([id,level,title,scenario,steps])=>q(id,'buffers-in-biology',level,title,scenario,steps);
+const phosphatePH4=polyproticDistribution('phosphate',4,.02);
+const phosphatePH8=polyproticDistribution('phosphate',8,.05);
+const citratePH52=polyproticDistribution('citrate',5.2,.02);
+const citratePH32=polyproticDistribution('citrate',3.2,.02);
+const titrationP05=triproticTitration({system:'phosphate',initialAcidM:.05,initialVolumeL:.1,baseStockM:.1,equivalents:.5});
+const titrationP15=triproticTitration({system:'phosphate',initialAcidM:.05,initialVolumeL:.1,baseStockM:.1,equivalents:1.5});
+const titrationCit15=triproticTitration({system:'citrate',initialAcidM:.05,initialVolumeL:.1,baseStockM:.1,equivalents:1.5});
+const fullPhosphatePlan=planPolyproticBuffer({system:'phosphate',pairId:'middle',targetPH:7.40,totalM:.040,finalVolumeL:.250,acidStockM:.1,baseStockM:.1});
+const fullPhosphateAfter=challengePolyproticBuffer(fullPhosphatePlan,{HClVolumeL:.01});
+const extremePhosphatePlan=planPolyproticBuffer({system:'phosphate',pairId:'extremes',targetPH:7.50,totalM:.040,finalVolumeL:1,acidStockM:.1,baseStockM:.1});
+const citratePlan=planPolyproticBuffer({system:'citrate',pairId:'extremes',targetPH:5.20,totalM:.020,finalVolumeL:.500,acidStockM:.1,baseStockM:.1});
 const acidPH=weakAcidKaFromPH(.015,3.8);
 const acetateRecipe=planBufferRecipe({pKa:4.76,targetPH:5.06,totalM:.06,finalVolumeL:.25,acidStockM:.2,baseStockM:.2});
 const phosphateRecipe=planBufferRecipe({pKa:7.21,targetPH:7.21,totalM:.04,finalVolumeL:.5,acidStockM:.1,baseStockM:.1});
@@ -94,6 +107,121 @@ export const quantitativeProblems=[
   step('What fraction of the HEPES must be deprotonated?',hepesR/(1+hepesR),'fraction','r = 10^(7.80 − 7.55); base fraction = r/(1+r). Report a decimal fraction, not a percentage.','Fraction ≈ '+(hepesR/(1+hepesR)).toFixed(4)+'.',.015),
   step('Volume of 0.10 M NaOH required?',hepesNaOHmL,'mL','Each mole of NaOH converts one mole of HEPES-H into the base form. Required NaOH moles = total HEPES moles × base fraction.','NaOH ≈ '+hepesNaOHmL.toFixed(1)+' mL.',2.5),
   step('Approximate volume of water to bring to 1.00 L?',1000-250-hepesNaOHmL,'mL','Subtract HEPES stock and NaOH stock volumes from 1000 mL; in lab, make up to final volume.','Water ≈ '+(1000-250-hepesNaOHmL).toFixed(1)+' mL.',5)
+ ]]),
+ // Phase 2 · original exercises: full triprotic distributions and titration.
+ p(['a10','practice','Phosphate fractional abundance at pH 4.00',
+  'A phosphate mixture has an imposed pH of 4.00 and total analytical phosphate concentration of 20.0 mM. Use pKa₁ 2.15, pKa₂ 7.20 and pKa₃ 12.35.',[
+  step('What fraction (decimal, not percent) is H₂PO₄⁻?',phosphatePH4.fractions[1],'fraction',
+   'Use weights 1, r₁, r₁r₂ and r₁r₂r₃ with rᵢ = 10^(pH − pKaᵢ). Divide the H₂PO₄⁻ weight by their sum.',
+   'Normalize all four weights at pH 4.00. H₂PO₄⁻ fraction = '+phosphatePH4.fractions[1].toFixed(5)+'.',.012),
+  step('Calculate the H₂PO₄⁻ concentration (mM).',phosphatePH4.concentrations[1]*1000,'mM',
+   'Multiply its fractional abundance by the total analytical phosphate concentration of 20.0 mM.',
+   '[H₂PO₄⁻] = α₁ × 20.0 mM = '+(phosphatePH4.concentrations[1]*1000).toFixed(3)+' mM.',.30)
+ ]]),
+ p(['a11','practice','Phosphate species at pH 8.00',
+  'For a phosphate system held at pH 8.00, the total analytical concentration is 0.050 M. All three phosphate dissociations contribute in principle.',[
+  step('Estimate the fraction of HPO₄²⁻ (decimal).',phosphatePH8.fractions[2],'fraction',
+   'Compute all four relative populations and use the third species, with two protons released.',
+   'Full triprotic distribution gives α₂ ≈ '+phosphatePH8.fractions[2].toFixed(4)+'.',.012),
+  step('Compute [HPO₄²⁻] in molarity.',phosphatePH8.concentrations[2],'M',
+   'Multiply the fraction by 0.050 mol/L; do not report the fraction as molarity.',
+   '[HPO₄²⁻] ≈ '+phosphatePH8.concentrations[2].toFixed(5)+' M.',.001)
+ ]]),
+ p(['a12','practice','Citrate distribution at pH 5.20',
+  'Citrate is a triprotic metabolite with pKa values 3.13, 4.76 and 6.40. Its total analytical concentration is 0.020 M, and pH is maintained at 5.20.',[
+  step('Calculate [H₃Cit] in mM.',citratePH52.concentrations[0]*1000,'mM',
+   'Normalize the 1 : r₁ : r₁r₂ : r₁r₂r₃ weights, then multiply the first fraction by 20 mM.',
+   '[H₃Cit] = α₀ × 20 mM ≈ '+(citratePH52.concentrations[0]*1000).toFixed(4)+' mM.',.07),
+  step('Calculate [H₂Cit⁻] in mM.',citratePH52.concentrations[1]*1000,'mM',
+   'The singly deprotonated species has relative weight r₁.',
+   '[H₂Cit⁻] = α₁ × 20 mM ≈ '+(citratePH52.concentrations[1]*1000).toFixed(4)+' mM.',.20),
+  step('Calculate [HCit²⁻] in mM.',citratePH52.concentrations[2]*1000,'mM',
+   'The doubly deprotonated species has relative weight r₁r₂.',
+   '[HCit²⁻] = α₂ × 20 mM ≈ '+(citratePH52.concentrations[2]*1000).toFixed(4)+' mM.',.20),
+  step('Calculate [Cit³⁻] in mM.',citratePH52.concentrations[3]*1000,'mM',
+   'The fully deprotonated species has relative weight r₁r₂r₃.',
+   '[Cit³⁻] = α₃ × 20 mM ≈ '+(citratePH52.concentrations[3]*1000).toFixed(4)+' mM.',.07)
+ ]]),
+ p(['a13','apply','Find mean phosphate ionization',
+  'A phosphate system is maintained at pH 8.00 with total analytical concentration 0.050 M. All four species are present; let αⱼ be the fraction with j deprotonations.',[
+  step('Calculate the mean number of released protons per phosphate molecule.',phosphatePH8.meanCharge,'protons',
+   'Compute α₁ + 2α₂ + 3α₃. The fully protonated fraction contributes zero.',
+   'Mean deprotonation = α₁ + 2α₂ + 3α₃ ≈ '+phosphatePH8.meanCharge.toFixed(5)+'.',.035)
+ ]]),
+ p(['a14','apply','Calculate the dominant citrate species',
+  'A biological mixture is buffered at pH 3.20 and contains 0.020 M analytical citrate. Determine the fraction of the fully protonated citrate species.',[
+  step('What percentage is H₃Cit at pH 3.20?',citratePH32.fractions[0]*100,'%',
+   'Use the full four-state citrate distribution, then multiply the H₃Cit fractional abundance by 100.',
+   'At pH 3.20, α₀ = '+citratePH32.fractions[0].toFixed(4)+'; therefore H₃Cit is '+(citratePH32.fractions[0]*100).toFixed(2)+'%.',1.5)
+ ]]),
+ p(['a15','apply','Compare successive phosphate species',
+  'At pH 8.00, compare the hydrogen phosphate and dihydrogen phosphate concentrations. Use phosphate pKa₂ = 7.20; the species belong to one full triprotic equilibrium.',[
+  step('Determine [HPO₄²⁻]/[H₂PO₄⁻].',phosphatePH8.fractions[2]/phosphatePH8.fractions[1],'ratio',
+   'The ratio between these adjacent species is determined by their shared second dissociation constant.',
+   '[HPO₄²⁻]/[H₂PO₄⁻] = 10^(8.00−7.20) ≈ '+(phosphatePH8.fractions[2]/phosphatePH8.fractions[1]).toFixed(3)+'.',.18)
+ ]]),
+ b(['b10','practice','Titration: sodium hydroxide equivalents',
+  'Begin with 100 mL of 0.050 M pure H₃PO₄ and titrate using 0.10 M NaOH. The full charge-balanced triprotic model includes the increase in total volume.',[
+  step('Volume of NaOH required for 0.50 equivalent (mL)?',titrationP05.addedBaseVolumeL*1000,'mL',
+   'Original acid moles = 0.050 M × 0.100 L. Half an equivalent requires half as many NaOH moles.',
+   'NaOH volume = (0.50 × 0.050 × 0.100)/0.10 L = '+(titrationP05.addedBaseVolumeL*1000).toFixed(2)+' mL.',.7),
+  step('What is the predicted pH at 0.50 equivalent?',titrationP05.pH,'pH',
+   'Compute pH with all four phosphate forms and sodium/water charge balance. It may differ from the pKa₁ value.',
+   'The full titration calculation yields pH ≈ '+titrationP05.pH.toFixed(3)+' at 0.50 equivalent.',.12)
+ ]]),
+ b(['b11','practice','Titration: second buffering region',
+  'Continue titrating 100 mL of 0.050 M H₃PO₄ using 0.10 M NaOH. Consider the mixture after 1.50 total equivalents of base have been added.',[
+  step('How much NaOH solution has been added (mL)?',titrationP15.addedBaseVolumeL*1000,'mL',
+   'Multiply 1.50 by the original acid moles, then divide by 0.10 M NaOH.',
+   'Volume added = 1.50 × (0.0050 mol) / 0.10 M = '+(titrationP15.addedBaseVolumeL*1000).toFixed(2)+' mL.',.8),
+  step('Estimate the complete-equilibrium pH.',titrationP15.pH,'pH',
+   'The model balances all four phosphate charges, sodium from NaOH, and water ions at the new volume.',
+   'The equilibrium pH is approximately '+titrationP15.pH.toFixed(3)+' (not an exact midpoint equality).',.12)
+ ]]),
+ b(['b12','practice','Interpret a monoprotic titration dataset',
+  'A series of original simulated pH measurements for an unknown MONOPROTIC weak acid includes pH 5.19 at exactly 0.50 equivalent of NaOH. Assume the monoprotic Henderson–Hasselbalch approximation applies.',[
+  step('Estimate the pKa of the unknown acid.',unknownMonoproticTitration.referencePKa,'pKa',
+   'At half-equivalence, the conjugate acid and base are approximately equimolar.',
+   'The midpoint is pH 5.19. Therefore pKa ≈ 5.19 for this monoprotic acid.',.12)
+ ]]),
+ b(['b13','apply','Prepare phosphate from H₃PO₄ and Na₃PO₄',
+  'Prepare 1.00 L of 0.040 M phosphate buffer at pH 7.50, using 0.10 M H₃PO₄ and 0.10 M Na₃PO₄ stocks. Use all three phosphate pKa values (2.15, 7.20, 12.35) and account for three Na⁺ ions per Na₃PO₄.',[
+  step('Find the 0.10 M H₃PO₄ stock volume (mL).',extremePhosphatePlan.acidVolumeL*1000,'mL',
+   'At the target pH, compute the phosphate mean charge; use three Na⁺ ions per mole of Na₃PO₄ to obtain the needed Na₃PO₄ mole fraction.',
+   'Full electroneutrality gives H₃PO₄ stock volume '+(extremePhosphatePlan.acidVolumeL*1000).toFixed(2)+' mL.',4),
+  step('Find the 0.10 M Na₃PO₄ stock volume (mL).',extremePhosphatePlan.baseVolumeL*1000,'mL',
+   'Total phosphate = 0.040 mol. Let f be the fraction supplied as Na₃PO₄, with 3f = z̄ plus the small water-ion correction.',
+   'Na₃PO₄ stock volume ≈ '+(extremePhosphatePlan.baseVolumeL*1000).toFixed(2)+' mL.',4),
+  step('What is the final sodium ion concentration (M)?',extremePhosphatePlan.sodiumMoles,'M',
+   'Each mole of Na₃PO₄ supplies three moles of Na⁺. Divide total Na⁺ moles by 1.00 L.',
+   '[Na⁺] = 3 n(Na₃PO₄) / 1.00 L ≈ '+extremePhosphatePlan.sodiumMoles.toFixed(5)+' M.',.003)
+ ]]),
+ b(['b14','apply','Calculate pH after adding HCl to phosphate',
+  'Prepare 250 mL of 0.040 M phosphate at pH 7.40 using 0.10 M NaH₂PO₄ and 0.10 M Na₂HPO₄ stocks. Add 10 mL of 0.10 M HCl and account for the increased volume.',[
+  step('How much NaH₂PO₄ stock is required (mL)?',fullPhosphatePlan.acidVolumeL*1000,'mL',
+   'Compute total phosphate moles and the mean species charge at the target pH to determine the stock mole fractions.',
+   'Full-speciation stock planning gives NaH₂PO₄ volume ≈ '+(fullPhosphatePlan.acidVolumeL*1000).toFixed(2)+' mL.',3),
+  step('How much Na₂HPO₄ stock is required (mL)?',fullPhosphatePlan.baseVolumeL*1000,'mL',
+   'The more basic stock carries two Na⁺ per phosphate; the acid stock carries one. Their total volume is 100 mL at 0.10 M.',
+   'Na₂HPO₄ volume ≈ '+(fullPhosphatePlan.baseVolumeL*1000).toFixed(2)+' mL.',3),
+  step('What is the final volume after HCl addition (mL)?',260,'mL',
+   'Add the 10 mL HCl volume to the original 250 mL buffer volume.',
+   'Final volume = 250 mL + 10 mL = 260 mL.',1.5),
+  step('What is the new full-equilibrium pH?',fullPhosphateAfter.pH,'pH',
+   'Conserve phosphate and Na⁺ moles, add 0.001 mol of HCl, recalculate all four phosphate species at the diluted volume.',
+   'The charge-balanced triprotic model predicts pH ≈ '+fullPhosphateAfter.pH.toFixed(3)+'.',.12)
+ ]]),
+ b(['b15','apply','Prepare citrate buffer from two stock forms',
+  'Make 500 mL of 0.020 M citrate at pH 5.20 using 0.10 M citric acid and 0.10 M trisodium citrate. The buffer is triprotic, and trisodium citrate contributes three Na⁺ ions per molecule.',[
+  step('Calculate the 0.10 M citric acid stock volume (mL).',citratePlan.acidVolumeL*1000,'mL',
+   'Use the mean charge z̄ = α₁ + 2α₂ + 3α₃ at pH 5.20. Solve the counterion balance for the fraction supplied by the trisodium stock.',
+   'The fully protonated citric-acid stock volume ≈ '+(citratePlan.acidVolumeL*1000).toFixed(2)+' mL.',2.5),
+  step('Calculate the 0.10 M trisodium citrate stock volume (mL).',citratePlan.baseVolumeL*1000,'mL',
+   'Each trisodium citrate molecule supplies three sodium counterions and one citrate molecule.',
+   'Trisodium citrate stock volume ≈ '+(citratePlan.baseVolumeL*1000).toFixed(2)+' mL.',2.5),
+  step('Calculate the [HCit²⁻] concentration in the final buffer (mM).',citratePlan.distribution.concentrations[2]*1000,'mM',
+   'Multiply the doubly deprotonated citrate fraction at target pH by the total analytical concentration, 20 mM.',
+   '[HCit²⁻] = α₂ × 20 mM ≈ '+(citratePlan.distribution.concentrations[2]*1000).toFixed(3)+' mM.',.20)
  ]])
 ];
 export const problemForTopic=(topic,level)=>quantitativeProblems.filter(p=>p.topic===topic&&p.level===level);

@@ -11,6 +11,7 @@ import {hydrogenFromPH,hydroxideFromPH,pHFromHydrogen,pHFromHydroxide,mmToM,
  pKaFromKa,KaFromPKa,hhRatio,hhPH,weakAcidKaFromPH,weakAcidPH,
  planBufferRecipe,mixedBufferPH,bufferRecipeSystems} from '../src/water/quantitativeChemistry.js';
 import {quantitativeProblems,problemForTopic} from '../src/water/quantitativeProblems.js';
+import {triproticSystems,polyproticDistribution,solvePolyproticMixture,triproticTitration,triproticTitrationSeries,planPolyproticBuffer,challengePolyproticBuffer,unknownMonoproticTitration} from '../src/water/polyproticChemistry.js';
 import {PH_STOPS,phIndicatorColor,PH_GRADIENT,phChipStyle} from '../src/water/phIndicator.js';
 import {acidPairs,acidSpecies,bufferSystems,bufferTargetRatio,hendersonPH,strongAcidPH,bufferPH,bufferSeries,saltBridgeExample,KW_25C} from '../src/water/waterChemistry.js';
 import {SIDEBAR_WIDTH_KEY,DEFAULT_SIDEBAR_WIDTH,MIN_SIDEBAR_WIDTH,MAX_SIDEBAR_WIDTH,clampSidebarWidth,parseStoredSidebarWidth} from '../src/sidebarResize.js';
@@ -394,12 +395,12 @@ for(const r of [noAddition,withHCl,withNaOH]){
 const exhausted=mixedBufferPH({pKa:4.76,acidMoles:.004,baseMoles:.001,addedHClMoles:.002,finalVolumeL:.11});
 assert.equal(exhausted.hhEstimate,null,'HH shortcut cannot extend beyond buffer exhaustion');
 assert(exhausted.pH<4.76,'Excess strong acid lowers pH');
-assert.equal(quantitativeProblems.length,18,'Eighteen original numeric problems');
+assert.equal(quantitativeProblems.length,30,'Thirty original numeric problems across Phases 1 and 2');
 assert.equal(new Set(quantitativeProblems.map(p=>p.id)).size,18,'Unique numerical problem IDs');
 for(const topic of ['acids-bases-and-ph','buffers-in-biology']){
- assert.equal(quantitativeProblems.filter(q=>q.topic===topic).length,9,'Nine numerical problems per topic');
- assert.equal(problemForTopic(topic,'practice').length,7);
- assert.equal(problemForTopic(topic,'apply').length,2);
+ assert.equal(quantitativeProblems.filter(q=>q.topic===topic).length,15,'Fifteen numerical problems per topic');
+ assert.equal(problemForTopic(topic,'practice').length,10);
+ assert.equal(problemForTopic(topic,'apply').length,5);
 }
 for(const p of quantitativeProblems){
  assert(['practice','apply'].includes(p.level)&&p.scenario.length>45&&p.steps.length>=1,'Numerical problem metadata');
@@ -447,3 +448,81 @@ for(const token of ['role="separator"','aria-orientation="vertical"','aria-value
 assert(platformResizeCSS.includes('.pl-sidebar-resize{')&&platformResizeCSS.includes('cursor:col-resize'),'Resize grip must be visible and discoverable');
 assert(platformResizeCSS.includes('.pl-shell .pl-sidebar{width:100%;flex:none;position:relative}')&&platformResizeCSS.includes('.pl-sidebar-resize{display:none}'),'Mobile sidebar must remain full-width without resize grip');
 console.log('Sidebar resize checks passed: drag and keyboard affordances, width limits, persistence, and mobile layout.');
+
+
+/* Phase 2: complete triprotic phosphate/citrate speciation, charge-balanced
+ * titrations with growing volume, and exact stock recipes plus additions. */
+assert.deepEqual(Object.keys(triproticSystems),['phosphate','citrate']);
+assert.deepEqual(triproticSystems.phosphate.pKas,[2.15,7.20,12.35]);
+assert.deepEqual(triproticSystems.citrate.pKas,[3.13,4.76,6.40]);
+for(const id of Object.keys(triproticSystems)){
+ let previous=null;
+ for(let pH=0;pH<=14;pH+=.25){
+  const d=polyproticDistribution(id,pH,.020);
+  assert.equal(d.fractions.length,4,'Four phosphate/citrate species required');
+  assert(Math.abs(d.sumFractions-1)<1e-12,'Fractions must sum to unity');
+  assert(Math.abs(d.concentrations.reduce((a,b)=>a+b,0)-.020)<1e-12,'Total mass conserved');
+  assert(d.fractions.every(f=>f>=0&&f<=1),'Species fractions must be bounded');
+  assert(d.meanCharge>=0&&d.meanCharge<=3,'Mean ionization must be between 0 and 3');
+  if(previous!==null)assert(d.meanCharge+1e-12>=previous,'Proton loss must increase with pH');
+  previous=d.meanCharge;
+ }
+}
+const phosphateMiddle=polyproticDistribution('phosphate',7.20,.02);
+assert(Math.abs(phosphateMiddle.fractions[1]-phosphateMiddle.fractions[2])<1e-8,'Adjacent species equal at their pKa');
+const citrateAt52=polyproticDistribution('citrate',5.20,.02);
+assert(citrateAt52.fractions[2]>citrateAt52.fractions[0],'Most citrate is not fully protonated at pH 5.2');
+assert(Math.abs(citrateAt52.concentrations.reduce((a,b)=>a+b,0)-.020)<1e-12);
+assert.throws(()=>polyproticDistribution('unknown',7),'Unknown acid rejected');
+assert.throws(()=>polyproticDistribution('citrate',18),'Invalid pH rejected');
+for(const id of ['phosphate','citrate']){
+ const series=triproticTitrationSeries({system:id,initialAcidM:.05,initialVolumeL:.1,baseStockM:.1},71);
+ assert.equal(series.length,71);
+ for(let i=0;i<series.length;i++){
+  const x=series[i],V=x.finalVolumeL;
+  assert(Number.isFinite(x.pH)&&x.pH>=0&&x.pH<=14,'Titration points must have reasonable pH');
+  assert(Math.abs(x.concentrations.reduce((a,b)=>a+b,0)-x.totalM)<1e-11,'Mass conserved during titration');
+  assert(Math.abs(x.chargeResidual)<1e-9,'Charge balance must close throughout titration');
+  assert(Math.abs(x.totalAcidMoles-x.totalM*V)<1e-11,'Dilution must preserve analytical acid moles');
+  assert(Math.abs(x.addedBaseVolumeL-x.addedNaOHMoles/.1)<1e-12,'Titrant volume must follow stock molarity');
+  if(i)assert(x.pH+1e-8>=series[i-1].pH,'pH should not fall as NaOH is added');
+ }
+ assert(series.at(-1).pH>series[0].pH,'Added base must increase pH overall');
+}
+const exactPhosphate=planPolyproticBuffer({system:'phosphate',pairId:'middle',targetPH:7.4,totalM:.04,finalVolumeL:.25,acidStockM:.1,baseStockM:.1});
+const exactPhosphateMixed=challengePolyproticBuffer(exactPhosphate,{HClVolumeL:.010});
+assert(Math.abs(exactPhosphate.pH-7.4)<1e-6,'Target pH reached by full-speciation mixture');
+assert(Math.abs(exactPhosphate.acidVolumeL+exactPhosphate.baseVolumeL+exactPhosphate.waterVolumeL-.25)<1e-12,'Make-up-to-volume recipe');
+assert(Math.abs(exactPhosphate.acidMoles+exactPhosphate.baseMoles-exactPhosphate.totalAcidMoles)<1e-12,'Stock moles conserved');
+assert(Math.abs(exactPhosphateMixed.finalVolumeL-.26)<1e-12,'Adding acid increases volume');
+assert(exactPhosphateMixed.pH<exactPhosphate.pH,'Adding strong acid decreases pH');
+const exactPhosphateBase=challengePolyproticBuffer(exactPhosphate,{NaOHVolumeL:.010});
+assert(exactPhosphateBase.pH>exactPhosphate.pH,'Adding strong base increases pH');
+assert(Math.abs(exactPhosphateMixed.chargeResidual)<1e-8&&Math.abs(exactPhosphateBase.chargeResidual)<1e-8);
+const extremePhosphate=planPolyproticBuffer({system:'phosphate',pairId:'extremes',targetPH:7.5,totalM:.04,finalVolumeL:1,acidStockM:.1,baseStockM:.1});
+assert(Math.abs(extremePhosphate.pH-7.5)<1e-6,'H3PO4+Na3PO4 preparation achieves target');
+assert(Math.abs(extremePhosphate.sodiumMoles-3*extremePhosphate.baseMoles)<1e-12,'Three sodium ions per sodium phosphate');
+const citrateRecipe=planPolyproticBuffer({system:'citrate',pairId:'extremes',targetPH:5.2,totalM:.02,finalVolumeL:.5,acidStockM:.1,baseStockM:.1});
+assert(Math.abs(citrateRecipe.pH-5.2)<1e-6,'Citric acid+trisodium citrate preparation reaches target');
+assert(Math.abs(citrateRecipe.distribution.concentrations.reduce((a,b)=>a+b,0)-.02)<1e-12,'Citrate mass conservation');
+assert.throws(()=>planPolyproticBuffer({system:'phosphate',pairId:'middle',targetPH:2,totalM:.04,finalVolumeL:.25,acidStockM:.1,baseStockM:.1}),'Impossible low pH with H2PO4/HPO4 stocks rejected');
+assert.throws(()=>planPolyproticBuffer({system:'phosphate',pairId:'middle',targetPH:7.4,totalM:.5,finalVolumeL:.25,acidStockM:.1,baseStockM:.1}),'Too-dilute stocks rejected');
+assert.equal(unknownMonoproticTitration.equivalents.length,unknownMonoproticTitration.pH.length);
+assert(unknownMonoproticTitration.equivalents.includes(.50));
+assert.equal(unknownMonoproticTitration.pH[unknownMonoproticTitration.equivalents.indexOf(.5)],unknownMonoproticTitration.referencePKa);
+const phase2UI=readFileSync(new URL('../src/water/Phase2Activities.jsx',import.meta.url),'utf8');
+const phase2CSS=readFileSync(new URL('../src/water/phase2.css',import.meta.url),'utf8');
+for(const name of ['PolyproticSpeciesLab','AdvancedTitrationLab','PolyproticBufferLab','FractionChart','TitrationChart']){
+ assert(phase2UI.includes(name),'Missing Phase 2 lab '+name);
+}
+for(const name of ['<PolyproticSpeciesLab/>','<AdvancedTitrationLab/>','<PolyproticBufferLab/>']){
+ assert(waterUI.includes(name),'Phase 2 lab must be rendered in Chapter 2: '+name);
+}
+assert(phase2UI.includes('NaH₂PO₄')&&phase2UI.includes('phosphate')&&phase2UI.includes('citrate'),'Advanced tools must support both acid families');
+assert(phase2CSS.includes('.wa-p2-controls')&&phase2CSS.includes('@media(max-width:620px)'),'Phase 2 controls must be responsive');
+assert(waterLessons['acids-bases-and-ph'].points.some(p=>p.includes('triprotic')),'Species mass balance concepts required');
+assert(waterLessons['buffers-in-biology'].points.some(p=>p.includes('triprotic titration')),'Advanced titration interpretation required');
+for(const id of ['a10','a11','a12','a13','a14','a15','b10','b11','b12','b13','b14','b15']){
+ assert(quantitativeProblems.some(q=>q.id===id),'Phase 2 original problem missing '+id);
+}
+console.log('Phase 2 checks passed: complete four-state distributions, charge-balanced titration curves, counterion-aware phosphate/citrate recipes, and 12 guided numerical problems.');

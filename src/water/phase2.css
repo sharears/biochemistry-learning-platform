@@ -1,0 +1,54 @@
+/* Chapter 2 Phase 2 — four-species equilibrium / titration / mixing */
+.wa-p2-lab{margin-top:24px;min-width:0}
+.wa-p2-lab h3{font-size:22px;margin:10px 0;color:#23684d}
+.wa-p2-lab h4{font-size:17px;color:#245f47;margin:12px 0}
+.wa-p2-lab>p,.wa-p2-explanation p{font-size:14px;line-height:1.75;color:#526f5d}
+.wa-p2-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.wa-p2-controls label{display:flex;flex-direction:column;gap:7px;color:#3c7256;font-size:13px;font-weight:750;line-height:1.45;min-width:0}
+.wa-p2-controls select,.wa-p2-controls input{min-width:0;width:100%;background:#fff;color:#23563e;border:1px solid #b8d7c3;padding:10px 11px;min-height:43px;font-size:15px;border-radius:8px}
+.wa-p2-controls input:focus-visible,.wa-p2-controls select:focus-visible,.wa-p2-guess input:focus-visible,.wa-p2-guess button:focus-visible,.wa-p2-ph-buttons button:focus-visible{outline:3px solid #8bcdaa;outline-offset:2px}
+.wa-p2-ph-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.wa-p2-ph-buttons button{background:#f4faf5;color:#3d7d5c;border:1px solid #cbe4d1;border-radius:7px;padding:7px 9px;font-size:13px;cursor:pointer;min-height:35px;font-weight:650}
+.wa-p2-ph-buttons button.selected{background:#277d5e;color:#fff;border-color:#277d5e}
+.wa-p2-graph-wrap{border:1px solid #d7e9dc;border-radius:13px;padding:13px;background:#fff;min-width:0;margin:18px 0}
+.wa-p2-graph{display:block;width:100%;height:auto;min-width:560px}
+.wa-p2-graph-wrap{overflow-x:auto;overscroll-behavior-inline:contain}
+.wa-p2-graph-wrap .wa-p2-graph{max-width:none}
+.wa-p2-legend{display:flex;gap:15px;flex-wrap:wrap;justify-content:center;margin:9px 0 2px}
+.wa-p2-legend span{display:flex;align-items:center;gap:7px;color:#547761;font-size:13px;font-weight:750}
+.wa-p2-legend i{display:inline-block;height:11px;width:19px;border-radius:5px;flex-shrink:0}
+.wa-p2-species-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}
+.wa-p2-species-cards>div{padding:13px 11px;background:#f8fbf8;border:1px solid #deebe1;border-top:4px solid var(--species-color);border-radius:10px;display:grid;gap:7px;min-width:0}
+.wa-p2-species-cards>div.dominant{background:#ebf6ef;border-color:#b7dac4;border-top-color:var(--species-color)}
+.wa-p2-species-cards span{color:#3c6e54;font-size:15px;font-weight:750;overflow-wrap:anywhere}
+.wa-p2-species-cards strong{font-size:23px;color:#214b37;font-variant-numeric:tabular-nums}
+.wa-p2-species-cards small{font-size:13px;color:#657f6d;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wa-p2-fraction-track{height:9px;border-radius:10px;overflow:hidden;background:#e2eee6}
+.wa-p2-fraction-track span{display:block;height:100%;border-radius:10px}
+.wa-p2-emphasis{background:#e9f5ed;border:1px solid #d3e6d8;padding:12px 14px;border-radius:9px}
+.wa-p2-explanation{margin:11px 0;background:#f6faf7;border:1px solid #d8e8dd;border-radius:10px;padding:12px 15px}
+.wa-p2-explanation summary{color:#27664d;font-size:14px;font-weight:800;cursor:pointer}
+.wa-p2-explanation p{margin:9px 0;overflow-wrap:anywhere}
+.wa-p2-table-scroll{overflow-x:auto;margin:14px 0;max-width:100%}
+.wa-p2-table{border-collapse:collapse;width:100%;font-size:13px;min-width:580px;font-variant-numeric:tabular-nums}
+.wa-p2-table th,.wa-p2-table td{border:1px solid #dce8e0;padding:9px 11px;text-align:center;white-space:nowrap}
+.wa-p2-table th{background:#eff7f1;font-weight:800;color:#38674e}
+.wa-p2-table td{color:#526f5b;background:#fff}
+.wa-p2-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:17px 0}
+.wa-p2-metrics>div{min-width:0;background:#f6fbf7;border:1px solid #dcece2;border-radius:10px;padding:13px;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:11px}
+.wa-p2-metrics small{font-weight:800;font-size:12px;color:#668a75;overflow-wrap:anywhere;line-height:1.5}
+.wa-p2-metrics strong{font-size:19px;color:#266449;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wa-p2-metrics .wa-ph-chip{max-width:100%;white-space:normal}
+.wa-p2-figure-note{font-size:13px!important;color:#728b77!important;line-height:1.7!important}
+.wa-p2-explanation-panel,.wa-p2-unknown{background:#f5faf6;border:1px solid #dae9dd;border-radius:12px;padding:16px;margin:19px 0}
+.wa-p2-unknown{background:#fbfdfb}
+.wa-p2-guess{display:flex;align-items:flex-end;flex-wrap:wrap;gap:9px;margin:18px 0}
+.wa-p2-guess label{color:#3c7156;font-size:14px;font-weight:750;flex-basis:100%}
+.wa-p2-guess input{width:175px;min-height:43px;padding:10px;background:#fff;border:1px solid #bad8c5;border-radius:9px;color:#22563c;font-size:15px}
+.wa-p2-guess button{min-height:43px;background:#227f5e;color:#fff;padding:10px 15px;font-size:14px;font-weight:800;border:0;border-radius:8px;cursor:pointer}
+.wa-p2-guess button:disabled{opacity:.45;cursor:default}
+.wa-p2-guess-feedback{padding:10px 13px;border-radius:8px}
+.wa-p2-guess-feedback.good{background:#e6f4eb;border:1px solid #b7dbc4}
+.wa-p2-guess-feedback.try{background:#fff5e8;border:1px solid #f2d4ae}
+@media(max-width:1050px){.wa-p2-metrics,.wa-p2-species-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wa-p2-controls,.wa-p2-metrics,.wa-p2-species-cards{grid-template-columns:1fr}.wa-p2-graph-wrap{padding:8px}.wa-p2-legend{justify-content:flex-start}.wa-p2-species-cards>div{padding:12px}.wa-p2-lab{padding:14px}}

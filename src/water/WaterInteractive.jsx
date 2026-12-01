@@ -5,6 +5,7 @@ import {
 } from './waterChemistry.js';
 import PHCalculator,{PHBadge,PHGradientRange} from './PHCalculator.jsx';
 import {BufferStockLab} from './QuantitativeActivities.jsx';
+import {PolyproticSpeciesLab,AdvancedTitrationLab,PolyproticBufferLab} from './Phase2Activities.jsx';
 import {phChipStyle,phIndicatorColor,PH_STOPS} from './phIndicator.js';
 import './water.css';
 
@@ -127,6 +128,7 @@ function AcidBaseExplorer(){
    <p>pH = pKa + log₁₀([base]/[acid]). Here, [base]/[acid] = 10<sup>({ph.toFixed(2)} − {pair.pKa.toFixed(2)})</sup> = <b>{ratioLabel(state.ratio)}</b>.
     {' '}At this pH, the {state.predominant==='equal'?'two forms are equally populated':state.predominant==='acid'?'protonated acid predominates':'deprotonated base predominates'}.</p></div>
   <div className="wa-sub-lab"><PHCalculator/></div>
+  <PolyproticSpeciesLab/>
   <p className="bm-disclaimer">The protonation slider specifies a solution pH; it does not predict the pH obtained by dissolving an arbitrary amount of weak acid. The four calculator modules model isolated solutions with explicitly stated assumptions.</p>
  </section>;
 }
@@ -206,7 +208,7 @@ function BufferExplorer(){
     <p>Counterion bookkeeping treats the selected pair as an isolated effective two-state system. This is not a full multi-pKa phosphate or ionic-activity model; actual mixing changes volume and activity coefficients, and HEPES pKa depends on temperature.</p>
   </details>
   <p className="bm-disclaimer">Idealized closed, fixed-volume aqueous buffer model at approximately 25 °C. “Add 5 mM” means an analytical final concentration increment, not a literal volume of concentrated stock. Bicarbonate/CO₂ in blood is an open, physiologically regulated system and is deliberately not represented by this isolated-pair simulator.</p>
- </section><BufferStockLab/></>;
+ </section><BufferStockLab/><AdvancedTitrationLab/><PolyproticBufferLab/></>;
 }
 
 const interactionTypes={
