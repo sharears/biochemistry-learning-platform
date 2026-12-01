@@ -422,7 +422,7 @@ const quantitativeCSS=readFileSync(new URL('../src/water/quantitative.css',impor
 assert(quantitativeCSS.includes('.wa-stock-form')&&quantitativeCSS.includes('.wa-quant-answer-form'),'Responsive lab and practice styling required');
 assert(waterLessons['acids-bases-and-ph'].points.some(x=>x.includes('ICE-table mass balance')),'Weak acid quantitative explanation missing');
 assert(waterLessons['buffers-in-biology'].points.some(x=>x.includes('stock volume')),'Buffer stock recipe lesson missing');
-console.log('Phase 1 checks passed: 18 guided quantitative problems, stock-mixing mass/charge conservation, two-stage worked examples, and Learn/Explore/Practice/Apply integration.');
+console.log('Phase 1 checks passed: foundational guided quantitative problems and stock mixing remain available in Learn/Explore/Practice/Apply.');
 
 
 /* Resizeable, persistent course contents sidebar (desktop only). */
@@ -518,7 +518,7 @@ for(const name of ['PolyproticSpeciesLab','AdvancedTitrationLab','PolyproticBuff
 for(const name of ['<PolyproticSpeciesLab/>','<AdvancedTitrationLab/>','<PolyproticBufferLab/>']){
  assert(waterUI.includes(name),'Phase 2 lab must be rendered in Chapter 2: '+name);
 }
-assert(phase2UI.includes('NaH₂PO₄')&&phase2UI.includes('phosphate')&&phase2UI.includes('citrate'),'Advanced tools must support both acid families');
+assert(triproticSystems.phosphate.stockPairs.some(p=>p.label.includes('NaH₂PO₄'))&&triproticSystems.citrate.stockPairs.some(p=>p.label.includes('trisodium citrate'))&&phase2UI.includes('triproticSystems'),'Advanced tools must support both acid families and their stock types');
 assert(phase2CSS.includes('.wa-p2-controls')&&phase2CSS.includes('@media(max-width:620px)'),'Phase 2 controls must be responsive');
 assert(waterLessons['acids-bases-and-ph'].points.some(p=>p.includes('triprotic')),'Species mass balance concepts required');
 assert(waterLessons['buffers-in-biology'].points.some(p=>p.includes('triprotic titration')),'Advanced titration interpretation required');
