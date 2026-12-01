@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import AminoChapter from './amino/AminoChapter.jsx';
 import BiomoleculeChapter from './biomolecules/BiomoleculeChapter.jsx';
 import {topicsForChapter,findTopic,learningStages} from './topicCatalog.js';
@@ -6,6 +6,7 @@ import MetabolicExplorer from './metabolism/MetabolicExplorer.jsx';
 import {parts,chapters,toolGroups,pathwayCatalog,metabolicCategories} from './courseCatalog.js';
 import './styles.css';
 import './platform.css';
+import {SIDEBAR_WIDTH_KEY,DEFAULT_SIDEBAR_WIDTH,MIN_SIDEBAR_WIDTH,clampSidebarWidth,parseStoredSidebarWidth} from './sidebarResize.js';
 
 const PLATFORM_NAV=[
  {path:'/home',label:'Home',icon:'⌂'},
@@ -234,6 +235,49 @@ function Library(){
 function NotFound({navigate}){return <div className="pl-empty-block"><h2>Page not found</h2><p>This section does not exist in the current outline.</p><ArrowButton onClick={()=>navigate('/home')}>Return to dashboard</ArrowButton></div>;}
 export default function Platform(){
  const[route,setRoute]=useState(getRoute);
+ const[sidebarWidth,setSidebarWidth]=useState(()=>{
+  try{return parseStoredSidebarWidth(window.localStorage.getItem(SIDEBAR_WIDTH_KEY));}
+  catch{return DEFAULT_SIDEBAR_WIDTH;}
+ });
+ const[viewportWidth,setViewportWidth]=useState(()=>window.innerWidth);
+ const[isResizing,setIsResizing]=useState(false);
+ const resizePointer=useRef(null);
+ const displayedSidebarWidth=clampSidebarWidth(sidebarWidth,viewportWidth);
+ const maxSidebarWidth=clampSidebarWidth(480,viewportWidth);
+ useEffect(()=>{
+  const update=()=>setViewportWidth(window.innerWidth);
+  window.addEventListener('resize',update);
+  return ()=>window.removeEventListener('resize',update);
+ },[]);
+ useEffect(()=>{
+  try{window.localStorage.setItem(SIDEBAR_WIDTH_KEY,String(sidebarWidth));}
+  catch{/* Users can still resize if storage is blocked. */}
+ },[sidebarWidth]);
+ const startSidebarResize=e=>{
+  if(e.button!==0||window.innerWidth<=800)return;
+  resizePointer.current=e.pointerId;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  setIsResizing(true);
+  e.preventDefault();
+ };
+ const moveSidebarResize=e=>{
+  if(resizePointer.current!==e.pointerId)return;
+  setSidebarWidth(clampSidebarWidth(e.clientX,window.innerWidth));
+ };
+ const stopSidebarResize=e=>{
+  if(resizePointer.current!==e.pointerId)return;
+  resizePointer.current=null;
+  if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+  setIsResizing(false);
+ };
+ const resizeSidebarWithKeyboard=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const change=e.shiftKey?40:16;
+  if(e.key==='Home')setSidebarWidth(MIN_SIDEBAR_WIDTH);
+  else if(e.key==='End')setSidebarWidth(maxSidebarWidth);
+  else setSidebarWidth(clampSidebarWidth(displayedSidebarWidth+(e.key==='ArrowRight'?change:-change),window.innerWidth));
+ };
  useEffect(()=>{const listener=()=>{setRoute(getRoute());window.scrollTo(0,0);};window.addEventListener('hashchange',listener);return()=>window.removeEventListener('hashchange',listener);},[]);
  useEffect(()=>{document.title='Biochemistry Learning Platform';},[]);
  function navigate(path){
@@ -248,13 +292,23 @@ export default function Platform(){
  const id=pathname.startsWith('/tools/metabolism/')?pathname.split('/').pop():null;
  const navPath=pathname.startsWith('/chapters')?'/chapters':pathname.startsWith('/tools')?'/tools':pathname;
  const routeLabel=pathname==='/home'?'Dashboard':pathname.startsWith('/tools/metabolism')?'Metabolic Pathway Explorer':PLATFORM_NAV.find(x=>x.path===navPath)?.label||'Course';
- return <div className="pl-shell">
-  <aside className="pl-sidebar">
+ return <div className={'pl-shell'+(isResizing?' pl-is-resizing':'')}>
+  <aside id="pl-course-sidebar" className="pl-sidebar" style={{'--pl-sidebar-width':displayedSidebarWidth+'px'}}>
    <button className="pl-brand" onClick={()=>navigate('/home')}><span className="pl-brand-symbol">B<span>•</span></span><span><strong>Biochemistry</strong><small>INTERACTIVE LEARNING</small></span></button>
    <div className="pl-side-group">EXPLORE</div>
    <nav className="pl-side-nav" aria-label="Main navigation">{PLATFORM_NAV.map(item=><button key={item.path} onClick={()=>navigate(item.path)} aria-current={navPath===item.path?'page':undefined} className={navPath===item.path?'active':''}><span className="pl-nav-icon">{item.icon}</span>{item.label}</button>)}</nav>
    <CourseTree route={pathname} navigate={navigate}/>
    <div className="pl-sidebar-footer"><div className="pl-sidebar-ring">◎</div><strong>Growing together</strong><p>Four interactive chapters, with more on the way.</p><span>Version 0.7 · Prototype</span></div>
+   <div className="pl-sidebar-resize" role="separator" tabIndex={0} aria-label="Resize course contents sidebar" aria-controls="pl-course-sidebar" aria-orientation="vertical"
+    aria-valuemin={MIN_SIDEBAR_WIDTH} aria-valuemax={maxSidebarWidth} aria-valuenow={displayedSidebarWidth}
+    aria-valuetext={displayedSidebarWidth+' pixels wide'}
+    title="Drag left or right to resize the sidebar · Arrow keys resize · Double-click to reset"
+    onPointerDown={startSidebarResize} onPointerMove={moveSidebarResize}
+    onPointerUp={stopSidebarResize} onPointerCancel={stopSidebarResize}
+    onLostPointerCapture={()=>{resizePointer.current=null;setIsResizing(false);}}
+    onKeyDown={resizeSidebarWithKeyboard} onDoubleClick={()=>setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}>
+     <span aria-hidden="true">↔</span>
+   </div>
   </aside>
   <main className="pl-main"><header className="pl-topbar"><span>Biochemistry / <strong>{routeLabel}</strong></span><span className="pl-top-status"><span>●</span> Learning prototype</span></header>
    <div className="pl-page-wrap">

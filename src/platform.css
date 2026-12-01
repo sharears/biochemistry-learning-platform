@@ -296,3 +296,22 @@
  .pl-sidebar .pl-brand{margin-bottom:10px}
 }
 @media(max-width:530px){.pl-topic-stage-tabs{gap:4px}.pl-topic-stage-tabs button{font-size:12px;padding:10px 3px}}
+
+
+/* Desktop course-outline resize handle. The width variable is controlled by
+ * an accessible drag/keyboard separator in Platform.jsx and saved per browser. */
+.pl-shell .pl-sidebar{position:sticky;width:var(--pl-sidebar-width,258px);flex:0 0 var(--pl-sidebar-width,258px);min-width:0}
+.pl-sidebar-resize{position:absolute;top:0;bottom:0;right:-8px;width:16px;z-index:30;display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;user-select:none;outline:none}
+.pl-sidebar-resize:before{content:'';position:absolute;top:0;bottom:0;left:7px;width:2px;background:transparent;transition:background-color .14s}
+.pl-sidebar-resize>span{position:relative;display:grid;place-items:center;width:29px;min-width:29px;height:49px;border:1px solid #b6d4c1;border-radius:9px;background:#fff;color:#217557;box-shadow:0 2px 8px #153a2922;font-size:18px;line-height:1;opacity:.85;transition:opacity .14s,background-color .14s}
+.pl-sidebar-resize:hover:before,.pl-sidebar-resize:focus-visible:before,.pl-is-resizing .pl-sidebar-resize:before{background:#39a67b}
+.pl-sidebar-resize:hover>span,.pl-sidebar-resize:focus-visible>span,.pl-is-resizing .pl-sidebar-resize>span{background:#e6f6ed;border-color:#369a73;opacity:1}
+.pl-sidebar-resize:focus-visible>span{outline:3px solid #62b995;outline-offset:3px}
+.pl-is-resizing,.pl-is-resizing *{cursor:col-resize!important;user-select:none!important}
+@media(max-width:800px){
+ .pl-shell .pl-sidebar{width:100%;flex:none;position:relative}
+ .pl-sidebar-resize{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .pl-sidebar-resize:before,.pl-sidebar-resize>span{transition:none}
+}

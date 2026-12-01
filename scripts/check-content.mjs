@@ -13,6 +13,7 @@ import {hydrogenFromPH,hydroxideFromPH,pHFromHydrogen,pHFromHydroxide,mmToM,
 import {quantitativeProblems,problemForTopic} from '../src/water/quantitativeProblems.js';
 import {PH_STOPS,phIndicatorColor,PH_GRADIENT,phChipStyle} from '../src/water/phIndicator.js';
 import {acidPairs,acidSpecies,bufferSystems,bufferTargetRatio,hendersonPH,strongAcidPH,bufferPH,bufferSeries,saltBridgeExample,KW_25C} from '../src/water/waterChemistry.js';
+import {SIDEBAR_WIDTH_KEY,DEFAULT_SIDEBAR_WIDTH,MIN_SIDEBAR_WIDTH,MAX_SIDEBAR_WIDTH,clampSidebarWidth,parseStoredSidebarWidth} from '../src/sidebarResize.js';
 import {readFileSync} from 'node:fs';
 import {glycolysis,sumEnergy} from '../src/metabolism/pathways.js';
 
@@ -421,3 +422,28 @@ assert(quantitativeCSS.includes('.wa-stock-form')&&quantitativeCSS.includes('.wa
 assert(waterLessons['acids-bases-and-ph'].points.some(x=>x.includes('ICE-table mass balance')),'Weak acid quantitative explanation missing');
 assert(waterLessons['buffers-in-biology'].points.some(x=>x.includes('stock volume')),'Buffer stock recipe lesson missing');
 console.log('Phase 1 checks passed: 18 guided quantitative problems, stock-mixing mass/charge conservation, two-stage worked examples, and Learn/Explore/Practice/Apply integration.');
+
+
+/* Resizeable, persistent course contents sidebar (desktop only). */
+assert.equal(SIDEBAR_WIDTH_KEY,'biochem-course-sidebar-width-v1');
+assert.equal(DEFAULT_SIDEBAR_WIDTH,258);
+assert.equal(MIN_SIDEBAR_WIDTH,210);
+assert.equal(MAX_SIDEBAR_WIDTH,480);
+assert.equal(clampSidebarWidth(390,1400),390);
+assert.equal(clampSidebarWidth(100,1400),210,'Cannot shrink sidebar too far');
+assert.equal(clampSidebarWidth(800,1400),480,'Cannot expand sidebar past global max');
+assert.equal(clampSidebarWidth(480,900),380,'Narrow desktop reserves minimum space for learning content');
+assert.equal(clampSidebarWidth(258,801),258,'Default width works just above the mobile breakpoint');
+assert.equal(parseStoredSidebarWidth(null),258,'Missing saved width defaults normally');
+assert.equal(parseStoredSidebarWidth('348'),348,'Numeric persisted sidebar width is restored');
+assert.equal(parseStoredSidebarWidth('not-a-number'),258,'Invalid stored values are ignored');
+assert.equal(parseStoredSidebarWidth('-80'),210,'Saved widths cannot break the page');
+assert.equal(parseStoredSidebarWidth('900'),480,'Saved widths have a maximum');
+const platformResizeUI=readFileSync(new URL('../src/Platform.jsx',import.meta.url),'utf8');
+const platformResizeCSS=readFileSync(new URL('../src/platform.css',import.meta.url),'utf8');
+for(const token of ['role="separator"','aria-orientation="vertical"','aria-valuenow={displayedSidebarWidth}','setPointerCapture','onPointerMove={moveSidebarResize}','onKeyDown={resizeSidebarWithKeyboard}','onDoubleClick={()=>setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}','localStorage.setItem(SIDEBAR_WIDTH_KEY']){
+ assert(platformResizeUI.includes(token),'Desktop sidebar resize feature missing '+token);
+}
+assert(platformResizeCSS.includes('.pl-sidebar-resize{')&&platformResizeCSS.includes('cursor:col-resize'),'Resize grip must be visible and discoverable');
+assert(platformResizeCSS.includes('.pl-shell .pl-sidebar{width:100%;flex:none;position:relative}')&&platformResizeCSS.includes('.pl-sidebar-resize{display:none}'),'Mobile sidebar must remain full-width without resize grip');
+console.log('Sidebar resize checks passed: drag and keyboard affordances, width limits, persistence, and mobile layout.');

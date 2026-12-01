@@ -198,3 +198,8 @@ Source modules:
 - \`src/water/quantitative.css\`: readable, mobile-responsive quantitative activity styling.
 
 Regression tests in \`scripts/check-content.mjs\` verify original practice items, equilibrium laws, weak-acid inversion, impossible recipe validation, volume conservation, buffer exhaustion behavior, and the chapter stage integrations.
+
+
+## Resizable course contents sidebar (December 1, 2026)
+
+The desktop left navigation/sidebar now includes a discoverable ↔ resize handle on its right edge. Drag horizontally to resize from **210 px to 480 px**, subject to preserving at least **520 px** for main content on smaller desktop windows. The main content reflows alongside the sidebar rather than being obscured. Width preference is saved locally using `biochem-course-sidebar-width-v1` and restored when the site is reloaded or the user visits a different topic. The accessible separator supports Left/Right arrows (16 px), Shift+arrows (40 px), Home (minimum), End (maximum), and double-click to reset to the 258 px default. The mobile layout (≤800 px) retains its original full-width, collapsible navigation without the desktop resize handle. See `src/sidebarResize.js`, `src/Platform.jsx`, `src/platform.css`, and accompanying content regression tests.
