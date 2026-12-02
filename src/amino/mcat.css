@@ -1,0 +1,75 @@
+/* Chapter 4, Phase 1: structure, stereochemistry, titration and charge learning */
+.aa-mcat-lab{margin:22px 0 28px;padding:22px;background:#fff;border:1px solid #d7e8dc;border-radius:15px;min-width:0;color:#2b5d46}
+.aa-mcat-lab h3{font-size:21px;margin:8px 0 12px;color:#266a4c;line-height:1.35}
+.aa-mcat-lab h4{font-size:16px;color:#2f7052;margin:16px 0 9px}
+.aa-mcat-lab p{font-size:14px;line-height:1.75;color:#587461;margin:10px 0 13px}
+.aa-mcat-lab .aa-molecule-card{margin:15px 0}
+.aa-mcat-subtle,.aa-mcat-note{font-size:13px!important;line-height:1.75!important;color:#779181!important}
+.aa-mcat-note{margin:16px 0 0!important}
+.aa-mcat-answers{display:flex;flex-wrap:wrap;gap:9px;margin:11px 0}
+.aa-mcat-answers button,.aa-mcat-question-list button{padding:10px 13px;min-height:43px;flex:1 1 170px;background:#f6faf7;border:1px solid #bed8c8;border-radius:9px;color:#2d7453;font-size:14px;font-weight:750;text-align:left;cursor:pointer}
+.aa-mcat-answers button:hover:enabled,.aa-mcat-question-list button:hover{background:#e8f6ec}
+.aa-mcat-answers button.right{background:#ddf3e5;border-color:#54ae7b}
+.aa-mcat-answers button.wrong{background:#fff0e7;border-color:#cfa589}
+.aa-mcat-answers button.selected,.aa-mcat-question-list button.active{background:#267d5c;color:#fff;border-color:#267d5c}
+.aa-mcat-answers button:disabled{cursor:default;opacity:1}
+.aa-mcat-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:13px 0}
+.aa-mcat-actions button{background:#287e5b;color:#fff;border:1px solid #287e5b;border-radius:8px;font-size:14px;padding:10px 14px;font-weight:800;cursor:pointer;min-height:42px}
+.aa-mcat-actions button.muted{color:#287457;background:#fff;border-color:#b7d8c5}
+.aa-mcat-actions button:disabled{opacity:.45;cursor:not-allowed}
+.aa-mcat-actions button:focus-visible,.aa-mcat-answers button:focus-visible,.aa-mcat-question-list button:focus-visible{outline:3px solid #86c9a5;outline-offset:2px}
+.aa-mcat-feedback{padding:12px 14px;border-radius:9px;border:1px solid #d5e4d9;font-size:14px!important}
+.aa-mcat-feedback.good{background:#e5f5ea;border-color:#b8dfc5;color:#256c4a}
+.aa-mcat-feedback.try{background:#fff3e8;border-color:#ecd0b5;color:#895c36}
+.aa-mcat-feedback.hint{background:#f0f6fd;border-color:#c5d8ec;color:#426884}
+.aa-mcat-feedback p{margin:6px 0 0;color:inherit}
+.aa-mcat-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+.aa-mcat-fischer{background:#f7faf8;border:1px solid #dce9df;border-radius:11px;padding:10px}
+.aa-mcat-fischer svg{width:100%;max-width:350px;height:auto;display:block;margin:auto}
+.aa-mcat-fischer p{text-align:center}
+.aa-mcat-challenge-steps{min-width:0}
+.aa-mcat-challenge-steps .aa-mcat-answers button{flex:1 1 95px;text-align:center}
+.aa-mcat-two>label,.aa-mcat-controls label{display:flex;flex-direction:column;gap:8px;font-size:14px;color:#356e50;font-weight:750;min-width:0}
+.aa-mcat-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}
+.aa-mcat-two input,.aa-mcat-controls input,.aa-mcat-controls select,.aa-mcat-two select{font-size:15px;min-height:42px;padding:10px 12px;border-radius:9px;color:#285a42;background:#fff;border:1px solid #c0d9c7;min-width:0;width:100%;max-width:100%}
+.aa-mcat-two input[type=range],.aa-mcat-controls input[type=range],.aa-mcat-slider input{padding:0;accent-color:#298460}
+.aa-mcat-prediction{margin:18px 0}
+.aa-mcat-prediction label,.aa-mcat-quiz-card form>label{display:block;font-size:15px;font-weight:800;color:#316d50;margin-bottom:9px;line-height:1.55}
+.aa-mcat-prediction>div,.aa-mcat-number-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.aa-mcat-prediction input,.aa-mcat-number-row input{font-size:16px;padding:10px 12px;min-height:43px;min-width:100px;max-width:280px;flex:1;border:1px solid #b8d8c4;border-radius:8px;color:#245d43;background:#fff}
+.aa-mcat-prediction button{background:#297e5e;color:#fff;border:none;border-radius:9px;min-height:43px;padding:11px 13px;font-weight:800;cursor:pointer;font-size:14px}
+.aa-mcat-prediction button.muted{border:1px solid #b4d6c4;background:#fff;color:#2a7956}
+.aa-mcat-prediction button:disabled{opacity:.45;cursor:default}
+.aa-mcat-slider{display:flex;flex-direction:column;gap:11px;color:#3b7756;font-size:14px}
+.aa-mcat-slider input{width:100%;accent-color:#2a8962}
+.aa-mcat-chart-scroller{overflow-x:auto;border:1px solid #d7e8dc;border-radius:12px;padding:12px;margin:16px 0;overscroll-behavior-inline:contain}
+.aa-mcat-chart-scroller svg{width:100%;height:auto;min-width:560px;display:block}
+.aa-mcat-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.aa-mcat-metrics>div{display:grid;gap:8px;border-radius:9px;border:1px solid #dbebdd;background:#f6faf7;padding:13px;min-width:0}
+.aa-mcat-metrics small{font-size:12px;font-weight:800;line-height:1.4;color:#6f8b77}
+.aa-mcat-metrics strong{font-size:20px;font-weight:800;color:#245e42;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.aa-mcat-group-list,.aa-mcat-examples{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.aa-mcat-group-list span,.aa-mcat-examples button{display:inline-flex;border:1px solid #d1e4d6;background:#f1f8f3;color:#2e7455;border-radius:7px;font-weight:750;font-size:13px;padding:8px 10px}
+.aa-mcat-examples button{cursor:pointer}
+.aa-mcat-explain{background:#f8fbf9;border:1px solid #deeadf;padding:12px 16px;border-radius:9px;margin:14px 0}
+.aa-mcat-explain summary{font-size:15px;font-weight:800;color:#27704f;cursor:pointer}
+.aa-mcat-table-scroll{overflow:auto;margin:15px 0}
+.aa-mcat-table{border-collapse:collapse;width:100%;min-width:590px;font-variant-numeric:tabular-nums;font-size:13px}
+.aa-mcat-table td,.aa-mcat-table th{border:1px solid #dce9dc;padding:9px 10px;text-align:center}
+.aa-mcat-table th{background:#eef7ef;color:#367452}
+.aa-mcat-table td{color:#526c5b}
+.aa-mcat-revealed{background:#f8fbf7;padding:13px;border-radius:11px}
+.aa-mcat-question-list{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.aa-mcat-question-list button{flex:1 1 185px;font-size:13px}
+.aa-mcat-quiz-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:#4b7b5b;font-size:13px;margin:12px 0}
+.aa-mcat-quiz-card{border:1px solid #d5e7d9;border-radius:11px;background:#f8fbf8;padding:18px;min-width:0}
+.aa-mcat-quiz-card h4{margin:0 0 12px}
+.aa-mcat-step-bands{display:flex;gap:6px;margin:15px 0}
+.aa-mcat-step-bands span{background:#d9e7dd;height:7px;flex:1;border-radius:20px}
+.aa-mcat-step-bands span.current{background:#a4d7bb}
+.aa-mcat-step-bands span.done{background:#28865f}
+.aa-mcat-worked{background:#e7f5ed;border:1px solid #bddbc7;padding:14px;border-radius:9px;color:#2b7150}
+.aa-mcat-worked p{margin:8px 0 0;color:#3a7457}
+.aa-mcat-number-row span{color:#4c795c;font-size:14px;font-weight:700}
+@media(max-width:950px){.aa-mcat-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.aa-mcat-lab{padding:14px}.aa-mcat-two,.aa-mcat-controls,.aa-mcat-metrics{grid-template-columns:1fr}.aa-mcat-quiz-card{padding:13px}.aa-mcat-answers button,.aa-mcat-question-list button{flex:1 1 100%}.aa-mcat-prediction input,.aa-mcat-number-row input{max-width:100%;width:100%;flex-basis:100%}.aa-mcat-prediction button{flex:1}}

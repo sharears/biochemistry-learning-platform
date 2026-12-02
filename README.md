@@ -223,3 +223,19 @@ Citations for chosen reference values:
 Implementation modules: \`src/water/polyproticChemistry.js\`, \`src/water/Phase2Activities.jsx\`, \`src/water/phase2.css\` with integration in existing Chapter 2 tools, lessons and guided practice. Chemistry regression tests check fraction mass balance, monotone titration, electroneutrality, volume accounting, pH target accuracy, impossible recipes, and exercise content.
 
 **Still pending:** Chapter 2 Phase 3 (physiological bicarbonate/CO₂ buffering, reaction rate from pH, freezing-point depression and MCAT-integrated applications); Chapter 4 amino-acid titration, pI and peptide-charge enhancements remain a separate planned task.
+
+## Chapter 4, Phase 1 — MCAT-oriented amino-acid foundations (December 2, 2026)
+
+The original five Chapter 4 topics and their **Learn → Explore → Practice → Apply → Review** stages remain unchanged. Existing molecule viewers, amino-acid comparisons, ionization/charge lab, peptide builder, modification comparisons, and saved progress remain available. New tools and **25 original questions** expand the chapter:
+
+1. **4.1 Structure and stereochemistry:** an interactive Fischer projection classifier for L/D and Cα CIP R/S, with L-cysteine R and glycine achiral. Notes that threonine and isoleucine also have β stereocenters and that L/D does not indicate optical-rotation sign.
+2. **4.2 All 20 amino-acid structures:** a recognition challenge reuses the 2D/3D atom-and-bond viewer while hiding the identity until answered, with four choices and functional-group feedback.
+3. **4.3 pH and ionization:** a predict-first charge challenge, plus an amino-acid titration simulator for nine modeled free amino acids (G, A, D, E, H, K, R, C, Y). Starting from an idealized fully protonated amino-acid chloride salt, it solves NaOH/Cl−/water charge balance with changing volume and plots pH against NaOH equivalents. The original *imposed-pH* slider remains available.
+4. **4.4 Peptide charge and pI:** a linear short-peptide model (1–12 standard residue codes) with free N/C termini and ionizable side chains. Students predict charge before revealing calculations, inspect fractional protonation and group charge contributions, and estimate pI by solving for zero mean charge.
+5. **Practice / Apply throughout Chapter 4:** **25 original multi-part-capable guided exercises** (19 Practice / 6 Apply), with hints, numeric or multiple-choice answers, worked explanations, and local browser progress. Coverage: five structure, five side chains, eight ionization/titration, five peptides, and two modification-recognition questions.
+
+**Model caveats:** Textbook free-amino-acid pKa values are illustrative. The peptide model assumes independent sites and approximate terminal pKa values 9.0 (free N) and 2.2 (free C), with unmodified free-terminus chains; environment changes actual pKa values. Titration assumes a fully protonated chloride salt, fully dissociated NaOH, ideal concentration-based acid–base charge balance, additive volumes and the ~25 °C water ion product. Molecular structures use illustrative 2D connectivity and computed 3D conformers; the simulations are not experimental observations.
+
+Source modules: `src/amino/mcatChemistry.js`, `src/amino/MCATActivities.jsx`, `src/amino/mcatProblems.js`, `src/amino/GuidedAminoPractice.jsx`, `src/amino/mcat.css`; integrations in the existing amino-acid chapter component, lesson data and molecular viewer. `scripts/check-content.mjs` checks stereochemistry, titration electro- and mass balance, peptide charge/pI and original questions.
+
+**Pending:** Chapter 4 Phase 2 (disulfide chemistry, peptide hydrolysis, substitutions, protein separation and selected synthesis reactions), Phase 3 (MCAT-like experimental passage reasoning), and separately Chapter 2 Phase 3.

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {topicsForChapter,findTopic,learningStages} from '../src/topicCatalog.js';
-import {aminoAcids,aminoLesson,netCharge,isoelectricPoint,phPresets,explainChargeAtPh,ionizationExamples} from '../src/amino/aminoData.js';
+import {aminoAcids,aminoByLetter,aminoLesson,netCharge,isoelectricPoint,phPresets,explainChargeAtPh,ionizationExamples} from '../src/amino/aminoData.js';
 import {chargeBreakdown,protonationAtomLabels,TITRATABLE_ATOM_INDICES,displayCharge} from '../src/amino/protonation.js';
 import {moleculeGraphs} from '../src/amino/moleculeGraphs.js';
+import {MODEL_TERMINI,normalizePeptide,peptideSites,peptideCharge,peptidePI,TITRATION_CHOICES,freeAminoTitration,alphaStereochemistry,alphaStereoByLetter} from '../src/amino/mcatChemistry.js';
+import {mcatProblems,mcatFor} from '../src/amino/mcatProblems.js';
 import {parts,chapters,pathwayCatalog,metabolicCategories} from '../src/courseCatalog.js';
 import {biomoleculeLessons,chapterIntroductions} from '../src/biomolecules/biomoleculeLessons.js';
 import {waterLessons,waterIntroduction} from '../src/water/waterLessons.js';
@@ -526,3 +528,102 @@ for(const id of ['a10','a11','a12','a13','a14','a15','b10','b11','b12','b13','b1
  assert(quantitativeProblems.some(q=>q.id===id),'Phase 2 original problem missing '+id);
 }
 console.log('Phase 2 checks passed: complete four-state distributions, charge-balanced titration curves, counterion-aware phosphate/citrate recipes, and 12 guided numerical problems.');
+
+
+/* Chapter 4 Phase 1: amino acid/peptide MCAT foundations (all original items). */
+assert.equal(alphaStereochemistry.length,20,'All 20 stereochemical profiles');
+assert.equal(alphaStereochemistry.filter(a=>a.chiral).length,19,'Only glycine has no stereogenic alpha-carbon');
+assert.equal(alphaStereoByLetter.G.l,'achiral');
+assert.equal(alphaStereoByLetter.G.d,'achiral');
+assert.equal(alphaStereoByLetter.C.l,'R','L-cysteine is R at alpha-carbon');
+assert.equal(alphaStereoByLetter.C.d,'S','D-cysteine is S at alpha-carbon');
+for(const a of alphaStereochemistry){
+ assert(a.name===aminoByLetter[a.one]?.name||aminoAcids.some(x=>x.name===a.name),'Stereochemistry references known amino acid');
+ if(a.chiral){
+  assert(['R','S'].includes(a.l)&&['R','S'].includes(a.d),'Chiral alpha-center must be R/S');
+  assert.notEqual(a.l,a.d,'D and L stereochemistry are mirror alpha-configurations');
+ }
+}
+assert.equal(MODEL_TERMINI.n,9);
+assert.equal(MODEL_TERMINI.c,2.2);
+assert.equal(normalizePeptide('G-H K'),'GHK');
+assert.throws(()=>normalizePeptide(''),'Empty sequences rejected');
+assert.throws(()=>normalizePeptide('XYZ'),'Unsupported codes rejected');
+assert.throws(()=>normalizePeptide('G'.repeat(13)),'Peptides limited to 12 residues');
+assert.equal(peptideSites('GG').length,2,'Neutral Gly-Gly has only two titratable termini');
+assert.equal(peptideSites('GHK').length,4,'GHK has two termini plus histidine and lysine');
+assert.equal(peptideSites('KED').length,5,'KED has two termini plus 3 side chains');
+assert.equal(peptideCharge('GG',7).sequence,'GG');
+assert(Math.abs(peptidePI('GG')-5.6)<.01,'GG pI equals midpoint of 2.2 and 9.0 in independent-site model');
+assert(peptideCharge('KED',7).net<-.9,'KED is approximately -1 at physiological pH');
+assert(peptideCharge('GHK',2).net>1,'GHK is positive at pH 2');
+assert(peptideCharge('GHK',12).net<0,'GHK negative at high pH');
+for(const seq of ['GG','GHK','KED','DDK','CWHY','KKDD']){
+ const pi=peptidePI(seq);
+ assert(pi>=0&&pi<=14&&Number.isFinite(pi),'Peptide pI finite and bounded');
+ assert(Math.abs(peptideCharge(seq,pi).net)<1e-9,'Peptide pI solves mean charge = 0');
+ let prev=null;
+ for(let ph=0;ph<=14;ph+=.5){
+  const model=peptideCharge(seq,ph);
+  assert(Math.abs(model.contributions.reduce((sum,g)=>sum+g.contribution,0)-model.net)<1e-11,'Mean charge is sum of sites');
+  assert(model.contributions.every(g=>g.protonatedFraction>=0&&g.protonatedFraction<=1),'Every protonated fraction bounded');
+  if(prev!==null)assert(model.net<=prev+1e-12,'Peptide becomes no more positive as pH increases');
+  prev=model.net;
+ }
+}
+assert.throws(()=>peptideCharge('GG',15),'Peptide pH out of bounds');
+assert.equal(TITRATION_CHOICES.length,9);
+for(const one of TITRATION_CHOICES){
+ const sites=ionizationExamples[one].side?3:2;
+ let prior=-Infinity;
+ for(let i=0;i<=12;i++){
+  const eq=i/12*(sites+.5),x=freeAminoTitration(one,.05,.1,.1,eq);
+  assert(Number.isFinite(x.pH)&&x.pH>=0&&x.pH<=14,'Titration pH in teaching plot range');
+  assert(x.pH>=prior-1e-9,'Adding NaOH increases or maintains pH');
+  assert(Math.abs(x.chargeResidual)<2e-9,'Titration electroneutrality');
+  assert(Math.abs(x.analyticalM*x.finalVolumeL-x.totalMoles)<1e-12,'Titration peptide mass balance');
+  assert(Math.abs(x.addedNaOHMoles-x.baseVolumeL*.1)<1e-12,'Volume of added base matches moles');
+  assert(Math.abs(x.net-netCharge(one,x.pH))<1e-10,'Uses existing free amino acid charge model');
+  prior=x.pH;
+ }
+}
+assert.throws(()=>freeAminoTitration('Z'),'Unmodeled titration rejected');
+assert.throws(()=>freeAminoTitration('G',.05,.1,.1,4),'Too many equivalents rejected');
+assert.equal(mcatProblems.length,25,'25 original Chapter 4 Phase 1 questions');
+assert.equal(new Set(mcatProblems.map(p=>p.id)).size,25,'All IDs unique');
+assert.equal(mcatProblems.filter(p=>p.stage==='practice').length,19);
+assert.equal(mcatProblems.filter(p=>p.stage==='apply').length,6);
+for(const [topic,count] of [['structure',5],['side-chains',5],['ionization',8],['peptides',5],['modifications',2]]){
+ assert.equal(mcatProblems.filter(p=>p.topic===topic).length,count,'Complete Chapter 4 question coverage: '+topic);
+ assert(mcatFor(topic,'practice').length>=1,'At least one practice exercise in '+topic);
+ assert(mcatFor(topic,'apply').length>=1,'At least one applied exercise in '+topic);
+}
+for(const q of mcatProblems){
+ assert(typeof q.scenario==='string'&&q.scenario.length>=55,'Context-rich original exercise '+q.id);
+ assert(q.steps.length>=1,'At least one step '+q.id);
+ for(const x of q.steps){
+  assert(x.prompt.length>=20&&x.hint.length>=20&&x.explain.length>=40,'Prompt, hint, worked explanation '+q.id);
+  if(x.kind==='numeric'){
+   assert(Number.isFinite(x.answer)&&Number.isFinite(x.tolerance)&&x.tolerance>0,'Numerical solution finite '+q.id);
+  }else{
+   assert(x.kind==='choice'&&x.options.length===4&&Number.isInteger(x.correct)&&x.correct>=0&&x.correct<4,'Multiple-choice key '+q.id);
+  }
+ }
+}
+const aminoMCATUI=readFileSync(new URL('../src/amino/MCATActivities.jsx',import.meta.url),'utf8');
+const aminoMCATQuestions=readFileSync(new URL('../src/amino/GuidedAminoPractice.jsx',import.meta.url),'utf8');
+const aminoMCATCSS=readFileSync(new URL('../src/amino/mcat.css',import.meta.url),'utf8');
+const aminoMCATChapter=readFileSync(new URL('../src/amino/AminoChapter.jsx',import.meta.url),'utf8');
+const moleculeViewerSource=readFileSync(new URL('../src/amino/MoleculeViewer.jsx',import.meta.url),'utf8');
+for(const component of ['StructureRecognitionChallenge','StereochemistryChallenge','ChargePredictionChallenge','AminoTitrationLab','PeptideChargeLab']){
+ assert(aminoMCATUI.includes('function '+component),'Missing Chapter 4 lab: '+component);
+ assert(aminoMCATChapter.includes('<'+component+'/>'),'Learning stages should render '+component);
+}
+assert(moleculeViewerSource.includes('maskIdentity=false')&&moleculeViewerSource.includes('maskIdentity?'),'Molecule quiz must conceal correct identity');
+assert(aminoMCATQuestions.includes('mcatFor(topicId,stage)')&&aminoMCATQuestions.includes('Reveal worked solution'),'Guided practice must have original questions and optional solutions');
+assert(aminoMCATChapter.includes('<GuidedAminoPractice topicId={topic.id} stage="practice"')&&aminoMCATChapter.includes('<GuidedAminoPractice topicId={topic.id} stage="apply"'),'Original practice and apply stages both integrated');
+assert(aminoMCATCSS.includes('.aa-mcat-lab')&&aminoMCATCSS.includes('@media(max-width:680px)'),'Responsive Chapter 4 additions required');
+assert(aminoLesson.structure.points.some(p=>p.includes('Fischer projection')),'Stereo instructional text required');
+assert(aminoLesson.ionization.points.some(p=>p.includes('NaOH equivalents')),'Actual titration interpretation required');
+assert(aminoLesson.peptides.points.some(p=>p.includes('Peptide pI')),'Peptide charge/pI theory required');
+console.log('Chapter 4 Phase 1 checks passed: 25 original exercises, alpha stereochemistry, amino-acid titration mass/charge balance, peptide charge and pI, and all learning-stage integrations.');

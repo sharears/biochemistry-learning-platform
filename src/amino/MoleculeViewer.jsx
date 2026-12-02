@@ -70,7 +70,7 @@ function Bond({from,to,bond,mode}){
  * and rotatable 3D conformers generated from a chemical toolkit.
  * No external API, script, account, or network request required.
  */
-export default function MoleculeViewer({one='A',compact=false,viewMode=null,hideViewToggle=false,protonationLabels=null}){
+export default function MoleculeViewer({one='A',compact=false,viewMode=null,hideViewToggle=false,protonationLabels=null,maskIdentity=false}){
  const [localMode,setLocalMode]=useState('2d'),[angles,setAngles]=useState({x:-0.35,y:0.55});
  const mode=viewMode??localMode;
  const [zoom,setZoom]=useState(1),[selected,setSelected]=useState(null);
@@ -96,11 +96,11 @@ export default function MoleculeViewer({one='A',compact=false,viewMode=null,hide
    dragging.current=null;
    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
  }
- return <section className={'aa-molecule-card '+(compact?'compact':'')} aria-label={'Interactive '+amino.name+' molecule viewer'}>
-   <div className="aa-mol-header"><div><strong>{amino.name} <span>{amino.three} · {amino.one}</span></strong><p>{amino.sidechain}</p></div>
+ return <section className={'aa-molecule-card '+(compact?'compact':'')} aria-label={maskIdentity?'Interactive unidentified amino acid molecule viewer':'Interactive '+amino.name+' molecule viewer'}>
+   <div className="aa-mol-header"><div><strong>{maskIdentity?'Unknown amino acid':amino.name} {!maskIdentity&&<span>{amino.three} · {amino.one}</span>}</strong><p>{maskIdentity?'Identify the functional groups and side-chain connectivity':amino.sidechain}</p></div>
      {!hideViewToggle&&<div className="aa-view-toggle" role="group" aria-label="Molecular view"><button onClick={()=>{setLocalMode('2d');setSelected(null);}} className={mode==='2d'?'active':''} aria-pressed={mode==='2d'}>2D</button><button className={mode==='3d'?'active':''} onClick={()=>{setLocalMode('3d');setSelected(null);}} aria-pressed={mode==='3d'}>3D</button></div>}</div>
    <div className="aa-mol-canvas">
-     <svg viewBox="0 0 700 380" width="100%" role="img" aria-label={mode==='3d'?'Rotatable 3D ball and stick model of '+amino.name:'2D atom and bond connectivity for '+amino.name}
+     <svg viewBox="0 0 700 380" width="100%" role="img" aria-label={mode==='3d'?'Rotatable 3D ball and stick model of '+(maskIdentity?'an unidentified amino acid':amino.name):'2D atom and bond connectivity for '+(maskIdentity?'an unidentified amino acid':amino.name)}
        onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
        onKeyDown={e=>{if(mode!=='3d')return;if(e.key==='ArrowLeft')setAngles(v=>({...v,y:v.y-.15}));if(e.key==='ArrowRight')setAngles(v=>({...v,y:v.y+.15}));}}
        tabIndex={mode==='3d'?0:undefined} style={{touchAction:mode==='3d'?'none':'auto'}}>

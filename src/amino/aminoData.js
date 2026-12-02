@@ -43,9 +43,12 @@ export const aminoLesson={
    'The side chain (R group) differentiates the amino acids. Glycine has R = H; alanine has R = CH3.',
    'With glycine as the exception, standard alpha amino acids possess a chiral alpha carbon. Proteins overwhelmingly use L amino acids.',
    'L/D designation refers to configuration relative to glyceraldehyde, not to the direction of optical rotation. Most L amino acids are S by CIP rules, but L-cysteine is R.',
-   'The free amino acid has an amino and carboxyl terminus. Within a polypeptide, backbone groups form peptide bonds and have different chemistry.'
+   'The free amino acid has an amino and carboxyl terminus. Within a polypeptide, backbone groups form peptide bonds and have different chemistry.',
+   'In the conventional Fischer projection for α-amino acids, place the carboxyl group at the top and the side chain at the bottom. Horizontal bonds point toward the observer; with this orientation, the α-amino group on the left indicates L, on the right indicates D. Glycine is achiral and has no L/D configuration.',
+   'CIP R/S configuration is assigned by ranking directly connected substituents, orienting the lowest priority away, then reading the 1→2→3 sequence. Most standard L-amino acids are S at Cα; L-cysteine is R because sulfur changes side-chain priority. Isoleucine and threonine each have another stereocenter at Cβ.',
+   'The L/D designation does not tell you whether a compound is dextrorotatory (+) or levorotatory (−). A complete stereochemical description may require multiple stereocenters.'
   ],
-  callout:'Rotate the 3D ball-and-stick model or select atoms in the 2D view. Coordinates are illustrative computational conformers, not experimental structures.',
+  callout:'Inspect 2D connectivity and rotate the 3D model, then use the Fischer stereochemistry challenge to assign L/D and the α-carbon R/S configuration. Try the challenge before reading the feedback. Coordinates are illustrative computational conformers.',
   questions:[
    {q:'Which standard proteinogenic amino acid does not have a chiral alpha carbon?',options:['Alanine','Glycine','Serine','Cysteine'],correct:1,why:'Glycine has two hydrogens bonded to Cα.'},
    {q:'What determines the distinct chemical identity of standard alpha amino acids?',options:['Their backbone carboxyl group','Their R groups','Their peptide bonds','The common alpha carbon'],correct:1,why:'Amino acids share a backbone; their side chains provide distinct properties.'}
@@ -59,9 +62,11 @@ export const aminoLesson={
    'Nonpolar side chains favor hydrophobic packing, but whether a residue is buried depends on protein structure and environment.',
    'Ser, Thr, Asn, and Gln are common polar uncharged residues; Asp and Glu are usually negative near neutral pH.',
    'Lys and Arg are generally positive at pH 7; histidine has an imidazole pKa near neutrality and changes state more readily.',
-   'Tyr is both aromatic and polar; Cys contains a reactive thiol. Classification is more useful as overlapping properties than as rigid boxes.'
+   'Tyr is both aromatic and polar; Cys contains a reactive thiol. Classification is more useful as overlapping properties than as rigid boxes.',
+   'Practice identifying all 20 amino acids from the actual heavy-atom connectivity. Histidine contains an imidazole, tryptophan an indole, tyrosine a phenol, phenylalanine a phenyl ring, proline a nitrogen-linked ring, and methionine a thioether. These groups explain many chemical differences.',
+   'Chemical recognition means locating the side chain and its functional groups, not just memorizing the one-letter/three-letter code. Cysteine has a thiol that can be oxidized to a disulfide; methionine cannot form the same disulfide using its thioether sulfur.'
   ],
-  callout:'Select among all 20 amino acids, filter by side-chain class, and compare their molecular structures and annotated properties.',
+  callout:'Compare the existing molecular structures for the 20 amino acids, then test your recognition without seeing their names. The 20-structure challenge shows atom connectivity, optional 3D rotation, and feedback about functional-group chemistry.',
   questions:[
    {q:'Which pair is generally negatively charged near neutral pH?',options:['Asp and Glu','Leu and Ile','Ser and Thr','Phe and Trp'],correct:0,why:'Aspartate and glutamate contain ionizable carboxyl side chains.'},
    {q:'Which amino acid contains a thiol group?',options:['Methionine','Cysteine','Valine','Asparagine'],correct:1,why:'Cysteine bears an -SH group; methionine has a thioether.'}
@@ -75,9 +80,14 @@ export const aminoLesson={
    'Below the relevant pKa a group is more protonated; above it, more deprotonated.',
    'An amino group contributes approximately +1 when protonated, while a carboxylate contributes approximately -1 when deprotonated.',
    'The isoelectric point (pI) is the pH at which the mean net charge of a free amino acid is zero.',
-   'For amino acids with titratable side chains, the pI does NOT always equal the average of the backbone pKa values.'
+   'For amino acids with titratable side chains, the pI does NOT always equal the average of the backbone pKa values.',
+   'For a free amino acid with two ionizable backbone sites and no ionizable side chain, the zwitterionic region lies between pKa(carboxyl) and pKa(ammonium): pI ≈ [pKa1 + pKa2]/2. Glycine with values 2.34 and 9.60 gives approximately 5.97.',
+   'For acidic amino acids such as aspartate and glutamate, the two lower pKa values generally flank the neutral form. For basic amino acids such as lysine and arginine, the two higher pKa values generally flank it. When sites overlap, solving the mean net charge = 0 is more general than choosing an arithmetic mean.',
+   'The Henderson–Hasselbalch protonated fraction of a basic group is 1/[1+10^(pH−pKa)]; the deprotonated fraction of an acidic group is 1/[1+10^(pKa−pH)]. A molecule has integer formal charge, but the measured ensemble has a population-weighted mean.',
+   'A true titration changes the amount of added strong base or acid, and therefore pH; it does not simply prescribe a pH. Tracking added NaOH equivalents means tracking base moles per starting amino-acid mole. A rigorous ideal mixture also conserves counterions and volume.',
+   'Peptide-bound amino-acid residues do not retain the same free α-amino and α-carboxyl groups. The current free-amino-acid pKa model and titration laboratory should not be reused unaltered for peptides.'
   ],
-  callout:'Move the pH slider to see the modeled average charge of a free amino acid. Compare glycine, aspartate, lysine, and histidine.',
+  callout:'First predict the charge of a free amino acid at a given pH, then check the original pH-responsive structure and detailed group calculation. Next, titrate an idealized fully protonated amino-acid chloride salt by adding known NaOH equivalents, and compare glycine, aspartate, lysine and histidine curves.',
   questions:[
    {q:'At pH well above a carboxyl pKa, the group is mainly…',options:['COOH','COO−','NH3+','Neutral amide'],correct:1,why:'Carboxyl groups lose H+ above their pKa and become carboxylates.'},
    {q:'The isoelectric point is defined by…',options:['Equal amino and carboxyl pKa values','Zero average net molecular charge','Maximum positive charge','Complete absence of protons'],correct:1,why:'The average net charge is zero at pI, though individual microspecies can be charged.'}
@@ -91,9 +101,13 @@ export const aminoLesson={
    'A polypeptide with n amino acid residues has n - 1 peptide bonds when it is linear and unbranched.',
    'Peptide bond resonance gives restricted rotation and a nearly planar peptide unit; rotations about phi and psi determine backbone conformations.',
    'Sequence notation is written from N terminus to C terminus. The amino acid side chains are not consumed to form the usual peptide backbone.',
-   'For free peptide charge calculations, ionizable N/C termini and side chains contribute; internal backbone amides are not treated as free ammonium and carboxylate groups.'
+   'For free peptide charge calculations, ionizable N/C termini and side chains contribute; internal backbone amides are not treated as free ammonium and carboxylate groups.',
+   'For a free linear short peptide, calculate net charge by adding contributions from the one free N-terminus (+ when protonated), one free C-terminus (− when deprotonated), and the ionizable side chains Asp, Glu, His, Lys, Arg, Cys and Tyr. Neutral side chains do not add charge in the basic model.',
+   'Peptide pI is the pH at which the sum of population-weighted ionizable-group charges is zero. Because peptide sequences contain multiple ionizable groups, numerical root-finding is more general than averaging two pKa values.',
+   'In a teaching model one may assume terminal pKa values around 9.0 (free N-terminus) and 2.2 (free C-terminus), and illustrative isolated side-chain pKa values. Real peptide pKa values depend on neighboring charges, modifications, ionic strength and conformation.',
+   'When a substitution removes an ionizable side chain or changes a functional group, the net charge and peptide pI may change. Always determine which chemical groups are actually present before calculating.'
   ],
-  callout:'Build a short sequence and count its peptide bonds. The sequence diagram is a schematic backbone, not an atom-complete molecular structure.',
+  callout:'Build a linear N→C peptide, then analyze its ionizable sites using the new peptide charge and pI laboratory. Predict mean charge before revealing the calculation, examine each terminal and side-chain contribution, and compare short sequences such as GHK, KED and GG.',
   questions:[
    {q:'How many peptide bonds are in a linear tetrapeptide?',options:['2','3','4','5'],correct:1,why:'A linear chain of four residues has three connecting peptide bonds.'},
    {q:'Standard polypeptide sequences are read in which direction?',options:['C to N','N to C','Either with no convention','3′ to 5′'],correct:1,why:'Protein sequence notation runs from amino (N) terminus to carboxyl (C) terminus.'}
@@ -107,7 +121,8 @@ export const aminoLesson={
    'Phosphorylation of Ser, Thr, or Tyr introduces a phosphate group and often changes local charge and molecular recognition.',
    'Hydroxylation of proline residues contributes to collagen stability in specific protein contexts.',
    'Lysine acetylation neutralizes the positive charge of its side-chain ammonium in the modified form.',
-   'Selenocysteine is a genetically encoded noncanonical amino acid in certain proteins, introduced using specialized translation machinery.'
+   'Selenocysteine is a genetically encoded noncanonical amino acid in certain proteins, introduced using specialized translation machinery.',
+   'MCAT-focused structural reasoning begins by recognizing the chemical groups that change: lysine acetylation converts an ε-ammonium into a neutral amide; phosphorylation introduces ionizable phosphate oxygen atoms. Not every modification makes a fixed integer charge at every pH.'
   ],
   callout:'Choose a modification to compare the unmodified residue with the modified chemical group and its typical consequences.',
   questions:[
