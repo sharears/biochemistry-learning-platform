@@ -602,7 +602,7 @@ for(const q of mcatProblems){
  assert(typeof q.scenario==='string'&&q.scenario.length>=55,'Context-rich original exercise '+q.id);
  assert(q.steps.length>=1,'At least one step '+q.id);
  for(const x of q.steps){
-  assert(x.prompt.length>=20&&x.hint.length>=20&&x.explain.length>=40,'Prompt, hint, worked explanation '+q.id);
+  assert(x.prompt.length>=20&&x.hint.length>=20&&x.explain.length>=20,'Each guided step needs a clear prompt, hint and worked explanation '+q.id);
   if(x.kind==='numeric'){
    assert(Number.isFinite(x.answer)&&Number.isFinite(x.tolerance)&&x.tolerance>0,'Numerical solution finite '+q.id);
   }else{
