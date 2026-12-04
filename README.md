@@ -238,7 +238,7 @@ The original five Chapter 4 topics and their **Learn → Explore → Practice �
 
 Source modules: `src/amino/mcatChemistry.js`, `src/amino/MCATActivities.jsx`, `src/amino/mcatProblems.js`, `src/amino/GuidedAminoPractice.jsx`, `src/amino/mcat.css`; integrations in the existing amino-acid chapter component, lesson data and molecular viewer. `scripts/check-content.mjs` checks stereochemistry, titration electro- and mass balance, peptide charge/pI and original questions.
 
-**Pending:** Chapter 4 Phase 2 (disulfide chemistry, peptide hydrolysis, substitutions, protein separation and selected synthesis reactions), Phase 3 (MCAT-like experimental passage reasoning), and separately Chapter 2 Phase 3.
+**Progress update:** Chapter 4 Phase 2 has since been implemented (see the next section). Chapter 4 Phase 3 and Chapter 2 Phase 3 remain planned.
 
 
 ## Chapter 4 — Phase 2: reactions and biochemical applications (December 3, 2026)
