@@ -1,0 +1,68 @@
+/* Chapter 4 Phase 2: chemistry, peptide separation, mutation labs. */
+.aa-p2-lab{min-width:0}
+.aa-p2-lab h3{line-height:1.35}
+.aa-p2-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}
+.aa-p2-controls label{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:14px;color:#356d53;font-weight:750}
+.aa-p2-controls input,.aa-p2-controls select{width:100%;min-height:43px;max-width:100%;min-width:0;padding:10px 11px;background:#fff;color:#285c45;border:1px solid #bdd6c7;border-radius:9px;font-size:15px}
+.aa-p2-controls input[type=range]{padding:0;accent-color:#29835f}
+.aa-p2-range{display:flex;flex-direction:column;gap:10px;color:#306b4c;font-size:15px;font-weight:700;margin:16px 0}
+.aa-p2-range input{width:100%;accent-color:#2f8663}
+.aa-p2-equation{padding:15px 17px;background:#eff8f1;border:1px solid #d0e7d7;border-radius:10px;display:grid;gap:10px;margin:16px 0;color:#2d6b4f;font-size:15px}
+.aa-p2-equation span{font-size:15px;line-height:1.75;font-weight:650;overflow-wrap:anywhere;color:#315a46}
+.aa-p2-fragments{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;margin:18px 0}
+.aa-p2-fragments span{display:flex;flex-direction:column;gap:6px;background:#f8fbf9;border:1px solid #d5e7da;border-radius:10px;padding:12px;min-width:90px;max-width:100%}
+.aa-p2-fragments span:first-child{background:#e5f4eb;border-color:#b6d9c3}
+.aa-p2-fragments small,.aa-p2-profile-cards small,.aa-p2-mutation-seq small{font-size:11px;font-weight:800;color:#779482;text-transform:uppercase;letter-spacing:.05em}
+.aa-p2-fragments strong{font-size:14px;color:#2b6d4e;overflow-wrap:anywhere}
+.aa-p2-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
+.aa-p2-metrics>div{background:#f7fbf8;border:1px solid #d6e8da;border-radius:10px;padding:13px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.aa-p2-metrics small{font-size:12px;color:#668974;font-weight:750;line-height:1.45}
+.aa-p2-metrics strong{font-size:21px;font-variant-numeric:tabular-nums;color:#287353;overflow-wrap:anywhere}
+.aa-p2-metrics span{font-size:13px;color:#5c7d65;font-weight:650}
+.aa-p2-predict{padding:16px;border-radius:10px;border:1px solid #d9e8de;background:#fcfefc;margin:15px 0}
+.aa-p2-predict label{display:block;font-size:14px;font-weight:800;color:#357359;margin-bottom:12px;line-height:1.5}
+.aa-p2-predict>div{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.aa-p2-predict input{background:#fff;padding:9px 10px;border:1px solid #b7d7c5;border-radius:8px;font-size:16px;min-height:43px;flex:1;min-width:100px;max-width:240px;color:#2b6146}
+.aa-p2-predict button,.aa-p2-view-modes button{border-radius:8px;min-height:43px;border:1px solid #2c815f;background:#2c815f;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer}
+.aa-p2-predict button:disabled{cursor:default;opacity:.5}
+.aa-p2-feedback{border:1px solid #cddfce;border-radius:8px;padding:12px 14px;font-size:14px!important;line-height:1.6}
+.aa-p2-feedback.good{background:#e6f5eb;border-color:#b6ddc2;color:#266b49}
+.aa-p2-feedback.try,.aa-p2-error{background:#fff4ea;border:1px solid #ebceb3;border-radius:9px;padding:12px;color:#895e3d}
+.aa-p2-chemistry,.aa-p2-explain{background:#f6faf7;border:1px solid #d7e9dc;border-radius:10px;padding:15px 17px;color:#326c50;margin:14px 0}
+.aa-p2-chemistry strong,.aa-p2-explain strong{color:#25694a;font-size:15px}
+.aa-p2-chemistry p,.aa-p2-explain p{color:#527562;line-height:1.75;font-size:14px}
+.aa-p2-disulfide-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:15px;align-items:center}
+.aa-p2-disulfide-layout .aa-p2-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aa-p2-chain-visual{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:21px 13px;border:1px solid #dae8dc;border-radius:11px;background:#f8fcf9;min-height:160px}
+.aa-p2-bond-pair{display:flex;align-items:center;gap:4px;position:relative;padding:15px 9px 23px;background:#e5f2e9;border-radius:9px;color:#277253}
+.aa-p2-bond-pair span{font-weight:800;font-size:18px}
+.aa-p2-bond-pair b{font-size:21px;color:#bf8851}
+.aa-p2-bond-pair small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;color:#718976}
+.aa-p2-thiol{background:#fff2e4;color:#87562e;border:1px solid #f0d2ad;border-radius:8px;font-weight:800;padding:10px 13px}
+.aa-p2-profile-cards,.aa-p2-mutation-seq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.aa-p2-profile-cards>div,.aa-p2-mutation-seq>div{background:#f8fbf8;border:1px solid #d9e9dc;border-radius:10px;padding:15px;min-width:0}
+.aa-p2-profile-cards h4{font-size:17px;color:#2f7251;margin:9px 0}
+.aa-p2-profile-cards p{margin:7px 0!important;font-size:14px}
+.aa-p2-mutation-seq strong{display:block;margin:10px 0 0;color:#266f50;overflow-wrap:anywhere;font-size:15px}
+.aa-p2-forecast{border:1px solid #d8e9db;border-radius:10px;padding:13px 15px;margin:17px 0;display:flex;flex-wrap:wrap;gap:12px}
+.aa-p2-forecast legend{font-size:14px;font-weight:800;color:#397354;padding:0 6px;line-height:1.5}
+.aa-p2-forecast label{font-size:14px;color:#496d56;display:flex;gap:8px;align-items:center}
+.aa-p2-forecast input{accent-color:#2d8a65;width:17px;height:17px}
+.aa-p2-view-modes{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.aa-p2-view-modes button{background:#f6faf6;color:#357755;border-color:#b9d7c4}
+.aa-p2-view-modes button.active{background:#287c5c;color:#fff;border-color:#287c5c}
+.aa-p2-separation-visual{border:1px solid #d6e8d9;background:#fbfdfb;padding:12px;border-radius:12px;overflow-x:auto;overscroll-behavior-inline:contain}
+.aa-p2-separation-visual svg{display:block;width:100%;height:auto;min-width:570px}
+.aa-p2-separation-visual .aa-mcat-note{margin:11px 4px 0!important}
+.aa-p2-method{border:1px solid #d8e8db;background:#f7fbf7;padding:13px 16px;border-radius:10px;margin:10px 0}
+.aa-p2-method summary{cursor:pointer;color:#2b6d4e;font-weight:800;font-size:14px;line-height:1.5}
+.aa-p2-method p{margin:12px 0 8px}
+.aa-p2-lab input:focus-visible,.aa-p2-lab select:focus-visible,.aa-p2-lab button:focus-visible{outline:3px solid #8ed2aa;outline-offset:3px}
+@media(max-width:950px){.aa-p2-disulfide-layout{grid-template-columns:1fr}.aa-p2-disulfide-layout .aa-p2-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+ .aa-p2-controls,.aa-p2-profile-cards,.aa-p2-mutation-seq,.aa-p2-metrics,.aa-p2-disulfide-layout .aa-p2-metrics{grid-template-columns:1fr}
+ .aa-p2-fragments{flex-direction:column}
+ .aa-p2-fragments span{width:100%}
+ .aa-p2-predict input{max-width:none;width:100%;flex-basis:100%}
+ .aa-p2-separation-visual{padding:6px}
+}

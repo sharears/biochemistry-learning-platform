@@ -5,6 +5,8 @@ import {chargeBreakdown,protonationAtomLabels,TITRATABLE_ATOM_INDICES,displayCha
 import {moleculeGraphs} from '../src/amino/moleculeGraphs.js';
 import {MODEL_TERMINI,normalizePeptide,peptideSites,peptideCharge,peptidePI,TITRATION_CHOICES,freeAminoTitration,alphaStereochemistry,alphaStereoByLetter} from '../src/amino/mcatChemistry.js';
 import {mcatProblems,mcatFor} from '../src/amino/mcatProblems.js';
+import {residueFeatures,sideChainCharge,peptideReaction,disulfideReaction,aminoSubstitution,separationPrediction,ionExchangeReference,aminoSynthesisReference} from '../src/amino/phase2Chemistry.js';
+import {phase2Problems,phase2For} from '../src/amino/phase2Problems.js';
 import {parts,chapters,pathwayCatalog,metabolicCategories} from '../src/courseCatalog.js';
 import {biomoleculeLessons,chapterIntroductions} from '../src/biomolecules/biomoleculeLessons.js';
 import {waterLessons,waterIntroduction} from '../src/water/waterLessons.js';
@@ -627,3 +629,118 @@ assert(aminoLesson.structure.points.some(p=>p.includes('Fischer projection')),'S
 assert(aminoLesson.ionization.points.some(p=>p.includes('NaOH equivalents')),'Actual titration interpretation required');
 assert(aminoLesson.peptides.points.some(p=>p.includes('Peptide pI')),'Peptide charge/pI theory required');
 console.log('Chapter 4 Phase 1 checks passed: 25 original exercises, alpha stereochemistry, amino-acid titration mass/charge balance, peptide charge and pI, and all learning-stage integrations.');
+
+
+/* Chapter 4 Phase 2: reactions, electrostatic separation, mutations, MCAT
+ * synthesis connections and separate guided Practice / Apply questions.
+ * Preserve the original Phase 1 models and locally stored question keys. */
+assert.equal(Object.keys(residueFeatures).length,20,'Functional group properties for all standard residues');
+for(const a of aminoAcids)assert(residueFeatures[a.one]?.group?.length>1,'Residue feature missing '+a.one);
+assert(sideChainCharge('E',7)<-.99,'Glu mostly negative at pH 7');
+assert(sideChainCharge('K',7)>.99,'Lys mostly positive at pH 7');
+assert.equal(sideChainCharge('N',7),0,'Asn carboxamide neutral in model');
+assert.equal(sideChainCharge('M',7),0,'Met thioether neutral in model');
+assert.throws(()=>sideChainCharge('Z',7),'Invalid side-chain code rejected');
+assert.throws(()=>sideChainCharge('K',20),'Side-chain pH outside model rejected');
+
+for(const seq of ['GG','GASLKV','GHK','KED','CWHY']){
+ const n=seq.length;
+ for(let b=0;b<n;b++){
+  const formation=peptideReaction(seq,'formation',b);
+  assert.equal(formation.completePeptideBonds,n-1,'Max bonds = n−1');
+  assert.equal(formation.formedBonds,b,'Each condensation forms one amide');
+  assert.equal(formation.waterReleased,b,'One H2O released per peptide amide');
+  assert.equal(formation.waterConsumed,0,'Condensation does not consume water overall');
+  assert.equal(formation.fragmentCount,n-b,'Formation merges exactly two fragments');
+  assert.equal(formation.fragments.join(''),seq,'Fragment order and total sequence conserved');
+  const hydro=peptideReaction(seq,'hydrolysis',b);
+  assert.equal(hydro.remainingBonds,n-1-b,'Hydrolysis breaks one amide per step');
+  assert.equal(hydro.waterConsumed,b,'One water added to each hydrolyzed amide');
+  assert.equal(hydro.fragmentCount,b+1,'Each cleavage increases fragment count');
+  assert.equal(hydro.fragments.join(''),seq,'Hydrolysis keeps all residues');
+ }
+}
+assert.throws(()=>peptideReaction('ZED'),'Reject unknown residues');
+assert.throws(()=>peptideReaction('GAS','oxidation',1),'Reject unsupported backbone reaction');
+assert.throws(()=>peptideReaction('GG','hydrolysis',2),'Reject excess hydrolysis');
+for(let cysteines=0;cysteines<=24;cysteines+=2){
+ for(let pairs=0;pairs<=cysteines/2;pairs++){
+  const d=disulfideReaction(cysteines,pairs);
+  assert.equal(d.linkedPairs,pairs);
+  assert.equal(d.freeThiols+2*d.linkedPairs,cysteines,'Sulfurs conserved');
+  assert.equal(d.electronsReleased,2*pairs,'Two electrons released per S-S oxidation');
+  assert.equal(d.hydrogenIonsReleased,2*pairs,'Half-reaction conserves hydrogen');
+ }
+}
+assert.throws(()=>disulfideReaction(3,2),'Cannot form two bridges from three thiols');
+assert.throws(()=>disulfideReaction(-1,0),'Negative number of thiols is invalid');
+const sameSub=aminoSubstitution('AKD',2,'K',7);
+assert(sameSub.unchanged,'Identity substitution recognized');
+assert.equal(sameSub.sequence,sameSub.mutatedSequence);
+assert(Math.abs(sameSub.deltaNet)<1e-12,'Unchanged residue has no charge effect');
+assert(Math.abs(sameSub.deltaPI)<1e-12,'Unchanged residue has no pI effect');
+for(const [seq,pos,one] of [['AKD',2,'E'],['KED',3,'N'],['GAS',2,'E'],['GHK',1,'D'],['G',1,'K']]){
+ const m=aminoSubstitution(seq,pos,one,7);
+ assert.equal(m.mutatedSequence.length,seq.length,'Mutation preserves peptide length');
+ assert.equal(m.mutatedSequence[pos-1],one,'Only selected position changes');
+ assert.equal(m.beforeNet,peptideCharge(seq,7).net,'Original charge model matches Phase 1');
+ assert.equal(m.afterNet,peptideCharge(m.mutatedSequence,7).net,'Mutated charge model matches Phase 1');
+ assert(Math.abs(m.deltaNet-(m.afterNet-m.beforeNet))<1e-12);
+ assert(Math.abs(m.deltaPI-(m.afterPI-m.beforePI))<1e-12);
+ assert(Number.isFinite(m.beforePI)&&Number.isFinite(m.afterPI));
+}
+assert(aminoSubstitution('AKD',2,'E',7).deltaNet<-1.9,'Lys→Glu reverses positive side-chain charge');
+assert(aminoSubstitution('GAS',2,'E',7).deltaNet<-.99,'Ala→Glu makes the peptide more negative');
+assert.throws(()=>aminoSubstitution('KED',4,'A',7),'Out-of-range mutation index rejected');
+assert.throws(()=>aminoSubstitution('KED',1,'Z',7),'Unknown replacement rejected');
+
+const kk=separationPrediction('KK',7),ee=separationPrediction('EE',7),neutral=separationPrediction('GG',peptidePI('GG'));
+assert.equal(kk.direction,'cathode','Net positive peptide goes toward negative electrode');
+assert.equal(ee.direction,'anode','Net negative peptide goes toward positive electrode');
+assert.equal(neutral.direction,'minimal','pI predicts minimal drift');
+assert(Math.abs(neutral.charge)<1e-9,'Peptide pI solves zero mean charge');
+assert(kk.cationExchange==='favored','Cation exchanger binds net-positive peptide');
+assert(ee.anionExchange==='favored','Anion exchanger binds net-negative peptide');
+assert(kk.extent>0&&kk.extent<=1,'Illustrative gel extent limited');
+assert(ee.extent>0&&ee.extent<=1,'Illustrative gel extent limited');
+assert.throws(()=>separationPrediction('ABC',7),'Invalid sequence rejected');
+assert.equal(ionExchangeReference.length,2,'Ion exchange reference covers both signs');
+assert.equal(aminoSynthesisReference.length,2,'Conceptual synthesis reference covers Strecker and Gabriel');
+assert.equal(phase2Problems.length,25,'25 original Chapter 4 Phase 2 exercises');
+assert.equal(new Set(phase2Problems.map(x=>x.id)).size,25,'Unique Phase 2 question IDs');
+assert(phase2Problems.every(x=>!mcatProblems.some(old=>old.id===x.id)),'Phase 2 IDs do not collide with Phase 1');
+assert.equal(phase2Problems.filter(x=>x.stage==='practice').length,17);
+assert.equal(phase2Problems.filter(x=>x.stage==='apply').length,8);
+for(const [topic,count] of [['structure',3],['side-chains',7],['ionization',5],['peptides',6],['modifications',4]]){
+ assert.equal(phase2Problems.filter(x=>x.topic===topic).length,count,'Coverage of '+topic);
+ assert(phase2For(topic,'practice').length>0,'Practice has Phase 2 '+topic);
+ assert(phase2For(topic,'apply').length>0,'Apply has Phase 2 '+topic);
+}
+for(const problem of phase2Problems){
+ assert(problem.scenario.length>=55,'Each Phase 2 problem should have a descriptive scenario: '+problem.id);
+ assert(problem.steps.length>=1,'Missing guided step '+problem.id);
+ for(const step of problem.steps){
+  assert(step.prompt.length>=20&&step.hint.length>=20&&step.explain.length>=20,'Complete step guidance '+problem.id);
+  if(step.kind==='numeric')assert(Number.isFinite(step.answer)&&step.tolerance>0,'Finite key and tolerance '+problem.id);
+  else assert(step.kind==='choice'&&step.options.length===4&&step.correct>=0&&step.correct<4,'Multiple-choice options '+problem.id);
+ }
+}
+const aminoPhase2Chem=readFileSync(new URL('../src/amino/phase2Chemistry.js',import.meta.url),'utf8');
+const aminoPhase2UI=readFileSync(new URL('../src/amino/Phase2Activities.jsx',import.meta.url),'utf8');
+const aminoPhase2CSS=readFileSync(new URL('../src/amino/phase2.css',import.meta.url),'utf8');
+const updatedAminoChapter=readFileSync(new URL('../src/amino/AminoChapter.jsx',import.meta.url),'utf8');
+const updatedGuidedPractice=readFileSync(new URL('../src/amino/GuidedAminoPractice.jsx',import.meta.url),'utf8');
+for(const x of ['PeptideReactionLab','DisulfideRedoxLab','MutationExplorer','PeptideSeparationLab','AminoAcidSynthesisConnections']){
+ assert(aminoPhase2UI.includes('function '+x),'Missing Phase 2 React lab '+x);
+ assert(updatedAminoChapter.includes('<'+x+'/>'),'Unrendered Phase 2 lab '+x);
+}
+assert(updatedAminoChapter.includes('phase={2} answers={state.answers}'),'Phase 2 practice/rendering integration required');
+assert(updatedGuidedPractice.includes("phase===2?'4/mcat2/':'4/mcat/'"),'Phase 2 answer keys must not overwrite Phase 1');
+assert(updatedGuidedPractice.includes('phase2For(topicId,stage)'),'Phase 2 question bank integrated into guided practice');
+assert(aminoPhase2Chem.includes('peptideCharge')&&aminoPhase2Chem.includes('peptidePI'),'Both separation and mutation tools reuse Phase 1 chemistry');
+assert(aminoPhase2CSS.includes('.aa-p2-separation-visual')&&aminoPhase2CSS.includes('@media(max-width:680px)'),'New activities need responsive styles');
+for(const key of ['structure','side-chains','ionization','peptides','modifications'])assert(aminoLesson[key].points.length>=6,'New theory for '+key);
+assert(aminoLesson.ionization.points.some(x=>x.includes('native electrophoresis')),'Electrophoresis lesson required');
+assert(aminoLesson.peptides.points.some(x=>x.includes('Complete hydrolysis')),'Hydrolysis lesson required');
+assert(aminoLesson.modifications.points.some(x=>x.includes('Two cysteine thiols')),'Disulfide oxidation lesson required');
+console.log('Chapter 4 Phase 2 checks passed: reaction mass/fragment stoichiometry, disulfide redox balancing, charge/IEF/ion exchange predictions, 25 original questions, and separate saved progress.');

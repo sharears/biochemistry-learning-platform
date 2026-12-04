@@ -5,6 +5,7 @@ import IonizationStructure from './IonizationStructure.jsx';
 import ChargeCalculation from './ChargeCalculation.jsx';
 import {StructureRecognitionChallenge,StereochemistryChallenge,ChargePredictionChallenge,AminoTitrationLab,PeptideChargeLab} from './MCATActivities.jsx';
 import GuidedAminoPractice from './GuidedAminoPractice.jsx';
+import {PeptideReactionLab,DisulfideRedoxLab,MutationExplorer,PeptideSeparationLab,AminoAcidSynthesisConnections} from './Phase2Activities.jsx';
 import {aminoAcids,aminoByLetter,aaGroups,aminoLesson,modifications,netCharge,isoelectricPoint,ionizationExamples,phPresets,explainChargeAtPh} from './aminoData.js';
 import {learningStages,topicsForChapter,findTopic} from '../topicCatalog.js';
 import './amino.css';
@@ -119,11 +120,11 @@ function ModificationLab(){
  </div>;
 }
 function TheInteractive({topicId,selected,onSelect}){
- if(topicId==='ionization')return <><ChargeLab/><ChargePredictionChallenge/><AminoTitrationLab/></>;
- if(topicId==='peptides')return <><PeptideBuilder/><PeptideChargeLab/></>;
- if(topicId==='modifications')return <ModificationLab/>;
- if(topicId==='side-chains')return <><SideBySideCompare/><StructureRecognitionChallenge/><details className="aa-single-explorer"><summary>Browse one amino acid individually</summary><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/></details></>;
- return <><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/><StereochemistryChallenge/></>;
+ if(topicId==='ionization')return <><ChargeLab/><ChargePredictionChallenge/><AminoTitrationLab/><PeptideSeparationLab/></>;
+ if(topicId==='peptides')return <><PeptideBuilder/><PeptideChargeLab/><PeptideReactionLab/></>;
+ if(topicId==='modifications')return <><ModificationLab/><DisulfideRedoxLab/></>;
+ if(topicId==='side-chains')return <><SideBySideCompare/><StructureRecognitionChallenge/><MutationExplorer/><details className="aa-single-explorer"><summary>Browse one amino acid individually</summary><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/></details></>;
+ return <><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/><StereochemistryChallenge/><AminoAcidSynthesisConnections/></>;
 }
 function QuestionSet({questions,answers,onAnswer,prefix}){
  const attempted=questions.filter((q,i)=>Number.isInteger(answers[prefix+i])).length;
@@ -162,15 +163,15 @@ function TopicContent({topic,stage,state,setState}){
   {stage==='explore'&&<><div className="aa-stage-intro"><span className="aa-label">EXPLORE · INDEPENDENT INVESTIGATION</span><h2>Investigate for yourself</h2><p>Use the same scientific visualization or experiment more freely. Compare your observations with the prompts below.</p></div>
    <div className="aa-prompt-card"><strong>Try this investigation</strong><p>{({
      structure:'Compare glycine, alanine, and proline. Which lacks a stereogenic alpha carbon? Which forms a ring involving the backbone nitrogen?',
-     'side-chains':'Select an acidic, basic, hydrophobic, and aromatic amino acid. Compare the atoms and functional groups that make them different.',
-     ionization:'Set the pH to 2, 7, and 12 for glycine, lysine, and aspartate. Which regions give positive, zero, or negative average charge?',
-     peptides:'Build Gly-Ala-Ser and then add Lys. How many peptide bonds were added? Check how the N→C sequence changes.',
-     modifications:'Compare lysine acetylation with serine phosphorylation. Which one removes a positive group, and which typically adds negative charge?'
+     'side-chains':'Compare an acidic, basic and hydrophobic residue, then use the substitution explorer: change lysine to glutamate in AKD at pH 7. Predict the net-charge and pI shifts before revealing them.',
+     ionization:'Predict charge at pH 2, 7 and 12, then investigate native electrophoretic movement of KK, EE and GHK. Compare conventional electrophoresis with pI-based focusing; identify which resins bind positive versus negative peptides.',
+     peptides:'Build Gly-Ala-Ser, count bonds, then form and hydrolyze the sequence in the reaction lab. Confirm that n residues require n−1 peptide bonds and overall condensation releases n−1 waters.',
+     modifications:'Compare lysine acetylation with serine phosphorylation. Then form two disulfides from four cysteine thiols. How many thiols remain and how many electrons appear in the oxidation half-reaction?'
     })[topic.id]}</p></div>
    <TheInteractive topicId={topic.id} selected={selected} onSelect={setSelected}/>
   </>}
-  {stage==='practice'&&<><div className="aa-stage-intro"><span className="aa-label">PRACTICE · IMMEDIATE FEEDBACK</span><h2>Check your understanding</h2><p>Try these short questions as often as you like. Answers remain saved in this browser.</p></div><QuestionSet questions={lesson.questions} answers={state.answers} onAnswer={answer} prefix={base}/><GuidedAminoPractice topicId={topic.id} stage="practice" answers={state.answers} onAnswer={mcatAnswer}/></>}
-  {stage==='apply'&&<><div className="aa-stage-intro"><span className="aa-label">APPLY · CHEMICAL REASONING</span><h2>Use what you learned</h2><p>Work through a question that asks you to use the concept, not just recognize a definition.</p></div><Application topicId={topic.id} answer={state.applications[topic.id]} onAnswer={applyValue}/><GuidedAminoPractice topicId={topic.id} stage="apply" answers={state.answers} onAnswer={mcatAnswer}/></>}
+  {stage==='practice'&&<><div className="aa-stage-intro"><span className="aa-label">PRACTICE · IMMEDIATE FEEDBACK</span><h2>Check your understanding</h2><p>Try these short questions as often as you like. Answers remain saved in this browser.</p></div><QuestionSet questions={lesson.questions} answers={state.answers} onAnswer={answer} prefix={base}/><GuidedAminoPractice topicId={topic.id} stage="practice" answers={state.answers} onAnswer={mcatAnswer}/><GuidedAminoPractice topicId={topic.id} stage="practice" phase={2} answers={state.answers} onAnswer={mcatAnswer}/></>}
+  {stage==='apply'&&<><div className="aa-stage-intro"><span className="aa-label">APPLY · CHEMICAL REASONING</span><h2>Use what you learned</h2><p>Work through a question that asks you to use the concept, not just recognize a definition.</p></div><Application topicId={topic.id} answer={state.applications[topic.id]} onAnswer={applyValue}/><GuidedAminoPractice topicId={topic.id} stage="apply" answers={state.answers} onAnswer={mcatAnswer}/><GuidedAminoPractice topicId={topic.id} stage="apply" phase={2} answers={state.answers} onAnswer={mcatAnswer}/></>}
   {stage==='review'&&<><div className="aa-stage-intro"><span className="aa-label">REVIEW · CONSOLIDATE</span><h2>What should you remember?</h2><p>Use the statements below to check your confidence and return to earlier stages when needed.</p></div><div className="aa-learning-card"><h3>Key takeaways</h3>{lesson.key.map((k,i)=><label key={i} className="aa-review-check"><input type="checkbox" checked={confidence.includes(i)} onChange={()=>toggleKey(i)}/><span>{k}</span></label>)}
    <p className="aa-scope">These are self-assessment checkboxes, not an exam score.</p></div>
    <div className="aa-progress-summary"><strong>{state.completed.filter(x=>x.startsWith(base)).length} / 5 learning stages marked complete</strong><p>You can revisit earlier pages and change any answers.</p></div>
