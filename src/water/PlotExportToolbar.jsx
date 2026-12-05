@@ -18,8 +18,10 @@ function exportableSvg(plot,title){
  const rows=[...(parent?.querySelectorAll('.wa-dilution-legend span,.wa-p2-legend span')||[])];
  const legend=rows.map(row=>{
   const swatch=row.querySelector('i');
-  return {text:row.textContent.trim().replace(/\s+/g,' '),
-   color:swatch?getComputedStyle(swatch).backgroundColor:'#476e5a'};
+  const styles=swatch?getComputedStyle(swatch):null;
+  const background=styles?.backgroundColor;
+  const color=background&&background!=='transparent'&&background!=='rgba(0, 0, 0, 0)'?background:styles?.borderTopColor||'#476e5a';
+  return {text:row.textContent.trim().replace(/\s+/g,' '),color};
  }).filter(item=>item.text);
  const footer=legend.length?20+legend.length*24:0;
  const clone=plot.cloneNode(true);
