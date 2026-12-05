@@ -4,6 +4,7 @@ import {
  hendersonPH,bufferPH,bufferSeries,saltBridgeExample
 } from './waterChemistry.js';
 import PHCalculator,{PHBadge,PHGradientRange} from './PHCalculator.jsx';
+import CurveDragTarget from './CurveDragTarget.jsx';
 import {Topic22Overview,Topic22Activity} from './Topic22Layout.jsx';
 import {BufferStockLab} from './QuantitativeActivities.jsx';
 import {PolyproticSpeciesLab,AdvancedTitrationLab,PolyproticBufferLab} from './Phase2Activities.jsx';
@@ -136,7 +137,7 @@ function AcidBaseExplorer(){
  </div>;
 }
 
-function TitrationCurve({options,ratio,totalM,selectedDose,selectedPH}){
+function TitrationCurve({options,ratio,totalM,selectedDose,selectedPH,onDoseChange}){
  const series=useMemo(()=>bufferSeries({pKa:options.pKa,totalM,ratio},89),[options.pKa,totalM,ratio]);
  const span=totalM*1000*1.2;
  const x=dose=>56+(dose+span)/(2*span)*582;
@@ -144,7 +145,7 @@ function TitrationCurve({options,ratio,totalM,selectedDose,selectedPH}){
  const path=series.map((p,i)=>(i?'L':'M')+x(p.addedStrongMm).toFixed(2)+' '+y(p.ph).toFixed(2)).join(' ');
  const ticks=[0,2,4,6,8,10,12,14];
  return <div className="wa-curve">
-  <svg viewBox="0 0 680 316" className="bm-wide-svg" role="img" aria-label={'Buffer titration curve; selected pH '+selectedPH.toFixed(2)+' after '+selectedDose.toFixed(1)+' millimolar strong acid or base'}>
+  <svg viewBox="0 0 680 316" className="bm-wide-svg" role="group" aria-label={'Buffer titration curve; selected pH '+selectedPH.toFixed(2)+' after '+selectedDose.toFixed(1)+' millimolar strong acid or base'}>
    <defs><linearGradient id="wa-titration-ph" x1="0" y1={y(14)} x2="0" y2={y(0)} gradientUnits="userSpaceOnUse">
     {PH_STOPS.slice().reverse().map(([p,c])=><stop key={p} offset={(14-p)/14*100+'%'} stopColor={c}/>)}
    </linearGradient></defs>
@@ -154,11 +155,17 @@ function TitrationCurve({options,ratio,totalM,selectedDose,selectedPH}){
    <path d={path} stroke="url(#wa-titration-ph)" strokeWidth="3.7" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
    <line x1={x(selectedDose)} y1={y(selectedPH)} x2={x(selectedDose)} y2="260" stroke="#b27e45" strokeDasharray="5 5" strokeWidth="2.2"/>
    <circle cx={x(selectedDose)} cy={y(selectedPH)} r="7" fill={phIndicatorColor(selectedPH)} stroke="white" strokeWidth="2.5"/>
+   <CurveDragTarget left={56} right={638} top={45} bottom={260}
+    value={selectedDose} min={-span} max={span} step={1}
+    onChange={v=>onDoseChange(Math.round(v))}
+    label="Change added HCl or NaOH directly on the buffer titration plot"
+    valueText={signed(selectedDose)+' mM'}/>
    <text x="55" y="28" fontSize="14" fontWeight="800" fill="#547c69">pH</text>
    <text x="56" y="277" fontSize="12" fill="#668777">−{span.toFixed(0)}</text><text x={x(0)} y="277" fontSize="12" textAnchor="middle" fill="#668777">0</text>
    <text x="638" y="277" fontSize="12" textAnchor="end" fill="#668777">+{span.toFixed(0)}</text>
    <text x="346" y="301" textAnchor="middle" fontSize="13" fill="#5b7e6b">Added HCl (−) or NaOH (+), mM · fixed volume</text>
   </svg>
+  <p className="wa-plot-drag-hint">Click or drag the graph to change the acid/base dose; the pH updates with the slider.</p>
  </div>;
 }
 function BufferExplorer(){
@@ -200,7 +207,7 @@ function BufferExplorer(){
   <div className="wa-buffer-outcome"><div><small>pH AFTER ADDITION</small><strong className="wa-color-number" style={phChipStyle(currentPH)}>{currentPH.toFixed(2)}</strong></div>
    <div><small>CHANGE FROM BASELINE</small><strong>{currentPH-initialPH>=0?'+':''}{(currentPH-initialPH).toFixed(2)} pH units</strong></div></div>
   <p className="wa-indicator-caption">Curve and pH readout colors follow the approximate universal indicator scale; these are reference colors, not the observed color of a solution without indicator.</p>
-  <TitrationCurve options={p} ratio={ratio} totalM={totalM} selectedDose={dose} selectedPH={currentPH}/>
+  <TitrationCurve options={p} ratio={ratio} totalM={totalM} selectedDose={dose} selectedPH={currentPH} onDoseChange={setDose}/>
   <div className="bm-insight"><strong>Why is the pH changing?</strong><p>
    {dose<0?'Added H⁺ consumes available conjugate base and increases conjugate acid.':dose>0?'Added OH⁻ consumes available conjugate acid and increases conjugate base.':'No strong acid or base is added, so the initial acid/base ratio determines the pH.'}
    {' '}The fixed-volume model solves equilibrium plus mass and charge balance (including water autoionization). It continues through buffer exhaustion; simply extending the Henderson–Hasselbalch approximation past exhaustion would be misleading. {p.description}
