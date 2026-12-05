@@ -1,5 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {PHBadge,PHGradientRange} from './PHCalculator.jsx';
+import CurveDragTarget from './CurveDragTarget.jsx';
 import {phIndicatorColor} from './phIndicator.js';
 import {
  triproticSystems,polyproticDistribution,triproticTitration,triproticTitrationSeries,
@@ -18,13 +19,13 @@ const PolyColors=({model,distribution})=><div className="wa-p2-species-cards">
   <div className="wa-p2-fraction-track" aria-label={name+' percentage'}><span style={{width:percent(distribution.fractions[i]),backgroundColor:model.colors[i]}}/></div>
  </div>)}
  </div>;
-function FractionChart({system,ph}){
+function FractionChart({system,ph,onPhChange}){
  const model=triproticSystems[system],w=750,h=314,left=48,right=18,top=24,bottom=42;
  const gx=x=>left+(x/14)*(w-left-right),gy=f=>top+(1-f)*(h-top-bottom);
  const data=useMemo(()=>Array.from({length:141},(_,i)=>polyproticDistribution(system,i/10)),[system]);
  const lines=model.species.map((_,k)=>data.map((d,i)=>(i===0?'M':'L')+gx(d.pH).toFixed(2)+','+gy(d.fractions[k]).toFixed(2)).join(' '));
  return <div className="wa-p2-graph-wrap">
-  <svg viewBox={'0 0 '+w+' '+h} role="img" aria-label={'Fractional abundance of four '+model.label.toLowerCase()+' species over pH 0 to 14, with selected pH marked'} className="wa-p2-graph">
+  <svg viewBox={'0 0 '+w+' '+h} role="group" aria-label={'Fractional abundance of four '+model.label.toLowerCase()+' species over pH 0 to 14, with selected pH marked'} className="wa-p2-graph">
    {[0,.25,.5,.75,1].map(f=><g key={f}><line x1={left} y1={gy(f)} x2={w-right} y2={gy(f)} stroke="#dfe9e2" strokeWidth="1"/><text x={left-8} y={gy(f)+4} textAnchor="end" fontSize="12" fill="#607967">{(f*100).toFixed(0)}%</text></g>)}
    {Array.from({length:8},(_,i)=>i*2).map(x=><g key={x}><text x={gx(x)} y={h-bottom+21} fontSize="12" textAnchor="middle" fill="#607967">{x}</text></g>)}
    {model.pKas.map((p,i)=><g key={i}><line x1={gx(p)} y1={top} x2={gx(p)} y2={h-bottom} stroke="#97ac9d" strokeDasharray="4 5" strokeWidth="1.2"/><text x={gx(p)+4} y={top+11+i*15} fontSize="12" fill="#61796d">{'pKa'+(i+1)+' '+p.toFixed(2)}</text></g>)}
@@ -34,9 +35,15 @@ function FractionChart({system,ph}){
     const d=polyproticDistribution(system,ph);
     return <circle key={name} cx={gx(ph)} cy={gy(d.fractions[i])} r="5" stroke="white" strokeWidth="2" fill={model.colors[i]}/>;
    })}
+   <CurveDragTarget left={left} right={w-right} top={top} bottom={h-bottom}
+    value={ph} min={0} max={14} step={.1}
+    onChange={v=>onPhChange(Math.round(v*10)/10)}
+    label="Select solution pH directly on species distribution plot"
+    valueText={'pH '+ph.toFixed(1)}/>
    <text x={(left+w-right)/2} y={h-7} textAnchor="middle" fill="#4d685b" fontWeight="700" fontSize="14">Solution pH</text>
   </svg>
-  <div className="wa-p2-legend">{model.species.map((s,i)=><span key={s}><i style={colorStripStyle([model.colors[i]])}/>{s}</span>)}</div>
+  <p className="wa-plot-drag-hint">Click or drag within the plot to select a pH and update the species percentages.</p>
+   <div className="wa-p2-legend">{model.species.map((s,i)=><span key={s}><i style={colorStripStyle([model.colors[i]])}/>{s}</span>)}</div>
  </div>;
 }
 export function PolyproticSpeciesLab({compactHeading=false}){
@@ -64,7 +71,7 @@ export function PolyproticSpeciesLab({compactHeading=false}){
   </div>}
   <p className="wa-indicator-caption">Slider colors approximate a universal pH indicator. They indicate pH, not the color of a phosphate or citrate solution.</p>
   <PolyColors model={model} distribution={data}/>
-  {compactHeading?<details className="wa22-depth"><summary>Optional: see the full distribution curves across pH</summary><FractionChart system={system} ph={ph}/></details>:<FractionChart system={system} ph={ph}/>} 
+  {compactHeading?<details className="wa22-depth"><summary>Optional: see the full distribution curves across pH</summary><FractionChart system={system} ph={ph} onPhChange={setPh}/></details>:<FractionChart system={system} ph={ph} onPhChange={setPh}/>} 
   <p className="wa-p2-emphasis">Dominant species at pH {ph.toFixed(1)}: <strong>{data.dominant}</strong>. Mean number of protons released per acid molecule: <strong>{data.meanCharge.toFixed(3)}</strong>.</p>
   <details className="wa-p2-explanation"><summary>Show the equilibrium equations and calculation</summary>
    <p>H₃A ⇌ H⁺ + H₂A⁻ (pKa₁ = {model.pKas[0].toFixed(2)})</p>
@@ -82,23 +89,28 @@ export function PolyproticSpeciesLab({compactHeading=false}){
   <p className="bm-disclaimer">Ideal dilute 25 °C model. This activity sets solution pH externally, as if an appropriate pH-adjusting system maintains it; changing total concentration alone does not change the ideal distribution at fixed pH. The numerical pKa values are approximate and depend on solution conditions.</p>
  </section>;
 }
-function TitrationChart({system,options,selected}){
+function TitrationChart({system,options,selected,onEquivalentsChange}){
  const series=useMemo(()=>triproticTitrationSeries({system,...options},91),[system,options.initialAcidM,options.initialVolumeL,options.baseStockM]);
  const w=760,h=335,left=48,right=18,top=23,bottom=47;
  const gx=eq=>left+(eq/3.5)*(w-left-right),gy=ph=>top+((14.5-Math.max(0,Math.min(14.5,ph)))/14.5)*(h-top-bottom);
  const current=triproticTitration({system,...options,equivalents:selected});
  const model=triproticSystems[system];
  return <div className="wa-p2-graph-wrap">
-  <svg className="wa-p2-graph" viewBox={'0 0 '+w+' '+h} role="img" aria-label={'Charge-balanced '+model.label.toLowerCase()+' acid titration curve, pH versus 0 to 3.5 moles NaOH per mole of acid'}>
+  <svg className="wa-p2-graph" viewBox={'0 0 '+w+' '+h} role="group" aria-label={'Charge-balanced '+model.label.toLowerCase()+' acid titration curve, pH versus 0 to 3.5 moles NaOH per mole of acid'}>
    {[0,2,4,6,8,10,12,14].map(p=><g key={p}><line x1={left} x2={w-right} y1={gy(p)} y2={gy(p)} stroke="#dce9e1"/><text x={left-10} y={gy(p)+4} textAnchor="end" fontSize="12" fill="#657c6d">{p}</text></g>)}
    {[0,.5,1,1.5,2,2.5,3,3.5].map(eq=><text key={eq} x={gx(eq)} y={h-bottom+22} textAnchor="middle" fontSize="12" fill="#657c6d">{eq}</text>)}
    {[1,2,3].map(eq=><g key={eq}><line x1={gx(eq)} x2={gx(eq)} y1={top} y2={h-bottom} stroke="#8aa896" strokeDasharray="4 5"/><text x={gx(eq)+4} y={top+14} fill="#547662" fontSize="11">{eq} eq</text></g>)}
    {series.slice(1).map((p,i)=><line key={i} x1={gx(series[i].equivalents)} x2={gx(p.equivalents)} y1={gy(series[i].pH)} y2={gy(p.pH)} stroke={phIndicatorColor((p.pH+series[i].pH)/2)} strokeWidth="3.6" strokeLinecap="round"/>)}
    <line x1={gx(selected)} x2={gx(selected)} y1={top} y2={h-bottom} stroke="#24493e" strokeWidth="1.7" strokeDasharray="3 5"/>
    <circle cx={gx(selected)} cy={gy(current.pH)} r="7" fill={phIndicatorColor(current.pH)} stroke="#163b30" strokeWidth="2"/>
+   <CurveDragTarget left={left} right={w-right} top={top} bottom={h-bottom}
+    value={selected} min={0} max={3.5} step={.05}
+    onChange={v=>onEquivalentsChange(Math.round(v*20)/20)}
+    label="Select NaOH equivalents directly on triprotic titration plot"
+    valueText={selected.toFixed(2)+' equivalents'}/>
    <text x={(left+w-right)/2} y={h-6} textAnchor="middle" fontSize="14" fill="#476d58" fontWeight="700">NaOH equivalents per mole of H₃A</text>
   </svg>
-  <p className="wa-p2-figure-note">Vertical guides mark 1, 2, and 3 stoichiometric equivalents. The true curve is obtained from all three acid dissociations, water ionization, sodium counterions, and changing volume. Its inflection points can overlap for acids such as citrate.</p>
+  <p className="wa-p2-figure-note">Click or drag along the plot to change the NaOH equivalents; the volume, pH and species readouts update. Vertical guides mark 1, 2, and 3 stoichiometric equivalents. The true curve is obtained from all three acid dissociations, water ionization, sodium counterions, and changing volume. Its inflection points can overlap for acids such as citrate.</p>
  </div>;
 }
 export function AdvancedTitrationLab(){
@@ -131,7 +143,7 @@ export function AdvancedTitrationLab(){
    <div><small>NEW TOTAL VOLUME</small><strong>{(current.finalVolumeL*1000).toFixed(2)} mL</strong></div>
    <div><small>ANALYTICAL ACID CONCENTRATION</small><strong>{fmt(current.totalM)} M</strong></div>
   </div>
-  <TitrationChart system={system} options={options} selected={eq}/>
+  <TitrationChart system={system} options={options} selected={eq} onEquivalentsChange={setEq}/>
   <PolyColors model={model} distribution={current}/>
   <div className="wa-p2-explanation-panel">
    <h4>Read this point on the curve</h4>
