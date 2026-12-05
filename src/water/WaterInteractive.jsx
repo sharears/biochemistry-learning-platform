@@ -5,6 +5,7 @@ import {
 } from './waterChemistry.js';
 import PHCalculator,{PHBadge,PHGradientRange} from './PHCalculator.jsx';
 import CurveDragTarget from './CurveDragTarget.jsx';
+import PlotExportToolbar from './PlotExportToolbar.jsx';
 import {Topic22Overview,Topic22Activity} from './Topic22Layout.jsx';
 import {BufferStockLab} from './QuantitativeActivities.jsx';
 import {PolyproticSpeciesLab,AdvancedTitrationLab,PolyproticBufferLab} from './Phase2Activities.jsx';
@@ -165,6 +166,7 @@ function TitrationCurve({options,ratio,totalM,selectedDose,selectedPH,onDoseChan
    <text x="638" y="277" fontSize="12" textAnchor="end" fill="#668777">+{span.toFixed(0)}</text>
    <text x="346" y="301" textAnchor="middle" fontSize="13" fill="#5b7e6b">Added HCl (−) or NaOH (+), mM · fixed volume</text>
   </svg>
+  <PlotExportToolbar fileBase="chapter-2-buffer-titration" title={options.name+' buffer titration'}/>
   <p className="wa-plot-drag-hint">Click or drag the graph to change the acid/base dose; the pH updates with the slider.</p>
  </div>;
 }
