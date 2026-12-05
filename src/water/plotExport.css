@@ -1,0 +1,14 @@
+/* Lightweight, reusable export controls for Chapter 2 scientific plots. */
+.wa-plot-export{margin:11px 0 5px;min-width:0;max-width:100%;text-align:left}
+.wa-plot-export-menu{background:#f7faf7;border:1px solid #d7e7dd;border-radius:9px;padding:0;overflow:hidden;max-width:100%}
+.wa-plot-export-menu>summary{cursor:pointer;list-style:revert;display:list-item;list-style-position:inside;padding:10px 12px;font-size:13px;font-weight:800;color:#2b6d4f;user-select:none}
+.wa-plot-export-menu>summary span{font-size:11px;color:#718a79;font-weight:650;margin-left:8px}
+.wa-plot-export-menu>summary:hover{background:#ebf5ee}
+.wa-plot-export-menu>summary:focus-visible{outline:3px solid #78b99a;outline-offset:-3px}
+.wa-plot-export-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 5px}
+.wa-plot-export-actions button{background:#fff;color:#245e45;border:1px solid #a9d0b9;border-radius:8px;padding:8px 11px;min-height:38px;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap}
+.wa-plot-export-actions button:hover{background:#e5f4e9}
+.wa-plot-export-actions button:focus-visible{outline:3px solid #78b99a;outline-offset:2px}
+.wa-plot-export-menu>p{padding:0 12px 10px;margin:5px 0 0;color:#67806e;font-size:12px;line-height:1.5}
+.wa-plot-export-status{color:#2f6c4d;font-size:12px;font-weight:700;line-height:1.6;margin:7px 0!important}
+@media(max-width:480px){.wa-plot-export-actions button{flex:1 1 calc(50% - 8px);text-align:center;padding:8px 6px}}
