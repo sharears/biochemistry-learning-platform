@@ -1,6 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import HClDilutionPlot from './HClDilutionPlot.jsx';
 import CurveDragTarget,{dilutionPowerFromX,concentrationFromPower,dilutionPower} from './CurveDragTarget.jsx';
+import PlotExportToolbar from './PlotExportToolbar.jsx';
 import {DEFAULT_STEPS,calculateSolution,solutionKinds} from './solutionCalculators.js';
 import {PH_STOPS,PH_GRADIENT,phChipStyle,phIndicatorColor} from './phIndicator.js';
 
@@ -73,6 +74,7 @@ function OtherDilutionPlot({kind,concentrationM,result,onConcentrationChange}){
    <span><i className="wa-dilution-swatch naive"/>Simple classroom approximation</span>
    <span><i className="wa-dilution-swatch chosen"/>Selected concentration</span>
   </div>
+  <PlotExportToolbar fileBase={'chapter-2-'+kind+'-dilution'} title={label+' dilution and pH'}/>
   <figcaption>Click or drag in the graph to change the concentration; the calculator updates immediately. Assumes an ideal, isolated aqueous {label.toLowerCase()} at about 25 °C, with no other acid/base solutes. The dashed shortcut becomes unreliable as the solution gets extremely dilute{kind.startsWith('weak')?' and when ionization is not sufficiently small':''}.</figcaption>
  </figure>;
 }
