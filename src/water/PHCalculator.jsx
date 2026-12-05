@@ -1,5 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import HClDilutionPlot from './HClDilutionPlot.jsx';
+import CurveDragTarget,{dilutionPowerFromX,concentrationFromPower,dilutionPower} from './CurveDragTarget.jsx';
 import {DEFAULT_STEPS,calculateSolution,solutionKinds} from './solutionCalculators.js';
 import {PH_STOPS,PH_GRADIENT,phChipStyle,phIndicatorColor} from './phIndicator.js';
 
@@ -26,7 +27,7 @@ function PHGradientRange({value,onChange,min=0,max=14,step=.1,id}){
 }
 export {PHBadge,PHGradientRange};
 
-function OtherDilutionPlot({kind,concentrationM,result}){
+function OtherDilutionPlot({kind,concentrationM,result,onConcentrationChange}){
  const label=solutionKinds[kind].title;
  const left=63,top=36,bottom=265,width=544,height=224,zeroX=644;
  const x=c=>c===0?zeroX:left+Math.max(0,Math.min(14,-Math.log10(c)))*width/14;
@@ -40,7 +41,7 @@ function OtherDilutionPlot({kind,concentrationM,result}){
  const classroom=points.map((p,i)=>(i?'L':'M')+x(p.c).toFixed(2)+' '+y(p.approx).toFixed(2)).join(' ');
  const gradientId='wa-solution-gradient';
  return <figure className="wa-dilution-chart">
-  <svg viewBox="0 0 710 345" className="bm-wide-svg" role="img" aria-label={'Concentration versus pH for '+label+'. As the solution is diluted, pH approaches 7. The dotted curve shows the limiting textbook approximation. Current pH: '+result.ph.toFixed(2)}>
+  <svg viewBox="0 0 710 345" className="bm-wide-svg" role="group" aria-label={'Concentration versus pH for '+label+'. As the solution is diluted, pH approaches 7. The dotted curve shows the limiting textbook approximation. Current pH: '+result.ph.toFixed(2)}>
    <defs><linearGradient id={gradientId} x1="0" y1={y(14)} x2="0" y2={y(0)} gradientUnits="userSpaceOnUse">
     {PH_STOPS.slice().reverse().map(([p,c])=><stop key={p} offset={((14-p)/14*100).toFixed(3)+'%'} stopColor={c}/>)}
    </linearGradient></defs>
@@ -57,6 +58,12 @@ function OtherDilutionPlot({kind,concentrationM,result}){
    <path d={corrected} stroke={'url(#'+gradientId+')'} strokeWidth="4" strokeLinecap="round" fill="none"/>
    <line x1={x(concentrationM)} x2={x(concentrationM)} y1={top} y2={bottom} stroke="#445d6b" strokeWidth="2" strokeDasharray="4 5"/>
    <circle cx={x(concentrationM)} cy={y(result.ph)} r="8" fill={phIndicatorColor(result.ph)} stroke="#243b37" strokeWidth="2"/>
+   <CurveDragTarget left={left} right={zeroX} top={top} bottom={bottom}
+    value={dilutionPower(concentrationM)} min={0} max={15} step={.25}
+    fromX={px=>dilutionPowerFromX(px,left,width,zeroX)}
+    onChange={power=>onConcentrationChange(concentrationFromPower(power))}
+    label={'Drag to choose '+label+' concentration on dilution curve'}
+    valueText={fmt(concentrationM)}/>
    <text x={left} y="23" fontSize="15" fill="#39735a" fontWeight="800">pH</text>
    <text x={zeroX} y="289" textAnchor="middle" fontSize="12" fill="#526d5b">0 M</text>
    <text x="352" y="327" textAnchor="middle" fontSize="14" fill="#496e59">Analytical concentration (M) — increasing dilution →</text>
@@ -66,7 +73,7 @@ function OtherDilutionPlot({kind,concentrationM,result}){
    <span><i className="wa-dilution-swatch naive"/>Simple classroom approximation</span>
    <span><i className="wa-dilution-swatch chosen"/>Selected concentration</span>
   </div>
-  <figcaption>Assumes an ideal, isolated aqueous {label.toLowerCase()} at about 25 °C, with no other acid/base solutes. The dashed shortcut becomes unreliable as the solution gets extremely dilute{kind.startsWith('weak')?' and when ionization is not sufficiently small':''}.</figcaption>
+  <figcaption>Click or drag in the graph to change the concentration; the calculator updates immediately. Assumes an ideal, isolated aqueous {label.toLowerCase()} at about 25 °C, with no other acid/base solutes. The dashed shortcut becomes unreliable as the solution gets extremely dilute{kind.startsWith('weak')?' and when ionization is not sufficiently small':''}.</figcaption>
  </figure>;
 }
 function CalculationDetail({kind,C,r}){
@@ -100,6 +107,8 @@ export default function PHCalculator({compactHeading=false}){
  const valid= !inputError && C!==null && C!==undefined;
  const r=valid?calculateSolution(kind,C):null;
  const current=solutionKinds[kind];
+ const chooseCurveConcentration=value=>setCustom(String(value));
+ const nearestPreset=valid?DEFAULT_STEPS.reduce((best,[v],i)=>Math.abs(dilutionPower(Number(v))-dilutionPower(C))<Math.abs(dilutionPower(Number(DEFAULT_STEPS[best][0]))-dilutionPower(C))?i:best,0):0;
  return <div className="wa-ph-calculator" id="wa-ph-calculator">
   {!compactHeading&&<><span className="aa-label">FOUR-MODULE pH CALCULATOR</span>
   <h3>Calculate pH from concentration</h3>
@@ -128,10 +137,10 @@ export default function PHCalculator({compactHeading=false}){
    {valid&&<>
     <label className="wa-slider-label" htmlFor="wa-calculator-dilution">Explore dilution <strong>{C===0?'Pure water':fmt(C)}</strong></label>
     <input type="range" className="wa-slider" id="wa-calculator-dilution" min={0} max={DEFAULT_STEPS.length-1} step="1"
-     value={DEFAULT_STEPS.findIndex(([value])=>value===preset)}
+     value={nearestPreset}
      onChange={e=>{setPreset(DEFAULT_STEPS[Number(e.target.value)][0]);setCustom('');}} aria-label="Dilute the selected solution across logarithmic concentration steps"/>
     <div className="wa-range-hints"><span>More concentrated</span><span>More dilute → pure water</span></div>
-    {customActive&&<p className="wa-input-hint">Custom concentration is active. Move the dilution slider or choose a preset to switch back to preset values.</p>}
+    {customActive&&<p className="wa-input-hint">Custom concentration is active. The slider shows the nearest preset; move it or select a preset to snap to a checkpoint.</p>}
     <div className="wa-calculator-results">
      <PHBadge ph={r.ph}/>
      <div><small>ANALYTICAL CONCENTRATION</small><strong>{fmt(C)}</strong></div>
@@ -139,7 +148,7 @@ export default function PHCalculator({compactHeading=false}){
       <strong>{r.ionizedFraction===null?'No solute':(r.ionizedFraction*100).toFixed(2)+'%'}</strong></div>
     </div>
     <details className="wa22-depth wa22-dilution"><summary>Optional: view dilution curve and detailed concentrations</summary>
-    {kind==='strong-acid'?<HClDilutionPlot concentrationM={C}/>:<OtherDilutionPlot kind={kind} concentrationM={C} result={r}/>}
+    {kind==='strong-acid'?<HClDilutionPlot concentrationM={C} onConcentrationChange={chooseCurveConcentration}/>:<OtherDilutionPlot kind={kind} concentrationM={C} result={r} onConcentrationChange={chooseCurveConcentration}/>}
     {kind==='strong-acid'||kind==='strong-base'?<div className="wa-dilution-stats">
       <div><small>Strong-electrolyte {kind==='strong-acid'?'H⁺':'OH⁻'} equivalent</small><strong>{fmt(C)}</strong></div>
       <div><small>Water autoionization contribution to {kind==='strong-acid'?'[H⁺]':'[OH⁻]'}</small><strong>{fmt(r.waterIonM)}</strong></div>
