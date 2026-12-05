@@ -4,6 +4,7 @@ import {
  hendersonPH,bufferPH,bufferSeries,saltBridgeExample
 } from './waterChemistry.js';
 import PHCalculator,{PHBadge,PHGradientRange} from './PHCalculator.jsx';
+import {Topic22Overview,Topic22Activity} from './Topic22Layout.jsx';
 import {BufferStockLab} from './QuantitativeActivities.jsx';
 import {PolyproticSpeciesLab,AdvancedTitrationLab,PolyproticBufferLab} from './Phase2Activities.jsx';
 import {phChipStyle,phIndicatorColor,PH_STOPS} from './phIndicator.js';
@@ -108,8 +109,7 @@ function PopulationBar({acid,base,acidName,baseName}){
 function AcidBaseExplorer(){
  const [selected,setSelected]=useState('acetate'),[ph,setPH]=useState(7);
  const pair=acidPairs[selected],state=acidSpecies(ph,pair.pKa);
- return <section className="bm-lab wa-lab">
-  <span className="aa-label">ACID–BASE EQUILIBRIUM LAB</span><h3>How does pH change protonation?</h3>
+ return <div className="wa22-topic"><Topic22Overview/><Topic22Activity itemId="protonation">
   <div className="wa-controls"><label>Conjugate acid/base pair
     <select value={selected} onChange={e=>setSelected(e.target.value)}>{Object.entries(acidPairs).map(([k,v])=><option value={k} key={k}>{v.name}</option>)}</select>
    </label><label>pH checkpoint<button className="wa-secondary" onClick={()=>setPH(pair.pKa)} style={{...phChipStyle(pair.pKa),borderColor:'#52685a'}}>Set pH = pKa ({pair.pKa.toFixed(2)})</button></label></div>
@@ -124,13 +124,16 @@ function AcidBaseExplorer(){
   <PopulationBar acid={state.acidFraction} base={state.baseFraction} acidName={pair.acid} baseName={pair.base}/>
   <div className="bm-result-grid"><div><small>MODEL pKa</small><strong>{pair.pKa.toFixed(2)}</strong></div>
     <div><small>[BASE] / [ACID]</small><strong>{ratioLabel(state.ratio)} : 1</strong></div></div>
-  <div className="bm-insight"><strong>Henderson–Hasselbalch calculation</strong>
-   <p>pH = pKa + log₁₀([base]/[acid]). Here, [base]/[acid] = 10<sup>({ph.toFixed(2)} − {pair.pKa.toFixed(2)})</sup> = <b>{ratioLabel(state.ratio)}</b>.
-    {' '}At this pH, the {state.predominant==='equal'?'two forms are equally populated':state.predominant==='acid'?'protonated acid predominates':'deprotonated base predominates'}.</p></div>
-  <div className="wa-sub-lab"><PHCalculator/></div>
-  <PolyproticSpeciesLab/>
-  <p className="bm-disclaimer">The protonation slider specifies a solution pH; it does not predict the pH obtained by dissolving an arbitrary amount of weak acid. The four calculator modules model isolated solutions with explicitly stated assumptions.</p>
- </section>;
+  <p className="wa22-subtitle" aria-live="polite">At pH {ph.toFixed(1)}, {state.predominant==='equal'?'both forms are present in equal proportions':state.predominant==='acid'?'the protonated acid form predominates':'the deprotonated conjugate base predominates'}.</p>
+  <details className="wa22-depth"><summary>See the Henderson–Hasselbalch explanation</summary>
+   <p>pH = pKa + log₁₀([base]/[acid]). Here, [base]/[acid] = 10<sup>({ph.toFixed(2)} − {pair.pKa.toFixed(2)})</sup> = <b>{ratioLabel(state.ratio)}</b>.</p>
+   <p>At the pKa, the two forms have equal populations. Higher pH favors the deprotonated form; lower pH favors the protonated form.</p>
+  </details>
+  <p className="bm-disclaimer">This activity sets solution pH externally. It does not calculate the pH produced by adding an arbitrary amount of acid. To calculate pH from concentration, use the independent calculator below.</p>
+ </Topic22Activity>
+ <Topic22Activity itemId="calculator"><PHCalculator compactHeading/></Topic22Activity>
+ <Topic22Activity itemId="polyprotic"><PolyproticSpeciesLab compactHeading/></Topic22Activity>
+ </div>;
 }
 
 function TitrationCurve({options,ratio,totalM,selectedDose,selectedPH}){

@@ -257,3 +257,18 @@ Source modules: `src/amino/mcatChemistry.js`, `src/amino/MCATActivities.jsx`, `s
 Modules: `src/amino/phase2Chemistry.js`, `src/amino/Phase2Activities.jsx`, `src/amino/phase2Problems.js`, `src/amino/phase2.css`. Existing `AminoChapter.jsx`, `GuidedAminoPractice.jsx`, `aminoData.js` and content regression checks were expanded without replacing Phase 1 components.
 
 **Still planned:** Chapter 4 Phase 3, with original experimental-passage questions, graph and table interpretation, experimental controls and integrated MCAT-style reasoning; Chapter 2 Phase 3 is separate.
+
+
+## Chapter 2 Topic 2.2 — single-topic clarity trial (December 4, 2026)
+
+This targeted presentation update applies **only** to **Chapter 2 → Acids, bases and pH (Topic 2.2)**. The overall Part → Chapter → Topic → Learn/Explore/Practice/Apply/Review structure, scientific functions, saved work, and other chapters/topics are unchanged. This is a review candidate: do **not** automatically roll the design out to other topics until reviewed.
+
+- Replaced the former large nested AcidBaseExplorer container with three independent, vertically stacked activities. Added a short, non-clickable activity map explaining what each activity teaches and stating unambiguously that inputs/results **are not transferred** to subsequent activities.
+- **01: Protonation at a specified pH** — original acid/base-pair control, pH slider, equilibrium depiction, fractional population, pKa and ratio stay visible. The detailed Henderson–Hasselbalch explanation is an optional expand/collapse; a one-sentence predominant-species interpretation stays visible.
+- **02: Calculate solution pH** — original four solution classes (strong/weak acids and bases), custom/preset concentration, dilution control, live pH and percent ionized stay visible. The existing concentration–pH graphs and detailed concentration components are available via “Optional: view dilution curve and detailed concentrations.” Full step-by-step equations remain accessible with their existing toggle, now initially collapsed.
+- **03: Triprotic phosphate/citrate speciation** — original pH slider, acid choice, concentration input, all four live species percentages and predominant-species interpretation stay visible. Optional pH presets and full distribution graph are in clearly labeled expandable sections. Equilibrium equations and practice table remain available as before.
+- Visual conventions are simple, activity-specific, keyboard-focus visible and responsive. No Next buttons, no mandatory step-by-step wizard, no new progress requirements, no simulation inputs shared across activities.
+
+Implementation: \`src/water/Topic22Layout.jsx\`, \`src/water/topic22.css\`, and presentation-only updates to \`WaterInteractive.jsx\`, \`PHCalculator.jsx\`, \`Phase2Activities.jsx\`. Regression assertions added to \`scripts/check-content.mjs\` to protect activity independence and access to existing graphs and calculators.
+
+**Next step: manual review of Topic 2.2 on desktop and mobile, then decide whether to revise this trial or extend the visual conventions to other pages.**

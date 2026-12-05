@@ -88,11 +88,11 @@ function CalculationDetail({kind,C,r}){
   <p className="wa-model-note">Model limits: ideal dilute aqueous behavior, ≈25 °C, complete dissociation of the strong electrolyte, one monoprotic equilibrium for the weak species, and no CO₂, added salts, or other buffers. Real activity coefficients and temperature can change measured pH. At 1 M, ideality is especially poor.</p>
  </div>;
 }
-export default function PHCalculator(){
+export default function PHCalculator({compactHeading=false}){
  const [kind,setKind]=useState('strong-acid');
  const [preset,setPreset]=useState('0.01');
  const [custom,setCustom]=useState('');
- const [showMath,setShowMath]=useState(true);
+ const [showMath,setShowMath]=useState(false);
  const parsed=parseCustom(custom);
  const customActive=custom.trim().length>0;
  const inputError=customActive?parsed.error:null;
@@ -101,9 +101,9 @@ export default function PHCalculator(){
  const r=valid?calculateSolution(kind,C):null;
  const current=solutionKinds[kind];
  return <div className="wa-ph-calculator" id="wa-ph-calculator">
-  <span className="aa-label">FOUR-MODULE pH CALCULATOR</span>
+  {!compactHeading&&<><span className="aa-label">FOUR-MODULE pH CALCULATOR</span>
   <h3>Calculate pH from concentration</h3>
-  <p>Select a solution class. Enter a known analytical concentration—or choose a preset—to compare strong and weak acids and bases with water autoionization included.</p>
+  <p>Select a solution class. Enter a known analytical concentration—or choose a preset—to compare strong and weak acids and bases with water autoionization included.</p></>}
   <div className="wa-calculator-tiles" role="group" aria-label="Choose an acid or base class">
    {PH_TYPES.map(([id,item])=><button key={id} type="button" className={kind===id?'chosen':''} aria-pressed={kind===id} onClick={()=>setKind(id)}>
     <strong>{item.title}</strong><span>{item.short}</span>
@@ -138,6 +138,7 @@ export default function PHCalculator(){
      <div><small>{kind==='weak-acid'?'IONIZED CH₃COO⁻':kind==='weak-base'?'IONIZED NH₄⁺':'DISSOCIATED SOLUTE'}</small>
       <strong>{r.ionizedFraction===null?'No solute':(r.ionizedFraction*100).toFixed(2)+'%'}</strong></div>
     </div>
+    <details className="wa22-depth wa22-dilution"><summary>Optional: view dilution curve and detailed concentrations</summary>
     {kind==='strong-acid'?<HClDilutionPlot concentrationM={C}/>:<OtherDilutionPlot kind={kind} concentrationM={C} result={r}/>}
     {kind==='strong-acid'||kind==='strong-base'?<div className="wa-dilution-stats">
       <div><small>Strong-electrolyte {kind==='strong-acid'?'H⁺':'OH⁻'} equivalent</small><strong>{fmt(C)}</strong></div>
@@ -146,6 +147,7 @@ export default function PHCalculator(){
       <div><small>Ionized solute concentration {kind==='weak-acid'?'[CH₃COO⁻]':'[NH₄⁺]'}</small><strong>{fmt(r.ionizedM)}</strong></div>
       <div><small>Un-ionized solute concentration</small><strong>{fmt(C-r.ionizedM)}</strong></div>
      </div>}
+    </details>
     <div className="bm-insight"><strong>What does this mean?</strong><p>
      {C===0?'No solute is added, so pH is approximately 7 at 25 °C in the idealized pure-water model.':
       kind==='strong-acid'?'Fully dissociated HCl increases [H⁺], so pH is below 7. At extreme dilution, water autoionization prevents the pH from rising above 7.':

@@ -263,7 +263,7 @@ for(let i=0;i<dilutionSeries.length;i++){
 assert(Math.abs(strongAcidPH(1e-8)-6.978)<.002,'At 10^-8 M water matters: pH near 6.98, not 8');
 assert(Math.abs(strongAcidPH(1e-10)-6.99978)<.0003,'At 10^-10 M pH approaches 7 from below');
 const phCalcUI=readFileSync(new URL('../src/water/PHCalculator.jsx',import.meta.url),'utf8');
-assert(waterUI.includes('<PHCalculator/>'),'Chapter 2 must render the modular calculator');
+assert(waterUI.includes('<PHCalculator compactHeading/>'),'Topic 2.2 must render the independently framed pH calculator');
 assert(phCalcUI.includes('<HClDilutionPlot'),'Preserve existing HCl dilution visualization');
 assert(phCalcUI.includes('<OtherDilutionPlot'),'Other acid/base modules need visualizations');
 assert(phCalcUI.includes('parseCustom(custom)')&&phCalcUI.includes('inputMode="decimal"'),'Allow custom concentration and scientific notation');
@@ -519,7 +519,7 @@ const phase2CSS=readFileSync(new URL('../src/water/phase2.css',import.meta.url),
 for(const name of ['PolyproticSpeciesLab','AdvancedTitrationLab','PolyproticBufferLab','FractionChart','TitrationChart']){
  assert(phase2UI.includes(name),'Missing Phase 2 lab '+name);
 }
-for(const name of ['<PolyproticSpeciesLab/>','<AdvancedTitrationLab/>','<PolyproticBufferLab/>']){
+for(const name of ['<PolyproticSpeciesLab compactHeading/>','<AdvancedTitrationLab/>','<PolyproticBufferLab/>']){
  assert(waterUI.includes(name),'Phase 2 lab must be rendered in Chapter 2: '+name);
 }
 assert(triproticSystems.phosphate.stockPairs.some(p=>p.label.includes('NaH₂PO₄'))&&triproticSystems.citrate.stockPairs.some(p=>p.label.includes('trisodium citrate'))&&phase2UI.includes('triproticSystems'),'Advanced tools must support both acid families and their stock types');
@@ -744,3 +744,39 @@ assert(aminoLesson.ionization.points.some(x=>x.includes('native electrophoresis'
 assert(aminoLesson.peptides.points.some(x=>x.includes('Complete hydrolysis')),'Hydrolysis lesson required');
 assert(aminoLesson.modifications.points.some(x=>x.includes('Two cysteine thiols')),'Disulfide oxidation lesson required');
 console.log('Chapter 4 Phase 2 checks passed: reaction mass/fragment stoichiometry, disulfide redox balancing, charge/IEF/ion exchange predictions, 25 original questions, and separate saved progress.');
+
+
+/* Topic 2.2 first-pass layout trial. Must not alter chemistry or other topics. */
+const topic22UI=readFileSync(new URL('../src/water/Topic22Layout.jsx',import.meta.url),'utf8');
+const topic22CSS=readFileSync(new URL('../src/water/topic22.css',import.meta.url),'utf8');
+const topic22Start=waterUI.indexOf('function AcidBaseExplorer(){');
+const topic22End=waterUI.indexOf('function TitrationCurve(',topic22Start);
+const topic22Block=waterUI.slice(topic22Start,topic22End);
+assert(topic22Start>=0&&topic22End>topic22Start,'Topic 2.2 lab still exists');
+assert(topic22Block.includes('<Topic22Overview/>'),'Topic 2.2 activity map required');
+for(const key of ['protonation','calculator','polyprotic']){
+ assert(topic22Block.includes('<Topic22Activity itemId="'+key+'">'),'All three activities must have their own independent frames: '+key);
+ assert(topic22UI.includes("id:'"+key+"'"),'Overview includes activity '+key);
+}
+assert((topic22Block.match(/<Topic22Activity itemId=/g)||[]).length===3,'Exactly three individual activity frames');
+assert((topic22Block.match(/<\/Topic22Activity>/g)||[]).length===3,'All topic activity frames close');
+assert(topic22Block.indexOf('itemId="protonation"')<topic22Block.indexOf('itemId="calculator"')&&
+ topic22Block.indexOf('itemId="calculator"')<topic22Block.indexOf('itemId="polyprotic"'),'Activities arranged as one vertical scroll');
+assert(!topic22Block.includes('wa-sub-lab'),'The calculator is no longer nested inside the protonation experiment');
+assert(topic22UI.includes('do not')||topic22UI.includes('does not'),'Activity independence explained clearly');
+assert(topic22UI.includes('does not')&&topic22UI.includes('independently'),'No false shared input or automatic transfer implication');
+assert(topic22UI.includes('export const TOPIC22_ACTIVITIES'),'Layout-only source includes activity metadata');
+assert(topic22UI.includes('Activity')&&topic22UI.includes('children'),'Framing must not replace underlying tools');
+assert(phCalcUI.includes('compactHeading=false'),'pH calculator supports removing duplicate titles');
+assert(phCalcUI.includes('useState(false)'),'Optional detailed calculations should be closed by default for the initial view');
+assert(phCalcUI.includes('Optional: view dilution curve and detailed concentrations'),'Graph and detailed stats remain accessible');
+assert(phCalcUI.includes('<HClDilutionPlot')&&phCalcUI.includes('<OtherDilutionPlot'),'Both full dilution-graph types preserved');
+assert(phase2UI.includes('PolyproticSpeciesLab({compactHeading=false})'),'Polyprotic lab preserves default rendering outside Topic 2.2');
+assert(phase2UI.includes('Optional: see the full distribution curves across pH'),'Four-species chart preserved on demand');
+assert(phase2UI.includes('<PolyColors')&&phase2UI.includes('data.dominant'),'Core live speciation data remains visible');
+assert(topic22CSS.includes('.wa22-topic')&&topic22CSS.includes('@media(max-width:650px)'),'Responsive visual changes scoped to Topic 2.2');
+assert(topic22CSS.includes(':focus-visible'),'Interactive controls retain visible keyboard focus');
+for(const id of ['properties-of-water','buffers-in-biology','noncovalent-interactions']){
+ assert(waterUI.includes("if(topicId==='"+id+"')"),'Other Chapter 2 topics preserved: '+id);
+}
+console.log('Topic 2.2 visual-organization checks passed: three independent activities, clear purpose and input isolation, optional deep dives, and all prior chemistry labs preserved.');

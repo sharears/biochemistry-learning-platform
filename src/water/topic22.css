@@ -1,0 +1,60 @@
+/* Topic 2.2 only: scannable activity structure, not a new course-wide design. */
+.wa22-topic{min-width:0;display:grid;gap:20px}
+.wa22-overview{background:#f7faf7;border:1px solid #d7e6da;border-radius:14px;padding:21px 23px;color:#2d654c;min-width:0}
+.wa22-overview h3{font-size:22px;line-height:1.3;margin:7px 0;color:#285d46}
+.wa22-overview-intro>p{font-size:14px;line-height:1.65;color:#5b7b66;margin:8px 0 16px}
+.wa22-overview-items{display:grid;gap:0;margin:14px 0;border-top:1px solid #e2ebe2}
+.wa22-overview-item{display:flex;gap:13px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #e2ebe2}
+.wa22-number{font-size:13px;font-weight:800;color:#397755;flex-shrink:0;font-variant-numeric:tabular-nums;line-height:1.6}
+.wa22-overview-item strong{font-size:15px;color:#286247;line-height:1.4;display:block}
+.wa22-overview-item p{font-size:13px;line-height:1.6;color:#65816d;margin:4px 0 0}
+.wa22-relationship{background:#eef5f0;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.7;color:#466e55;margin:12px 0 0}
+.wa22-relationship strong{color:#2b664a}
+.wa22-topic .wa22-activity{margin:0!important;padding:21px 23px!important;min-width:0;overflow:visible;border:1px solid #d7e5d9;background:#fff;border-radius:14px;box-shadow:none}
+.wa22-activity-head{display:flex;align-items:flex-start;gap:12px;padding-bottom:13px;border-bottom:1px solid #e1ebe2}
+.wa22-activity-head .wa22-number{font-size:14px;padding:3px 0}
+.wa22-topic .wa22-activity-head h3{font-size:21px;line-height:1.3;color:#265d44;margin:0 0 7px}
+.wa22-activity-heading{min-width:0;flex:1}
+.wa22-activity-heading>p{margin:4px 0 0!important;color:#53725f;font-size:14px;line-height:1.65}
+.wa22-activity-heading .wa22-try{font-size:13px;margin-top:7px!important;color:#406b51}
+.wa22-independent{display:flex;align-items:center;gap:7px;margin:11px 0 16px!important;font-size:12px!important;color:#647e6d!important;line-height:1.5!important}
+.wa22-independent>span{font-size:18px;color:#609679;line-height:1}
+.wa22-activity-body{min-width:0}
+.wa22-activity-body>p:first-child{margin-top:0}
+.wa22-topic .wa22-subtitle{font-size:14px;font-weight:800;color:#365d46;margin:13px 0 10px}
+.wa22-topic .wa22-activity .wa-controls{margin:12px 0 17px}
+.wa22-topic .wa22-activity .wa-ph-readout{margin-top:8px}
+.wa22-topic .wa22-activity .wa-indicator-caption{font-size:12px!important;margin:8px 0 12px!important}
+.wa22-topic .wa22-activity .wa-equilibrium-diagram{margin:14px 0}
+.wa22-topic .wa22-activity .wa-population{margin:13px 0}
+.wa22-topic .wa22-activity .bm-result-grid{margin:13px 0}
+.wa22-topic .wa22-activity .bm-disclaimer{font-size:12px;line-height:1.65;color:#74897b}
+.wa22-topic .wa22-activity .wa-ph-calculator{margin:0}
+.wa22-topic .wa22-activity .wa-calculator-inner{background:#fbfdfa;border-color:#e1eae2}
+.wa22-topic .wa22-activity .wa-calculator-tiles{margin:12px 0 16px}
+.wa22-topic .wa22-activity .wa-calculator-tiles button{min-height:67px;padding:11px 13px}
+.wa22-topic .wa22-activity .wa-calculator-tiles button span{font-size:12px}
+.wa22-topic .wa22-activity .wa-calculator-inner>h4{font-size:16px}
+.wa22-topic .wa22-activity .wa-calculator-inner>p{margin-top:6px}
+.wa22-topic .wa22-activity .wa-calculator-results{margin:15px 0}
+.wa22-topic .wa22-activity .wa-p2-lab{border:0;box-shadow:none;background:transparent;padding:0;margin:0;min-width:0;border-radius:0}
+.wa22-topic .wa22-activity .wa-p2-controls{margin:12px 0}
+.wa22-topic .wa22-activity .wa-p2-species-cards{margin:13px 0}
+.wa22-topic .wa22-activity .wa-p2-emphasis{margin:10px 0 14px}
+.wa22-topic .wa22-activity .wa-p2-graph-wrap{margin:11px 0 0}
+.wa22-topic .wa22-activity .wa-p2-ph-buttons{margin:9px 0}
+.wa22-depth{margin:14px 0;border:1px solid #d8e7db;border-radius:9px;padding:0 13px;background:#fafcfb}
+.wa22-depth>summary{cursor:pointer;color:#2e6c50;font-size:14px;font-weight:750;padding:12px 1px;line-height:1.5}
+.wa22-depth[open]>summary{border-bottom:1px solid #e1ebe3;margin-bottom:12px}
+.wa22-depth:focus-within{border-color:#84bea0}
+.wa22-topic input:focus-visible,.wa22-topic button:focus-visible,.wa22-topic select:focus-visible,.wa22-topic summary:focus-visible{outline:3px solid #8bc7a6;outline-offset:2px}
+@media(max-width:650px){
+ .wa22-topic{gap:15px}
+ .wa22-overview{padding:15px}
+ .wa22-topic .wa22-activity{padding:15px!important}
+ .wa22-activity-head{gap:10px}
+ .wa22-topic .wa22-activity-head h3{font-size:19px}
+ .wa22-topic .wa22-activity .wa-calculator-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wa22-topic .wa22-activity .wa-calculator-tiles button{min-height:75px}
+ .wa22-relationship{font-size:12px}
+}

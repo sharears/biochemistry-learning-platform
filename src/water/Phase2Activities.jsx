@@ -39,7 +39,7 @@ function FractionChart({system,ph}){
   <div className="wa-p2-legend">{model.species.map((s,i)=><span key={s}><i style={colorStripStyle([model.colors[i]])}/>{s}</span>)}</div>
  </div>;
 }
-export function PolyproticSpeciesLab(){
+export function PolyproticSpeciesLab({compactHeading=false}){
  const [system,setSystem]=useState('phosphate');
  const [ph,setPh]=useState(7.2),[totalMm,setTotalMm]=useState('20');
  const concentration=num(totalMm,1000,.001);
@@ -47,8 +47,8 @@ export function PolyproticSpeciesLab(){
  const data=polyproticDistribution(system,ph,(concentration??20)/1000);
  const preset=[0,2,4,5.2,6,7.2,8,10,12,14];
  return <section className="bm-lab wa-lab wa-p2-lab" aria-label="Polyprotic acid species explorer">
-  <span className="aa-label">PHASE 2 · POLYPROTIC ACID EQUILIBRIA</span>
-  <h3>Phosphate and citrate: all four protonation states</h3>
+  {!compactHeading&&<><span className="aa-label">PHASE 2 · POLYPROTIC ACID EQUILIBRIA</span>
+  <h3>Phosphate and citrate: all four protonation states</h3></>}
   <p>Each triprotic acid releases three protons in successive equilibria. Set the pH and examine how the total analytical concentration is divided among the <strong>four species</strong>. These fractions are calculated using all three pKa values—not three separate Henderson–Hasselbalch approximations.</p>
   <div className="wa-p2-controls">
    <label>Choose an acid system<select value={system} onChange={e=>{setSystem(e.target.value);setPh(e.target.value==='phosphate'?7.2:5.2);}}><option value="phosphate">Phosphate · H₃PO₄</option><option value="citrate">Citrate · H₃Cit</option></select></label>
@@ -56,13 +56,15 @@ export function PolyproticSpeciesLab(){
   </div>
   {concentration===null&&<p role="alert" className="wa-input-error">Enter a total concentration between 0.001 and 1000 mM. The graph uses 20 mM until the input is valid.</p>}
   <label className="wa-slider-label" htmlFor="wa-p2-ph">Solution pH <PHBadge ph={ph} small/></label>
-  <div className="wa-p2-ph-buttons" role="group" aria-label="Quick pH selections">
-   {preset.map(v=><button type="button" key={v} className={Math.abs(ph-v)<.01?'selected':''} onClick={()=>setPh(v)} aria-pressed={Math.abs(ph-v)<.01}>pH {v}</button>)}
-  </div>
   <PHGradientRange id="wa-p2-ph" min={0} max={14} step={.1} value={ph} onChange={setPh}/>
+  {compactHeading?<details className="wa22-depth"><summary>Optional: jump to a preset pH</summary>
+    <div className="wa-p2-ph-buttons" role="group" aria-label="Quick pH selections">{preset.map(v=><button type="button" key={v} className={Math.abs(ph-v)<.01?'selected':''} onClick={()=>setPh(v)} aria-pressed={Math.abs(ph-v)<.01}>pH {v}</button>)}</div>
+   </details>:<div className="wa-p2-ph-buttons" role="group" aria-label="Quick pH selections">
+   {preset.map(v=><button type="button" key={v} className={Math.abs(ph-v)<.01?'selected':''} onClick={()=>setPh(v)} aria-pressed={Math.abs(ph-v)<.01}>pH {v}</button>)}
+  </div>}
   <p className="wa-indicator-caption">Slider colors approximate a universal pH indicator. They indicate pH, not the color of a phosphate or citrate solution.</p>
-  <FractionChart system={system} ph={ph}/>
   <PolyColors model={model} distribution={data}/>
+  {compactHeading?<details className="wa22-depth"><summary>Optional: see the full distribution curves across pH</summary><FractionChart system={system} ph={ph}/></details>:<FractionChart system={system} ph={ph}/>} 
   <p className="wa-p2-emphasis">Dominant species at pH {ph.toFixed(1)}: <strong>{data.dominant}</strong>. Mean number of protons released per acid molecule: <strong>{data.meanCharge.toFixed(3)}</strong>.</p>
   <details className="wa-p2-explanation"><summary>Show the equilibrium equations and calculation</summary>
    <p>H₃A ⇌ H⁺ + H₂A⁻ (pKa₁ = {model.pKas[0].toFixed(2)})</p>
