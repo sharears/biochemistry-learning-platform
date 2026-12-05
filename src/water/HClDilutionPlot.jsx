@@ -1,5 +1,6 @@
 import React from 'react';
 import CurveDragTarget,{dilutionPowerFromX,concentrationFromPower,dilutionPower} from './CurveDragTarget.jsx';
+import PlotExportToolbar from './PlotExportToolbar.jsx';
 import {strongAcidPH,KW_25C} from './waterChemistry.js';
 import {PH_STOPS,phIndicatorColor} from './phIndicator.js';
 
@@ -58,6 +59,7 @@ export default function HClDilutionPlot({concentrationM,onConcentrationChange}){
     <span><i className="wa-dilution-swatch naive"/>−log₁₀(C) only (not valid at extreme dilution)</span>
     <span><i className="wa-dilution-swatch chosen"/>Selected concentration</span>
    </div>
+   <PlotExportToolbar fileBase="chapter-2-hcl-dilution" title="HCl dilution and pH"/>
    <figcaption>Click or drag anywhere in the graph to change the selected concentration. At 25 °C in ideal, solute-free water, diluting HCl raises pH toward 7, never above it. The dashed curve neglects water's contribution and becomes incorrect near pH 7.</figcaption>
   </figure>
   <div className="wa-dilution-stats">
