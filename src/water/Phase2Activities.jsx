@@ -1,6 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {PHBadge,PHGradientRange} from './PHCalculator.jsx';
 import CurveDragTarget from './CurveDragTarget.jsx';
+import PlotExportToolbar from './PlotExportToolbar.jsx';
 import {phIndicatorColor} from './phIndicator.js';
 import {
  triproticSystems,polyproticDistribution,triproticTitration,triproticTitrationSeries,
@@ -42,6 +43,7 @@ function FractionChart({system,ph,onPhChange}){
     valueText={'pH '+ph.toFixed(1)}/>
    <text x={(left+w-right)/2} y={h-7} textAnchor="middle" fill="#4d685b" fontWeight="700" fontSize="14">Solution pH</text>
   </svg>
+  <PlotExportToolbar fileBase={'chapter-2-'+system+'-species-distribution'} title={model.label+' species distribution versus pH'}/>
   <p className="wa-plot-drag-hint">Click or drag within the plot to select a pH and update the species percentages.</p>
    <div className="wa-p2-legend">{model.species.map((s,i)=><span key={s}><i style={colorStripStyle([model.colors[i]])}/>{s}</span>)}</div>
  </div>;
@@ -110,6 +112,7 @@ function TitrationChart({system,options,selected,onEquivalentsChange}){
     valueText={selected.toFixed(2)+' equivalents'}/>
    <text x={(left+w-right)/2} y={h-6} textAnchor="middle" fontSize="14" fill="#476d58" fontWeight="700">NaOH equivalents per mole of H₃A</text>
   </svg>
+  <PlotExportToolbar fileBase={'chapter-2-'+system+'-titration'} title={model.label+' titration with NaOH'}/>
   <p className="wa-p2-figure-note">Click or drag along the plot to change the NaOH equivalents; the volume, pH and species readouts update. Vertical guides mark 1, 2, and 3 stoichiometric equivalents. The true curve is obtained from all three acid dissociations, water ionization, sodium counterions, and changing volume. Its inflection points can overlap for acids such as citrate.</p>
  </div>;
 }
