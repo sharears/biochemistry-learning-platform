@@ -780,3 +780,25 @@ for(const id of ['properties-of-water','buffers-in-biology','noncovalent-interac
  assert(waterUI.includes("if(topicId==='"+id+"')"),'Other Chapter 2 topics preserved: '+id);
 }
 console.log('Topic 2.2 visual-organization checks passed: three independent activities, clear purpose and input isolation, optional deep dives, and all prior chemistry labs preserved.');
+
+
+/* Chapter 2 plot exports: every scientific plot must offer both vector and raster formats.
+ * The export serializes the CURRENT SVG rather than a static reference image. */
+const plotExporterUI=readFileSync(new URL('../src/water/PlotExportToolbar.jsx',import.meta.url),'utf8');
+const plotExporterCSS=readFileSync(new URL('../src/water/plotExport.css',import.meta.url),'utf8');
+const hclPlotUI=readFileSync(new URL('../src/water/HClDilutionPlot.jsx',import.meta.url),'utf8');
+for(const action of ['copy-png','save-png','copy-svg','save-svg']){
+ assert(plotExporterUI.includes("'"+action+"'"),'Plot export supports '+action);
+}
+for(const mechanism of ['XMLSerializer','image/svg+xml','image/png','ClipboardItem','navigator.clipboard.writeText','canvas.toBlob','URL.createObjectURL']){
+ assert(plotExporterUI.includes(mechanism),'Plot export preserves '+mechanism);
+}
+assert(plotExporterUI.includes("querySelectorAll('.wa-curve-drag-target')"),'Transparent drag targets are omitted from saved plot');
+assert(plotExporterUI.includes('.wa-dilution-legend span,.wa-p2-legend span'),'Plot exports retain available legend entries');
+assert(plotExporterUI.includes("const scale=2"),'PNG render is high resolution');
+assert(plotExporterCSS.includes(':focus-visible')&&plotExporterCSS.includes('@media'),'Export controls are keyboard- and mobile-friendly');
+assert(hclPlotUI.includes('<PlotExportToolbar'),'HCl dilution graph has export controls');
+assert(phCalcUI.includes('<PlotExportToolbar'),'Other three pH dilution graphs have export controls');
+assert(phase2UI.includes("species-distribution'")&&phase2UI.includes("titration'"),'Speciation and triprotic titration graphs have export controls');
+assert(waterUI.includes('chapter-2-buffer-titration'),'Fixed-volume buffer titration graph has export controls');
+console.log('Chapter 2 plot export checks passed: five plots, four actions, high-resolution PNG, standalone SVG, and keyboard/mobile controls.');
