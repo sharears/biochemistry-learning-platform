@@ -1,4 +1,5 @@
 import React from 'react';
+import CurveDragTarget,{dilutionPowerFromX,concentrationFromPower,dilutionPower} from './CurveDragTarget.jsx';
 import {strongAcidPH,KW_25C} from './waterChemistry.js';
 import {PH_STOPS,phIndicatorColor} from './phIndicator.js';
 
@@ -14,7 +15,7 @@ export const HCL_DILUTION_STEPS=[
 ];
 const scientific=value=>value===0?'0 M':value.toExponential(2)+' M';
 
-export default function HClDilutionPlot({concentrationM}){
+export default function HClDilutionPlot({concentrationM,onConcentrationChange}){
  const left=64,top=38,width=530,height=224,pureX=635;
  const x=c=>c===0?pureX:left+Math.max(0,Math.min(14,-Math.log10(c)))*width/14;
  const y=ph=>top+(14-ph)*height/14;
@@ -25,7 +26,7 @@ export default function HClDilutionPlot({concentrationM}){
  const raw=concentrationM>0?-Math.log10(concentrationM):null;
  return <div className="wa-dilution">
   <figure className="wa-dilution-chart">
-   <svg viewBox="0 0 705 339" className="bm-wide-svg" role="img" aria-label={'pH versus HCl dilution. The model including water approaches pH 7 from below. Selected HCl concentration '+scientific(concentrationM)+', calculated pH '+ph.toFixed(2)+'. The dashed simple calculation incorrectly rises above 7 at very low concentrations.'}>
+   <svg viewBox="0 0 705 339" className="bm-wide-svg" role="group" aria-label={'pH versus HCl dilution. The model including water approaches pH 7 from below. Selected HCl concentration '+scientific(concentrationM)+', calculated pH '+ph.toFixed(2)+'. The dashed simple calculation incorrectly rises above 7 at very low concentrations.'}>
     <defs><linearGradient id="wa-hcl-ph-curve" x1="0" y1={y(14)} x2="0" y2={y(0)} gradientUnits="userSpaceOnUse">
      {PH_STOPS.slice().reverse().map(([p,c])=><stop key={p} offset={(14-p)/14*100+'%'} stopColor={c}/>)}
     </linearGradient></defs>
@@ -42,6 +43,12 @@ export default function HClDilutionPlot({concentrationM}){
     <path d={corrected} fill="none" stroke="url(#wa-hcl-ph-curve)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
     <line x1={x(concentrationM)} x2={x(concentrationM)} y1={top} y2={top+224} stroke="#8056a5" strokeWidth="2" strokeDasharray="5 4"/>
     <circle cx={x(concentrationM)} cy={y(ph)} r="7" stroke="#243b37" strokeWidth="2" fill={phIndicatorColor(ph)}/>
+    <CurveDragTarget left={left} right={pureX} top={top} bottom={top+height}
+     value={dilutionPower(concentrationM)} min={0} max={15} step={.25}
+     fromX={px=>dilutionPowerFromX(px,left,width,pureX)}
+     onChange={power=>onConcentrationChange?.(concentrationFromPower(power))}
+     label="Drag to select HCl concentration on dilution curve"
+     valueText={scientific(concentrationM)}/>
     <text x={left} y="24" fontSize="15" fontWeight="800" fill="#386d53">pH</text>
     <text x={pureX} y="283" textAnchor="middle" fontSize="13" fill="#557963">0 M</text>
     <text x="350" y="322" textAnchor="middle" fontSize="14" fill="#436a56">HCl concentration (M) — increasing dilution →</text>
@@ -51,7 +58,7 @@ export default function HClDilutionPlot({concentrationM}){
     <span><i className="wa-dilution-swatch naive"/>−log₁₀(C) only (not valid at extreme dilution)</span>
     <span><i className="wa-dilution-swatch chosen"/>Selected concentration</span>
    </div>
-   <figcaption>At 25 °C in ideal, solute-free water, diluting HCl raises pH toward 7, never above it. The dashed curve neglects water's contribution and becomes incorrect near pH 7.</figcaption>
+   <figcaption>Click or drag anywhere in the graph to change the selected concentration. At 25 °C in ideal, solute-free water, diluting HCl raises pH toward 7, never above it. The dashed curve neglects water's contribution and becomes incorrect near pH 7.</figcaption>
   </figure>
   <div className="wa-dilution-stats">
    <div><small>H⁺ from dissolved HCl (C)</small><strong>{scientific(concentrationM)}</strong></div>
