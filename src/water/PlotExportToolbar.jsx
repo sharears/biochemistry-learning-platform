@@ -15,7 +15,7 @@ function exportableSvg(plot,title){
  if(!bounds||!(bounds.width>0)||!(bounds.height>0))throw new Error('The plot has no exportable viewBox.');
  const width=bounds.width,height=bounds.height,header=42;
  const parent=plot.parentElement;
- const rows=[...(parent?.querySelectorAll('.wa-dilution-legend span,.wa-p2-legend span')||[])];
+ const rows=[...(parent?.querySelectorAll('.wa-dilution-legend span,.wa-p2-legend span,.map-legend span')||[])];
  const legend=rows.map(row=>{
   const swatch=row.querySelector('i');
   const styles=swatch?getComputedStyle(swatch):null;
@@ -103,7 +103,7 @@ function saveBlob(blob,name){
  * SVG files carry axes, active cursor and legend; browser-only hit areas are removed.
  * Copy PNG uses image clipboard data, while Copy SVG copies editable XML markup.
  */
-export default function PlotExportToolbar({fileBase,title}){
+export default function PlotExportToolbar({fileBase,title,noun='plot'}){
  const root=useRef(null);
  const [status,setStatus]=useState('');
  const getPlot=()=>exportableSvg(root.current?.parentElement?.querySelector('svg'),title);
@@ -134,7 +134,7 @@ export default function PlotExportToolbar({fileBase,title}){
  };
  return <div className="wa-plot-export" ref={root}>
   <details className="wa-plot-export-menu">
-   <summary aria-label={'Copy or save '+title+' as PNG or SVG'}>Copy or save plot <span>PNG / SVG</span></summary>
+   <summary aria-label={'Copy or save '+title+' as PNG or SVG'}>Copy or save {noun} <span>PNG / SVG</span></summary>
    <div className="wa-plot-export-actions">
     <button type="button" onClick={()=>perform('copy-png')}>Copy PNG</button>
     <button type="button" onClick={()=>perform('save-png')}>Save PNG</button>

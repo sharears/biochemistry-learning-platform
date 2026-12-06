@@ -115,6 +115,9 @@ export default function MetabolicExplorer({navigate}){
     <div><small>PYRUVATE</small><strong>2</strong><span>per glucose</span></div>
     <div><small>REACTIONS EXPLORED</small><strong>{saved.visited.length}/10</strong><span>saved on this device</span></div>
   </div>
+  <p className="mp-subtle" style={{margin:'10px 0 16px',lineHeight:1.7}}>
+    <strong>How this explorer works:</strong> Selecting a molecule or reaction on the map updates the connected details and energy accounting. Explore, Guided steps and Practice are optional views of the same pathway. The pathway diagram can be saved as SVG or PNG.
+  </p>
   <div className="mp-modebar" role="group" aria-label="Explorer mode">
     {[['explore','◎ Explore map'],['guided','→ Guided steps'],['challenge','✎ Practice']].map(([id,label])=><button key={id} className={mode===id?'mp-mode-active':''} aria-pressed={mode===id} onClick={()=>setView(id)}>{label}</button>)}
     <span className="mp-mode-caption">Interactive learning prototype</span>

@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import './biomolecules.css';
+import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
 
 const sugarProfiles={
  glucose:{name:'D-glucose',ring:'D-glucopyranose',positions:['R','L','R','R'],epimer:'Reference configuration: C2 right, C3 left, C4 right, C5 right'},
@@ -62,8 +63,8 @@ function SugarStereochemistry(){
    <div className="bm-controls"><label>Sugar<select value={sugar} onChange={e=>setSugar(e.target.value)}>{Object.entries(sugarProfiles).map(([k,v])=><option value={k} key={k}>{v.name}</option>)}</select></label>
    <label>C1 anomer<select value={anomer} onChange={e=>setAnomer(e.target.value)}><option value="alpha">α (down OH)</option><option value="beta">β (up OH)</option></select></label></div>
   </div>
-  <div className="bm-figure-grid"><div className="bm-figure"><strong>Open chain · Fischer projection</strong><Fischer profile={chosen}/></div>
-    <div className="bm-figure"><strong>{anomer==='alpha'?'α':'β'}-{chosen.ring} · Haworth schematic</strong><Haworth profile={chosen} anomer={anomer}/></div></div>
+  <div className="bm-figure-grid"><div className="bm-figure"><strong>Open chain · Fischer projection</strong><Fischer profile={chosen}/><PlotExportToolbar noun="diagram" fileBase={'chapter-7-'+sugar+'-fischer'} title={chosen.name+' Fischer projection'}/></div>
+    <div className="bm-figure"><strong>{anomer==='alpha'?'α':'β'}-{chosen.ring} · Haworth schematic</strong><Haworth profile={chosen} anomer={anomer}/><PlotExportToolbar noun="diagram" fileBase={'chapter-7-'+sugar+'-'+anomer+'-haworth'} title={chosen.name+' '+anomer+' Haworth projection'}/></div></div>
   <div className="bm-insight"><strong>What changed?</strong><p>{chosen.epimer}. The {anomer==='alpha'?'alpha':'beta'} anomer has its C1 OH {anomer==='alpha'?'down (trans to C5 CH₂OH)':'up (cis to C5 CH₂OH)'}. D/L remains D in both cases.</p></div>
   <p className="bm-disclaimer">Teaching diagrams of D-aldohexose pyranoses, not measured conformers or equilibrium populations. The Fischer form and Haworth form are related by cyclization; OH orientation is schematic, with several hydrogen atoms omitted.</p>
  </div>;
@@ -92,7 +93,7 @@ function LinkageExplorer(){
    <text x="300" y="116" textAnchor="middle" fontSize="19" fontWeight="800" fill="#92602f">{d.bond}</text>
    <text x="147" y="183" textAnchor="middle" fontSize="12" fill="#648779">{d.start} donor</text>
    <text x="447" y="183" textAnchor="middle" fontSize="12" fill="#648779">{d.end} acceptor</text>
-  </svg><span className="bm-figure-caption">Simplified ring connectivity: the bridge denotes an O-glycosidic bond, not a geometric atomic structure.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-7-glycosidic-linkage" title={d.name+' glycosidic linkage'}/><span className="bm-figure-caption">Simplified ring connectivity: the bridge denotes an O-glycosidic bond, not a geometric atomic structure.</span></div>
   <div className="bm-result-grid"><div><small>GLYCOSIDIC LINKAGE</small><strong>{d.bond}</strong></div><div><small>REDUCING END?</small><strong>{d.reducing?'Yes':'No'}</strong></div></div>
   <p className="bm-insight">{d.details}</p>
  </div>;
@@ -122,7 +123,7 @@ function PolymerExplorer(){
    <text x="62" y="188" textAnchor="middle" fontSize="12" fill="#648978">nonreducing end</text>
    <text x="574" y="188" textAnchor="middle" fontSize="12" fill="#648978">reducing end</text>
    <text x="320" y="240" textAnchor="middle" fontWeight="700" fontSize="14" fill="#557d6a">Backbone {which==='cellulose'?'β':'α'}(1→4) · {extra.length?'branches α(1→6)':'no branch in this schematic'}</text>
-  </svg></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-7-polysaccharide" title={p.name+' polymer diagram'}/></div>
   <div className="bm-result-grid"><div><small>LINKAGES</small><strong>{p.linkage}</strong></div><div><small>MAIN ROLE</small><strong>{p.role}</strong></div></div>
   <p className="bm-insight">{p.explain}</p>
   <p className="bm-disclaimer">Eight-residue conceptual backbone; branch count/placement and glucose conformations are illustrative, not a quantitative statement about natural polymer size or branch frequency.</p>
@@ -159,7 +160,7 @@ function GlycoconjugateExplorer(){
     </g>;
    })}
    <text x="325" y="282" textAnchor="middle" fill="#5c7d6d" fontSize="12">{d.anchor}</text>
-  </svg><span className="bm-figure-caption">Topology schematic only: symbols do not specify glycan monosaccharide composition or exact linkage chemistry.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-7-glycoconjugate" title={d.label+' glycan attachment'}/><span className="bm-figure-caption">Topology schematic only: symbols do not specify glycan monosaccharide composition or exact linkage chemistry.</span></div>
   <div className="bm-insight"><strong>{d.label}</strong><p>{d.desc}</p></div>
  </div>;
 }
@@ -203,7 +204,7 @@ function FattyAcidExplorer(){
   <span className="aa-label">LIPID STRUCTURE EXPLORER</span><h3>Compare hydrocarbon chains</h3>
   <div className="bm-controls"><label>Fatty acid<select value={acid} onChange={e=>setAcid(e.target.value)}>{Object.entries(acids).map(([k,v])=><option key={k} value={k}>{v.label} ({v.short})</option>)}</select></label>
    <label>Lipid class<select value={kind} onChange={e=>setKind(e.target.value)}>{Object.entries(lipidClasses).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}</select></label></div>
-  <div className="bm-figure"><AcidChain acid={a}/></div>
+  <div className="bm-figure"><AcidChain acid={a}/><PlotExportToolbar noun="diagram" fileBase={'chapter-8-fatty-acid-'+acid} title={a.label+' fatty acid diagram'}/></div>
   <div className="bm-result-grid"><div><small>CHAIN NOTATION</small><strong>{a.short}</strong></div><div><small>C=C DOUBLE BONDS</small><strong>{a.double}</strong></div></div>
   <p className="bm-insight">{a.desc}</p>
   <div className="bm-insight"><strong>{l.label}</strong><p><b>{l.head}.</b> {l.note}</p></div>
@@ -231,7 +232,7 @@ function MembranePackingExplorer(){
    })}
    <text x="325" y="19" textAnchor="middle" fontSize="13" fill="#587b6c">Extracellular aqueous space</text>
    <text x="325" y="247" textAnchor="middle" fontSize="13" fill="#587b6c">Cytosolic aqueous space</text>
-  </svg><span className="bm-figure-caption">Cartoon of phospholipid packing; colored heads and tail bends represent composition, not a molecular dynamics simulation.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-8-membrane-packing" title={'Membrane packing, '+unsaturation+' percent unsaturated, '+temperature}/><span className="bm-figure-caption">Cartoon of phospholipid packing; colored heads and tail bends represent composition, not a molecular dynamics simulation.</span></div>
   <div className="bm-insight"><strong>Qualitative interpretation</strong><p>{explanation} {temperature==='cool'?'At lower temperatures, reduced molecular motion favors ordering; cis bends can oppose dense packing.':temperature==='warm'?'At higher temperatures, greater thermal motion tends to increase disorder.':'At an intermediate temperature, lipid composition still strongly influences packing and dynamics.'}</p></div>
   <p className="bm-disclaimer">No numerical fluidity or transition temperature is calculated. Cholesterol, headgroups, hydration and specific lipid mixtures also matter.</p>
  </div>;
@@ -257,7 +258,7 @@ function TransportExplorer(){
    <text x="320" y="149" textAnchor="middle" fontSize="23" fontWeight="800" fill="white">X</text>
    <text x="320" y="263" textAnchor="middle" fontSize="27" fontWeight="800" fill={type==='active'?'#9b6d34':'#287753'}>{arrow}</text>
    {type==='active'&&<text x="320" y="23" textAnchor="middle" fontSize="13" fontWeight="800" fill="#b17a3b">Energy coupling required (conceptual)</text>}
-  </svg><span className="bm-figure-caption">Arrow shows the favored net concentration-driven direction (passive) or the uphill direction that energy coupling could support.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-8-membrane-transport" title={'Membrane transport, '+type}/><span className="bm-figure-caption">Arrow shows the favored net concentration-driven direction (passive) or the uphill direction that energy coupling could support.</span></div>
   <div className="bm-result-grid"><div><small>{type==='passive'?'FAVORED NET DIRECTION':'UPHILL TARGET DIRECTION'}</small><strong>{direction}</strong></div><div><small>CONCENTRATION DIFFERENCE</small><strong>{Math.abs(outside-inside)} mM</strong></div></div>
   <div className="bm-insight">{equal?'When concentrations match, there is no net concentration-driven passive flux (though individual molecules continue to move).':type==='passive'?'Passive net movement follows the higher-to-lower concentration gradient; a compatible channel or carrier may facilitate flux, but does not directly force uphill transport.':'Moving X from the lower to the higher concentration requires an energy source, such as ATP or a coupled ion gradient. This is a hypothetical transporter; the diagram does not represent a particular pump.'}</div>
  </div>;
@@ -285,7 +286,7 @@ function MembraneProteinExplorer(){
    {p.kind==='anchored'&&<g><ellipse cx="300" cy="79" rx="88" ry="36" fill="#bedbf3" stroke="#407cae" strokeWidth="3"/>
      <path d="M300 115 L300 163 L321 199" stroke="#b67e42" strokeWidth="7" fill="none" strokeLinecap="round"/>
      <path d="M300 163 L282 199" stroke="#b67e42" strokeWidth="7" fill="none" strokeLinecap="round"/></g>}
-  </svg><span className="bm-figure-caption">Membrane topology schematic: not an atomic protein structure, and no unique fold is implied.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-8-membrane-proteins" title={p.label+' membrane protein topology'}/><span className="bm-figure-caption">Membrane topology schematic: not an atomic protein structure, and no unique fold is implied.</span></div>
   <div className="bm-insight"><strong>{p.label}</strong><p>{p.desc}</p></div>
  </div>;
 }

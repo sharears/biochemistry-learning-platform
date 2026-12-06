@@ -1,4 +1,6 @@
 import React,{useMemo,useState} from 'react';
+import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
+import CurveDragTarget from '../water/CurveDragTarget.jsx';
 import MoleculeViewer from './MoleculeViewer.jsx';
 import {aminoAcids,aminoByLetter,ionizationExamples,netCharge,isoelectricPoint} from './aminoData.js';
 import {TITRATION_CHOICES,alphaStereoByLetter,peptideCharge,peptidePI,normalizePeptide,freeAminoTitration} from './mcatChemistry.js';
@@ -43,6 +45,7 @@ function Fischer({one,configuration}){
    <text x="271" y="166" textAnchor="middle" fontSize="18" fill="#275b43" fontWeight="800">{right}</text>
    <text x="165" y="190" textAnchor="middle" fontSize="13" fill="#61846c">Cα</text>
   </svg>
+  <PlotExportToolbar noun="diagram" fileBase={'chapter-4-'+one+'-'+configuration+'-fischer'} title={aminoByLetter[one].name+' '+configuration+' Fischer projection'}/>
   <p className="aa-mcat-note">Fischer convention: vertical bonds point away, horizontal bonds toward the viewer. The carboxylate is drawn at the top and R at the bottom.</p>
  </div>;
 }
@@ -88,21 +91,28 @@ export function ChargePredictionChallenge(){
   {checked&&<div role="status" className={'aa-mcat-feedback '+(accepted(guess,n,.12)?'good':'try')}><strong>{accepted(guess,n,.12)?'Correct within rounding!':'Compare your prediction with the model.'} Average net charge: {n>=0?'+':''}{n.toFixed(3)}.</strong><p>The protonated α-amino group contributes positive charge, the deprotonated α-carboxyl group contributes negative charge, and ionizable side chains add their population-weighted contributions. A single molecule still has an integer formal charge.</p></div>}
  </section>;
 }
-function Curve({one,c,v,b,eq}){
+function Curve({one,c,v,b,eq,onEquivalentsChange}){
  const totalSites=ionizationExamples[one].side?3:2,end=totalSites+.5;
  const curve=useMemo(()=>Array.from({length:75},(_,i)=>freeAminoTitration(one,c,v,b,end*i/74)),[one,c,v,b,end]);
  const w=750,h=300,l=46,r=22,t=18,bottom=43;
  const X=x=>l+x/end*(w-l-r),Y=y=>t+(14-Math.max(0,Math.min(14,y)))/14*(h-t-bottom);
  const points=curve.map((s,i)=>(i?'L':'M')+X(s.equivalents).toFixed(1)+' '+Y(s.pH).toFixed(1)).join(' ');
  const selected=freeAminoTitration(one,c,v,b,eq);
- return <div className="aa-mcat-chart-scroller"><svg viewBox={'0 0 '+w+' '+h} role="img" aria-label={'Calculated pH versus NaOH equivalents for '+aminoByLetter[one].name+' fully protonated amino-acid chloride salt'}>
+ return <div className="aa-mcat-chart-scroller"><svg viewBox={'0 0 '+w+' '+h} role="group" aria-label={'Calculated pH versus NaOH equivalents for '+aminoByLetter[one].name+' fully protonated amino-acid chloride salt'}>
   {[0,2,4,6,8,10,12,14].map(p=><g key={p}><line x1={l} x2={w-r} y1={Y(p)} y2={Y(p)} stroke="#e1e9e2"/><text x={l-7} y={Y(p)+4} textAnchor="end" fontSize="12" fill="#567963">{p}</text></g>)}
   {Array.from({length:totalSites+1},(_,i)=>i).map(n=><g key={n}><line x1={X(n)} x2={X(n)} y1={t} y2={h-bottom} stroke="#b4d1c0" strokeDasharray="4 5"/><text x={X(n)} y={h-bottom+17} textAnchor="middle" fontSize="12" fill="#5d806b">{n}</text></g>)}
   <path d={points} fill="none" stroke="#288463" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round"/>
   <line x1={X(eq)} x2={X(eq)} y1={t} y2={h-bottom} stroke="#264f41" strokeWidth="1.8" strokeDasharray="4 4"/>
   <circle cx={X(eq)} cy={Y(selected.pH)} r="7" fill="#e2a44a" stroke="#2c7056" strokeWidth="2"/>
+  <CurveDragTarget left={l} right={w-r} top={t} bottom={h-bottom}
+    value={eq} min={0} max={end} step={.05}
+    onChange={v=>onEquivalentsChange(Math.round(v*20)/20)}
+    label="Choose NaOH equivalents directly on the amino acid titration curve"
+    valueText={eq.toFixed(2)+' NaOH equivalents'}/>
   <text x={w/2} y={h-7} textAnchor="middle" fontSize="14" fontWeight="700" fill="#436d55">NaOH equivalents per mole of amino acid</text>
- </svg></div>;
+ </svg><PlotExportToolbar fileBase={'chapter-4-'+one+'-amino-acid-titration'} title={aminoByLetter[one].name+' titration with NaOH'}/>
+ <p className="aa-plot-interaction-hint">Click or drag along the curve to change the NaOH equivalents. The external slider stays synchronized.</p>
+ </div>;
 }
 export function AminoTitrationLab(){
  const [one,setOne]=useState('G'),[c,setC]=useState('0.050'),[v,setV]=useState('100'),[b,setB]=useState('0.100'),[eq,setEq]=useState(1);
@@ -123,7 +133,7 @@ export function AminoTitrationLab(){
   </div>
   {!valid&&<p className="aa-mcat-feedback try" role="alert">Enter valid positive concentrations and volumes. The example model is displayed until corrected.</p>}
   <label className="aa-mcat-slider">NaOH added: <strong>{Math.min(eq,end).toFixed(2)} equivalents</strong><input type="range" min="0" max={end} step=".05" value={Math.min(eq,end)} onChange={e=>setEq(Number(e.target.value))}/></label>
-  <Curve one={one} c={opts.c} v={opts.v} b={opts.b} eq={Math.min(eq,end)}/>
+  <Curve one={one} c={opts.c} v={opts.v} b={opts.b} eq={Math.min(eq,end)} onEquivalentsChange={setEq}/>
   <div className="aa-mcat-metrics"><div><small>Calculated pH</small><strong>{now.pH.toFixed(2)}</strong></div><div><small>NaOH volume added</small><strong>{(now.baseVolumeL*1000).toFixed(2)} mL</strong></div><div><small>Final volume</small><strong>{(now.finalVolumeL*1000).toFixed(2)} mL</strong></div><div><small>Mean net charge</small><strong>{now.net.toFixed(2)}</strong></div></div>
   <div className="aa-mcat-group-list">{pKas.map((pk,i)=><span key={i}>pKa {i+1}: {pk.toFixed(2)}</span>)}<span>Estimated free-amino-acid pI: {isoelectricPoint(one).toFixed(2)}</span></div>
   <details className="aa-mcat-explain"><summary>How does this differ from merely selecting a pH?</summary><p>The pH slider above in the original Charge Lab chooses the pH externally and reports equilibrium fractions. Here, the independent variable is NaOH equivalents. For each NaOH addition, the model solves electroneutrality with Na⁺, Cl⁻, H⁺ and OH⁻, along with all amino-acid groups. Titrant addition increases total volume. Apparent midpoint pH values need not exactly equal every isolated pKa when ionizations overlap.</p><p>Computed charge is a population mean; actual molecules have integer charges. The illustrative free-amino-acid site pKa values are not those of residues in a protein. A real preparation may differ through activity, counterions, concentration, solvation and temperature.</p></details>

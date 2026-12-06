@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
 import {aminoAcids,aminoByLetter} from './aminoData.js';
 import {
  peptideReaction,disulfideReaction,aminoSubstitution,separationPrediction,
@@ -185,6 +186,7 @@ export function PeptideSeparationLab(){
        </g>;
       })}
      </svg>
+     <PlotExportToolbar noun="diagram" fileBase={'chapter-4-peptide-'+(mode==='gel'?'electrophoresis':'isoelectric-focusing')} title={mode==='gel'?'Illustrative peptide electrophoresis':'Illustrative peptide isoelectric focusing'}/>
      <p className="aa-mcat-note">{mode==='gel'?
       'Visualization encodes charge sign and a capped qualitative trend, not actual speed, mass-to-charge mobility or distance. Bands start at the center and move toward the oppositely charged electrode.':
       'The pH gradient runs from pH 2 to 12, acidic at the anode and basic at the cathode. Bands are placed at modeled pI; a pI outside the displayed range is clamped to an edge, not truly focused there.'}</p>

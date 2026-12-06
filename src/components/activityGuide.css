@@ -1,0 +1,28 @@
+/* Cross-chapter orientation: clear purpose and independence, no wizard or extra steps. */
+.ag-map{min-width:0;background:#f8fbf8;border:1px solid #dce9df;border-radius:13px;padding:18px 21px;margin:16px 0 20px;color:#2b6045}
+.ag-map-heading h3{margin:7px 0!important;color:#2b6147;font-size:19px!important;line-height:1.35}
+.ag-map-heading p{font-size:13px;line-height:1.7;color:#567760;margin:7px 0}
+.ag-map-items{margin:12px 0;border-top:1px solid #e1eae2}
+.ag-map-item{display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid #e2ebe4;padding:10px 0}
+.ag-map-item>b{color:#478266;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.65;flex:none}
+.ag-map-item span{display:grid;gap:3px;min-width:0}
+.ag-map-item strong{font-size:13px;color:#315e48}
+.ag-map-item small{font-size:12px;color:#688170;line-height:1.5}
+.ag-map-notice{margin:12px 0 0;font-size:12px;color:#51705d;line-height:1.7}
+.ag-map-foot{font-size:12px;color:#708675;line-height:1.6;margin:10px 0 0}
+.ag-activity{margin:22px 0 27px;min-width:0}
+.ag-activity-heading{display:flex;gap:12px;align-items:start;padding:3px 2px 12px;border-bottom:1px solid #dfe9e1;margin-bottom:12px}
+.ag-activity-number{color:#3a8260;font-weight:850;font-size:14px;line-height:1.5;flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ag-activity-number small{font-size:11px;color:#a1b7a8;font-weight:650}
+.ag-activity-heading h3{color:#315f48;font-size:17px!important;line-height:1.4;margin:0 0 5px!important}
+.ag-activity-heading p{font-size:13px;color:#657e6e;line-height:1.65;margin:0!important}
+.ag-local-note{display:block;font-size:11px;color:#82988a;margin-top:7px;line-height:1.6}
+.ag-activity-content{min-width:0}
+.ag-activity-content>.bm-lab,.ag-activity-content>.aa-mcat-lab,.ag-activity-content>.aa-compare{margin-top:0!important;margin-bottom:0!important}
+.ag-activity-content>.aa-molecule-card{margin-top:0!important}
+.ag-activity-content>.aa-picker{margin-top:0!important}
+@media(max-width:680px){.ag-map{padding:14px 15px}.ag-activity{margin:17px 0 22px}.ag-activity-heading{gap:10px}.ag-activity-heading h3{font-size:16px!important}}
+
+.ag-map-single{padding:10px 0 4px;border-top:1px solid #e3ece5;margin-top:9px}
+.ag-map-single strong{color:#315e48;font-size:14px}
+.ag-map-single p{font-size:12px;line-height:1.65;color:#6a8272;margin:5px 0}

@@ -6,6 +6,7 @@ import {
 import PHCalculator,{PHBadge,PHGradientRange} from './PHCalculator.jsx';
 import CurveDragTarget from './CurveDragTarget.jsx';
 import PlotExportToolbar from './PlotExportToolbar.jsx';
+import {ActivityGuide,ActivityFrame} from '../components/ActivityGuide.jsx';
 import {Topic22Overview,Topic22Activity} from './Topic22Layout.jsx';
 import {BufferStockLab} from './QuantitativeActivities.jsx';
 import {PolyproticSpeciesLab,AdvancedTitrationLab,PolyproticBufferLab} from './Phase2Activities.jsx';
@@ -91,7 +92,7 @@ function WaterExplorer(){
       <WaterMolecule x={170} y={38} scale={.8}/><WaterMolecule x={487} y={48} scale={.8}/><WaterMolecule x={185} y={229} scale={.8}/><WaterMolecule x={459} y={230} scale={.8}/>
       <text x="320" y="263" textAnchor="middle" fontSize="13" fill="#618675">Nonpolar surface · no direct strong water H-bond donor or acceptor</text>
     </g>}
-   </svg>
+   </svg><PlotExportToolbar noun="diagram" fileBase={'chapter-2-water-'+mode} title={options.find(x=>x[0]===mode)?.[1]+' hydration schematic'}/>
    <span className="bm-figure-caption">Conceptual diagrams, not optimized hydration geometries or quantitative hydrogen-bond populations.</span>
   </div>
   <div className="wa-stat-row"><div><small>H–O–H ANGLE</small><strong>≈104.5°</strong></div><div><small>H-BOND DONORS</small><strong>2 per H₂O</strong></div><div><small>H-BOND ACCEPTORS</small><strong>2 per H₂O</strong></div></div>
@@ -179,7 +180,15 @@ function BufferExplorer(){
  const maxDose=totalMm*1.2;
  const inRange=Math.abs(target-p.pKa)<=1;
  const setTargetRatio=()=>{setRatio(Math.min(10,Math.max(.1,Number(recommended.toFixed(3)))));setDose(0);};
- return <><section className="bm-lab wa-lab">
+ const guide=[
+  {id:'response',title:'Change the buffer composition and challenge it',description:'Set buffer ratio, then add HCl or NaOH and inspect the titration curve.'},
+  {id:'stock',title:'Prepare a buffer from stock solutions',description:'Calculate stock volumes and predict the effect of adding real volumes of acid or base.'},
+  {id:'titration',title:'Titrate a triprotic acid',description:'Add NaOH to phosphate or citrate and inspect the three-dissociation titration curve.'},
+  {id:'polybuffer',title:'Prepare a polyprotic buffer',description:'Use full triprotic equilibrium to plan a buffer and challenge its pH.'}
+ ];
+ return <div className="ag-topic"><ActivityGuide activities={guide}/>
+ <ActivityFrame index={1} total={4} title={guide[0].title} description={guide[0].description}>
+ <section className="bm-lab wa-lab">
   <span className="aa-label">BUFFER PREPARATION AND TITRATION SIMULATOR</span><h3>Prepare a buffer, then challenge its pH</h3>
   <p>Select a conjugate pair, prepare a total concentration, set its base:acid ratio, and add a known amount of strong acid or base. Observe how total buffer capacity alters the pH response.</p>
   <div className="wa-controls wa-double"><label>Buffer system
@@ -220,7 +229,11 @@ function BufferExplorer(){
     <p>Counterion bookkeeping treats the selected pair as an isolated effective two-state system. This is not a full multi-pKa phosphate or ionic-activity model; actual mixing changes volume and activity coefficients, and HEPES pKa depends on temperature.</p>
   </details>
   <p className="bm-disclaimer">Idealized closed, fixed-volume aqueous buffer model at approximately 25 °C. “Add 5 mM” means an analytical final concentration increment, not a literal volume of concentrated stock. Bicarbonate/CO₂ in blood is an open, physiologically regulated system and is deliberately not represented by this isolated-pair simulator.</p>
- </section><BufferStockLab/><AdvancedTitrationLab/><PolyproticBufferLab/></>;
+ </section></ActivityFrame>
+ <ActivityFrame index={2} total={4} title={guide[1].title} description={guide[1].description}><BufferStockLab/></ActivityFrame>
+ <ActivityFrame index={3} total={4} title={guide[2].title} description={guide[2].description}><AdvancedTitrationLab/></ActivityFrame>
+ <ActivityFrame index={4} total={4} title={guide[3].title} description={guide[3].description}><PolyproticBufferLab/></ActivityFrame>
+ </div>;
 }
 
 const interactionTypes={
@@ -276,7 +289,7 @@ function InteractionExplorer(){
  const data=interactionTypes[kind],status=saltBridgeExample(ph,salt);
  return <section className="bm-lab wa-lab"><span className="aa-label">NONCOVALENT INTERACTION EXPLORER</span><h3>What controls molecular interactions?</h3>
   <div className="bm-choice-row">{Object.entries(interactionTypes).map(([id,v])=><button key={id} onClick={()=>setKind(id)} className={kind===id?'active':''} aria-pressed={kind===id}>{v.name}</button>)}</div>
-  <div className="bm-figure"><InteractionSketch type={kind}/><span className="bm-figure-caption">Teaching schematic only; not a molecular dynamics or free-energy prediction.</span></div>
+  <div className="bm-figure"><InteractionSketch type={kind}/><PlotExportToolbar noun="diagram" fileBase={'chapter-2-noncovalent-'+kind} title={data.name+' interaction schematic'}/><span className="bm-figure-caption">Teaching schematic only; not a molecular dynamics or free-energy prediction.</span></div>
   <div className="bm-insight"><strong>{data.heading}</strong><p>{data.note}</p></div>
   {kind==='ionic'&&<>
    <h4 className="wa-subheading">Challenge a model His–Glu ionic contact</h4>

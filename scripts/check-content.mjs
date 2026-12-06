@@ -802,3 +802,40 @@ assert(phCalcUI.includes('<PlotExportToolbar'),'Other three pH dilution graphs h
 assert(phase2UI.includes("species-distribution'")&&phase2UI.includes("titration'"),'Speciation and triprotic titration graphs have export controls');
 assert(waterUI.includes('chapter-2-buffer-titration'),'Fixed-volume buffer titration graph has export controls');
 console.log('Chapter 2 plot export checks passed: five plots, four actions, high-resolution PNG, standalone SVG, and keyboard/mobile controls.');
+
+
+/* December 6 cross-chapter navigation clarity and scientific figure export.
+ * Exclude planned/empty chapters: only chapters 2, 4, 7, 8 have these active topic components. */
+const commonActivityUI=readFileSync(new URL('../src/components/ActivityGuide.jsx',import.meta.url),'utf8');
+const commonActivityCSS=readFileSync(new URL('../src/components/activityGuide.css',import.meta.url),'utf8');
+const aminoLayoutV2UI=readFileSync(new URL('../src/amino/AminoChapter.jsx',import.meta.url),'utf8');
+const biomoleculeLayoutV2UI=readFileSync(new URL('../src/biomolecules/BiomoleculeChapter.jsx',import.meta.url),'utf8');
+const biomoleculeDiagramV2UI=readFileSync(new URL('../src/biomolecules/BiomoleculeInteractive.jsx',import.meta.url),'utf8');
+const aminoTitrationDiagramV2UI=readFileSync(new URL('../src/amino/MCATActivities.jsx',import.meta.url),'utf8');
+const aminoPhase2DiagramV2UI=readFileSync(new URL('../src/amino/Phase2Activities.jsx',import.meta.url),'utf8');
+const aminoMoleculeV2UI=readFileSync(new URL('../src/amino/MoleculeViewer.jsx',import.meta.url),'utf8');
+const glycolysisDiagramV2UI=readFileSync(new URL('../src/metabolism/PathwayCanvas.jsx',import.meta.url),'utf8');
+const glycolysisExplorerV2UI=readFileSync(new URL('../src/metabolism/MetabolicExplorer.jsx',import.meta.url),'utf8');
+assert(commonActivityUI.includes('export function ActivityGuide')&&commonActivityUI.includes('export function ActivityFrame'),'Shared activity map and contextual frame available');
+assert(commonActivityUI.includes('Controls within the same activity may work together'),'State linkage explained instead of falsely claiming all controls independent');
+assert(commonActivityUI.includes('Scroll naturally')||commonActivityUI.includes('Scroll naturally'.toLowerCase())||commonActivityUI.includes('Scroll naturally'.replace('Scroll','scroll')),'Activities are on one scrolling page');
+assert(commonActivityCSS.includes('@media(max-width:680px)'),'Activity maps responsive on small screens');
+assert(aminoLayoutV2UI.includes('<ActivityGuide')&&aminoLayoutV2UI.includes('<ActivityFrame'),'Amino acid interactive activities are individually framed');
+for(const t of ['structure','side-chains','ionization','peptides','modifications'])
+ assert(aminoLayoutV2UI.includes(t+':')||aminoLayoutV2UI.includes("'"+t+"':"),'Amino acid activity map exists for '+t);
+assert(aminoLayoutV2UI.includes('selector and molecular diagram are connected')||aminoLayoutV2UI.includes('connected molecular viewer'),'Amino acid selector/viewer relationship is explained');
+assert(biomoleculeLayoutV2UI.includes('INTERACTIVE_OVERVIEWS'),'Developed carbohydrate, lipid, and other water topics receive orientation');
+for(const t of ['monosaccharides-and-stereochemistry','glycosidic-linkages','polysaccharides','glycoconjugates','fatty-acids-and-lipid-classes','membrane-organization','membrane-transport','membrane-proteins'])
+ assert(biomoleculeLayoutV2UI.includes(t+':')||biomoleculeLayoutV2UI.includes("'"+t+"':"),'Filled Topic '+t+' retains purpose text');
+assert((biomoleculeDiagramV2UI.match(/<PlotExportToolbar/g)||[]).length===9,'All nine chapter 7–8 SVG schematics offer PNG/SVG copying and saving');
+assert(aminoTitrationDiagramV2UI.includes('<CurveDragTarget')&&aminoTitrationDiagramV2UI.includes('onEquivalentsChange={setEq}'),'Amino acid titration curve can be directly dragged');
+assert((aminoTitrationDiagramV2UI.match(/<PlotExportToolbar/g)||[]).length>=2,'Amino titration and stereochemistry figures can be exported');
+assert(aminoPhase2DiagramV2UI.includes('<PlotExportToolbar'),'Amino acid electrophoresis / IEF figure can be exported');
+assert(aminoMoleculeV2UI.includes('<PlotExportToolbar'),'Live 2D/3D amino acid molecule can be exported without changing its model');
+assert(aminoMoleculeV2UI.includes("maskIdentity?'chapter-4-unidentified-amino-acid'"),'Unknown structure export does not leak the hidden answer through filename');
+assert((waterUI.match(/<PlotExportToolbar/g)||[]).length>=3,'Chapter 2 noncovalent and water diagrams offer exports alongside buffer titration');
+assert(waterUI.includes('<ActivityGuide activities={guide}/>')&&waterUI.includes('<ActivityFrame index={4}'),'Chapter 2 buffer activities are explained as separate tools');
+assert(glycolysisDiagramV2UI.includes('<PlotExportToolbar'),'Existing glycolysis pathway has PNG/SVG export');
+assert(glycolysisExplorerV2UI.includes('the connected details and energy accounting'),'Glycolysis linked controls are explained honestly');
+assert([1,3,5,6,9,14,28].every(n=>topicsForChapter(n).every(t=>!t.implemented)),'Empty textbook chapters remain placeholders, not fake interactive content');
+console.log('Cross-chapter activity organization and export checks passed: filled topics in chapters 2,4,7,8 plus active glycolysis tool; placeholders untouched.');

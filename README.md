@@ -272,3 +272,19 @@ This targeted presentation update applies **only** to **Chapter 2 → Acids, bas
 Implementation: \`src/water/Topic22Layout.jsx\`, \`src/water/topic22.css\`, and presentation-only updates to \`WaterInteractive.jsx\`, \`PHCalculator.jsx\`, \`Phase2Activities.jsx\`. Regression assertions added to \`scripts/check-content.mjs\` to protect activity independence and access to existing graphs and calculators.
 
 **Next step: manual review of Topic 2.2 on desktop and mobile, then decide whether to revise this trial or extend the visual conventions to other pages.**
+
+
+## Cross-chapter clarity and figure export (December 6, 2026)
+
+This is a presentation and interaction update restricted to **existing content**, not an expansion of planned textbook chapters. Chapters **2, 4, 7, and 8** have implemented topics. The active glycolysis explorer is available through Interactive Tools; Chapter 14's textbook outline remains planned.
+
+- A shared reusable compact activity overview and contextual frame labels what each scientific activity does, whether controls inside an activity work together, and whether different activities share state. All existing activities stay on the same scrollable Learn/Explore page; there are no mandatory Next clicks or extra progress requirements.
+- Chapter 4 uses grouped activity maps for all five amino acid topics. The amino acid selector and its paired molecular viewer are correctly described as connected within one activity, whereas separate simulation labs retain independent state. Other tabs and saved progress remain unchanged.
+- The remaining developed Chapter 2 topics now get appropriate context (properties of water, four separate buffer activities, and noncovalent interactions). Topic 2.2 retains its previous independent experiment cards.
+- Chapters 7 and 8 each receive a lightweight one-activity map rather than a nested wizard. Their nine SVG carbohydrate and lipid diagrams have Copy PNG / Save PNG / Copy SVG code / Save SVG controls.
+- Chapter 4's free-amino-acid titration graph is directly draggable, synchronized to its original NaOH slider, and available for PNG/SVG export. Existing molecular, stereochemistry, and peptide-separation diagrams can also be exported without changing their chemistry or illustrative caveats.
+- Existing Chapter 2 water and interaction diagrams now offer the same PNG/SVG export as the scientific plots.
+- The glycolysis reaction diagram can be exported; a short note explains that map selection, reaction details, and energy counts are connected, not independent.
+- The SVG exporter shares the drawn SVG and text and removes invisible pointer targets; PNG is rendered at 2x resolution. Some browser clipboard configurations may not support copying PNG; saving remains the fallback. Diagram exports are teaching visualizations, not experimental data or publication-ready molecular coordinates.
+
+The model functions and lesson content are unchanged. Automated checks cover relationship labeling, export controls, and existing educational logic. Review before rolling out to planned chapters.

@@ -3,13 +3,36 @@ import {chapters} from '../courseCatalog.js';
 import {learningStages,topicsForChapter,findTopic} from '../topicCatalog.js';
 import {biomoleculeLessons,chapterIntroductions} from './biomoleculeLessons.js';
 import BiomoleculeInteractive from './BiomoleculeInteractive.jsx';
+import {ActivityGuide} from '../components/ActivityGuide.jsx';
 import WaterInteractive from '../water/WaterInteractive.jsx';
 import {WorkedQuantitativeExamples,GuidedNumericalPractice} from '../water/QuantitativeActivities.jsx';
 import {waterLessons,waterIntroduction} from '../water/waterLessons.js';
 const allLessons={...biomoleculeLessons,2:waterLessons};
 const allIntroductions={...chapterIntroductions,2:waterIntroduction};
-function ChapterInteractive({chapter,topicId}){
- return chapter===2?<WaterInteractive topicId={topicId}/>:<BiomoleculeInteractive chapter={chapter} topicId={topicId}/>;
+const INTERACTIVE_OVERVIEWS={
+ 2:{
+  'properties-of-water':{title:'Explore water and hydration',description:'Select a molecular interaction and inspect how water is oriented around nearby molecules.'},
+  'noncovalent-interactions':{title:'Compare noncovalent interactions',description:'Choose a contact and examine the governing structural factors; the histidine–glutamate controls work together.'}
+ },
+ 7:{
+  'monosaccharides-and-stereochemistry':{title:'Compare sugar stereochemistry',description:'Change the sugar and anomer; the Fischer and Haworth drawings update together.'},
+  'glycosidic-linkages':{title:'Investigate glycosidic linkages',description:'Switch disaccharides to compare linkage type, orientation, and reducing ends.'},
+  'polysaccharides':{title:'Explore polymer branching',description:'Switch among linear and branched carbohydrate chains and compare the displayed connections.'},
+  'glycoconjugates':{title:'Explore glycan attachment',description:'Compare glycoprotein and glycolipid attachment patterns and related biological roles.'}
+ },
+ 8:{
+  'fatty-acids-and-lipid-classes':{title:'Compare fatty acids and lipid classes',description:'Choose a fatty acid to inspect chain shape and unsaturation.'},
+  'membrane-organization':{title:'Investigate bilayer packing',description:'Change unsaturation and temperature to explore qualitative membrane organization.'},
+  'membrane-transport':{title:'Explore transport gradients',description:'Change inside/outside concentrations and compare passive and energy-coupled transport.'},
+  'membrane-proteins':{title:'Compare membrane protein topologies',description:'Switch among membrane association patterns and examine their schematic orientation.'}
+ }
+};
+function ChapterInteractive({chapter,topicId,stage}){
+ const interactive=chapter===2?<WaterInteractive topicId={topicId}/>:<BiomoleculeInteractive chapter={chapter} topicId={topicId}/>;
+ // Topic 2.2 and 2.3 own their specialized multi-activity maps.
+ if(chapter===2&&['acids-bases-and-ph','buffers-in-biology'].includes(topicId))return interactive;
+ const item=INTERACTIVE_OVERVIEWS[chapter]?.[topicId];
+ return item?<div className="ag-topic"><ActivityGuide activities={[{id:topicId,...item}]} stage={stage}/>{interactive}</div>:interactive;
 }
 import '../amino/amino.css';
 import './biomolecules.css';
@@ -88,12 +111,12 @@ function TopicStages({chapter,topic,stage,progress,setProgress}){
     {isQuantChapter2&&<WorkedQuantitativeExamples topicId={topic.id}/>}
     <div className="bm-case"><span className="aa-label">BIOCHEMISTRY CONNECTION</span><h3>{lesson.caseStudy.title}</h3><p>{lesson.caseStudy.text}</p></div>
     <div className="aa-stage-intro interactive"><span className="aa-label">INTERACTIVE EXAMPLE · EMBEDDED IN LEARN</span><h2>See it in action</h2><p>{lesson.callout}</p></div>
-    <ChapterInteractive chapter={chapter} topicId={topic.id}/>
+    <ChapterInteractive chapter={chapter} topicId={topic.id} stage={stage}/>
   </>}
   {stage==='explore'&&<>
     <div className="aa-stage-intro"><span className="aa-label">EXPLORE · INVESTIGATE INDEPENDENTLY</span><h2>Test your understanding</h2><p>Change the variables, inspect the diagrams, and look for the chemical principle behind the result.</p></div>
     <div className="aa-prompt-card"><strong>Try this investigation</strong><p>{lesson.explore}</p></div>
-    <ChapterInteractive chapter={chapter} topicId={topic.id}/>
+    <ChapterInteractive chapter={chapter} topicId={topic.id} stage={stage}/>
   </>}
   {stage==='practice'&&<>
     <div className="aa-stage-intro"><span className="aa-label">PRACTICE · IMMEDIATE FEEDBACK</span><h2>Check your understanding</h2><p>Select an answer and review the feedback. Your selections are saved in this browser.</p></div>

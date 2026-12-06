@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
 
 /**
  * Reusable SVG metabolic pathway canvas. Explicit coordinates keep the
@@ -111,6 +112,7 @@ export default function PathwayCanvas({pathway,selected,onSelect,focusStep,mode}
     <text x="37" y="1150" fontSize="12" fill="#5c8b73">Net +2 ATP · +2 NADH</text>
    </svg>
   </div>
+  <PlotExportToolbar noun="pathway diagram" fileBase="glycolysis-full-pathway" title="Glycolysis: glucose to pyruvate"/>
   <div className="map-legend"><span><i className="legend-dot investment"/> Investment steps 1–5</span><span><i className="legend-dot payoff"/> Payoff steps 6–10</span><span><i className="legend-dot chosen"/> Selected</span></div>
  </section>;
 }

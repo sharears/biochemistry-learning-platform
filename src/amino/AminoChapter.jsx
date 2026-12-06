@@ -8,6 +8,7 @@ import GuidedAminoPractice from './GuidedAminoPractice.jsx';
 import {PeptideReactionLab,DisulfideRedoxLab,MutationExplorer,PeptideSeparationLab,AminoAcidSynthesisConnections} from './Phase2Activities.jsx';
 import {aminoAcids,aminoByLetter,aaGroups,aminoLesson,modifications,netCharge,isoelectricPoint,ionizationExamples,phPresets,explainChargeAtPh} from './aminoData.js';
 import {learningStages,topicsForChapter,findTopic} from '../topicCatalog.js';
+import {ActivityGuide,ActivityFrame} from '../components/ActivityGuide.jsx';
 import './amino.css';
 
 const KEY='biochem-topics-v1';
@@ -119,12 +120,43 @@ function ModificationLab(){
   <p>{m.effect}</p><p className="aa-scope">Condensed group formulas are simplified annotations, not full structural drawings. Selenocysteine incorporation differs mechanistically from post-translational modification.</p>
  </div>;
 }
-function TheInteractive({topicId,selected,onSelect}){
- if(topicId==='ionization')return <><ChargeLab/><ChargePredictionChallenge/><AminoTitrationLab/><PeptideSeparationLab/></>;
- if(topicId==='peptides')return <><PeptideBuilder/><PeptideChargeLab/><PeptideReactionLab/></>;
- if(topicId==='modifications')return <><ModificationLab/><DisulfideRedoxLab/></>;
- if(topicId==='side-chains')return <><SideBySideCompare/><StructureRecognitionChallenge/><MutationExplorer/><details className="aa-single-explorer"><summary>Browse one amino acid individually</summary><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/></details></>;
- return <><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/><StereochemistryChallenge/><AminoAcidSynthesisConnections/></>;
+function TheInteractive({topicId,selected,onSelect,stage}){
+ const activities={
+  structure:[
+   {id:'browse',title:'Browse amino acid structures',description:'Select a residue to update its connected molecular viewer, then inspect its atoms and bonds.',
+    content:<><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/></>},
+   {id:'stereo',title:'Challenge stereochemistry',description:'Use Fischer projections to distinguish L/D and R/S configurations.',content:<StereochemistryChallenge/>},
+   {id:'synthesis',title:'Explore amino acid synthesis',description:'Compare conceptual Strecker and Gabriel–malonic ester routes and their stereochemical limits.',content:<AminoAcidSynthesisConnections/>}
+  ],
+  'side-chains':[
+   {id:'compare',title:'Compare two side chains',description:'Select two amino acids and compare their properties without affecting the other labs.',content:<SideBySideCompare/>},
+   {id:'recognize',title:'Identify an unknown structure',description:'Predict the residue using atom connectivity and functional groups.',content:<StructureRecognitionChallenge/>},
+   {id:'substitute',title:'Explore a residue substitution',description:'Change one peptide residue and predict its charge and pI differences.',content:<MutationExplorer/>},
+   {id:'individual',title:'Inspect an individual amino acid',description:'Open the optional amino acid viewer; its selector and molecular diagram are connected.',
+    content:<details className="aa-single-explorer"><summary>Browse one amino acid individually</summary><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/></details>}
+  ],
+  ionization:[
+   {id:'charge',title:'Explore pH-dependent charge',description:'Set the pH to investigate protonation states and net charge.',content:<ChargeLab/>},
+   {id:'predict',title:'Predict charge before revealing it',description:'Estimate an amino acid’s ionization behavior, then check the model.',content:<ChargePredictionChallenge/>},
+   {id:'titrate',title:'Titrate a free amino acid',description:'Add NaOH and read the titration curve, modeled pH, and free-amino-acid pI.',content:<AminoTitrationLab/>},
+   {id:'separate',title:'Separate model peptides',description:'Compare electrophoretic direction, isoelectric focusing, and ion exchange.',content:<PeptideSeparationLab/>}
+  ],
+  peptides:[
+   {id:'builder',title:'Build a peptide',description:'Choose an amino acid sequence and inspect its residues and peptide bonds.',content:<PeptideBuilder/>},
+   {id:'charge',title:'Predict peptide charge and pI',description:'Explore how sequence and pH affect a short peptide’s modeled ionization.',content:<PeptideChargeLab/>},
+   {id:'reaction',title:'Form and hydrolyze peptide bonds',description:'Change reaction progress to investigate condensation, hydrolysis, and water stoichiometry.',content:<PeptideReactionLab/>}
+  ],
+  modifications:[
+   {id:'mod',title:'Explore chemical modifications',description:'Compare how phosphorylation and acetylation change the selected residue.',content:<ModificationLab/>},
+   {id:'ss',title:'Form or reduce disulfide bonds',description:'Change the number of S–S bonds and inspect the redox stoichiometry.',content:<DisulfideRedoxLab/>}
+  ]
+ };
+ const selectedActivities=activities[topicId]||[];
+ if(!selectedActivities.length)return null;
+ return <div className="ag-topic">
+  <ActivityGuide activities={selectedActivities} subject="amino acid chemistry" stage={stage}/>
+  {selectedActivities.map((item,i)=><ActivityFrame key={item.id} index={i+1} total={selectedActivities.length} title={item.title} description={item.description}>{item.content}</ActivityFrame>)}
+ </div>;
 }
 function QuestionSet({questions,answers,onAnswer,prefix}){
  const attempted=questions.filter((q,i)=>Number.isInteger(answers[prefix+i])).length;
@@ -158,7 +190,7 @@ function TopicContent({topic,stage,state,setState}){
   {stage==='learn'&&<><div className="aa-stage-intro"><span className="aa-label">LEARN · EXPLANATIONS WITH LIVE INTERACTIONS</span><h2>Understand the chemistry</h2><p>{lesson.intro}</p></div>
    <div className="aa-learning-card"><h3>Core ideas</h3>{lesson.points.map((p,i)=><div className="aa-point" key={i}><span>{String(i+1).padStart(2,'0')}</span><p>{p}</p></div>)}</div>
    <div className="aa-stage-intro interactive"><span className="aa-label">INTERACTIVE EXAMPLE · EMBEDDED IN LEARN</span><h2>See it in action</h2><p>{lesson.callout}</p></div>
-   <TheInteractive topicId={topic.id} selected={selected} onSelect={setSelected}/>
+   <TheInteractive topicId={topic.id} selected={selected} onSelect={setSelected} stage={stage}/>
   </>}
   {stage==='explore'&&<><div className="aa-stage-intro"><span className="aa-label">EXPLORE · INDEPENDENT INVESTIGATION</span><h2>Investigate for yourself</h2><p>Use the same scientific visualization or experiment more freely. Compare your observations with the prompts below.</p></div>
    <div className="aa-prompt-card"><strong>Try this investigation</strong><p>{({
@@ -168,7 +200,7 @@ function TopicContent({topic,stage,state,setState}){
      peptides:'Build Gly-Ala-Ser, count bonds, then form and hydrolyze the sequence in the reaction lab. Confirm that n residues require n−1 peptide bonds and overall condensation releases n−1 waters.',
      modifications:'Compare lysine acetylation with serine phosphorylation. Then form two disulfides from four cysteine thiols. How many thiols remain and how many electrons appear in the oxidation half-reaction?'
     })[topic.id]}</p></div>
-   <TheInteractive topicId={topic.id} selected={selected} onSelect={setSelected}/>
+   <TheInteractive topicId={topic.id} selected={selected} onSelect={setSelected} stage={stage}/>
   </>}
   {stage==='practice'&&<><div className="aa-stage-intro"><span className="aa-label">PRACTICE · IMMEDIATE FEEDBACK</span><h2>Check your understanding</h2><p>Try these short questions as often as you like. Answers remain saved in this browser.</p></div><QuestionSet questions={lesson.questions} answers={state.answers} onAnswer={answer} prefix={base}/><GuidedAminoPractice topicId={topic.id} stage="practice" answers={state.answers} onAnswer={mcatAnswer}/><GuidedAminoPractice topicId={topic.id} stage="practice" phase={2} answers={state.answers} onAnswer={mcatAnswer}/></>}
   {stage==='apply'&&<><div className="aa-stage-intro"><span className="aa-label">APPLY · CHEMICAL REASONING</span><h2>Use what you learned</h2><p>Work through a question that asks you to use the concept, not just recognize a definition.</p></div><Application topicId={topic.id} answer={state.applications[topic.id]} onAnswer={applyValue}/><GuidedAminoPractice topicId={topic.id} stage="apply" answers={state.answers} onAnswer={mcatAnswer}/><GuidedAminoPractice topicId={topic.id} stage="apply" phase={2} answers={state.answers} onAnswer={mcatAnswer}/></>}

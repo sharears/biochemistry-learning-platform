@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
+import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
 import {aminoByLetter} from './aminoData.js';
 import {moleculeGraphs} from './moleculeGraphs.js';
 
@@ -110,6 +111,7 @@ export default function MoleculeViewer({one='A',compact=false,viewMode=null,hide
      </svg>
      <span className="aa-mol-watermark">{mode==='3d'?'Computational conformer · drag to rotate':'Atom and bond connectivity · tap atoms'}</span>
    </div>
+   <PlotExportToolbar noun="diagram" fileBase={maskIdentity?'chapter-4-unidentified-amino-acid':('chapter-4-amino-acid-'+amino.one+'-'+mode)} title={maskIdentity?'Unknown amino acid structure':amino.name+' '+mode.toUpperCase()+' structure'}/>
    <div className="aa-mol-controls">
      <div className="aa-element-legend"><span><i style={{background:getColor('C')}}/>C</span><span><i style={{background:getColor('N')}}/>N</span><span><i style={{background:getColor('O')}}/>O</span><span><i style={{background:getColor('S')}}/>S</span></div>
      {mode==='3d'&&<div className="aa-rotation-buttons"><button onClick={()=>setZoom(z=>clamp(z-.12,.6,1.7))} aria-label="Zoom molecule out">−</button><button onClick={()=>setZoom(z=>clamp(z+.12,.6,1.7))} aria-label="Zoom molecule in">+</button><button onClick={()=>{setAngles({x:-.35,y:.55});setZoom(1);}} title="Reset 3D view">↺</button></div>}
