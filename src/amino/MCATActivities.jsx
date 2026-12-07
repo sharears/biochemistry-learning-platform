@@ -105,7 +105,7 @@ function Curve({one,c,v,b,eq,onEquivalentsChange}){
   <defs><linearGradient id="aa-mcat-titration-ph-gradient" x1="0" y1={Y(14)} x2="0" y2={Y(0)} gradientUnits="userSpaceOnUse">
     {PH_STOPS.slice().reverse().map(([p,color])=><stop key={p} offset={((14-p)/14*100).toFixed(3)+'%'} stopColor={color}/>)}
   </linearGradient></defs>
-  <text x="18" y={(t+h-bottom)/2} transform={'rotate(-90 18 '+((t+h-bottom)/2)+')'} textAnchor="middle" fontSize="15" fontWeight="700" fill="#436d55">pH</text>
+  <text x="18" y={(t+h-bottom)/2} textAnchor="middle" fontSize="15" fontWeight="700" fill="#436d55">pH</text>
   {[0,2,4,6,8,10,12,14].map(p=><g key={p}><line x1={l} x2={w-r} y1={Y(p)} y2={Y(p)} stroke="#e1e9e2"/><text x={l-7} y={Y(p)+4} textAnchor="end" fontSize="12" fill="#567963">{p}</text></g>)}
   {Array.from({length:totalSites+1},(_,i)=>i).map(n=><g key={n}><line x1={X(n)} x2={X(n)} y1={t} y2={h-bottom} stroke="#b4d1c0" strokeDasharray="4 5"/><text x={X(n)} y={h-bottom+17} textAnchor="middle" fontSize="12" fill="#5d806b">{n}</text></g>)}
   <path d={points} fill="none" stroke="url(#aa-mcat-titration-ph-gradient)" strokeWidth="3.8" strokeLinejoin="round" strokeLinecap="round"/>

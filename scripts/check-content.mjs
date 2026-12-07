@@ -847,7 +847,11 @@ assert(aminoMCATUI.includes('onChange={v=>{setPh(v);setChecked(false);setGuess(\
 assert(aminoMCATUI.includes("import {PH_STOPS,phIndicatorColor} from '../water/phIndicator.js';"),'Titration reuses the shared indicator color model');
 assert(aminoMCATUI.includes('id="aa-mcat-titration-ph-gradient"')&&aminoMCATUI.includes('PH_STOPS.slice().reverse()'),'Titration curve has a top-basic/bottom-acidic SVG indicator gradient');
 assert(aminoMCATUI.includes('stroke="url(#aa-mcat-titration-ph-gradient)"'),'Titration curve uses the universal-indicator gradient');
-assert(aminoMCATUI.includes('>pH</text>')&&aminoMCATUI.includes('rotate(-90 18'),'Titration graph has a vertical Y-axis label pH');
+assert(aminoMCATUI.includes('<text x="18" y={(t+h-bottom)/2} textAnchor="middle"')&&aminoMCATUI.includes('>pH</text>'),'Titration Y-axis label is horizontal, readable without rotation');
+assert(!aminoMCATUI.includes("rotate(-90 18"),'Titration Y-axis label must not be rotated');
+const chapter4MCATCSS=readFileSync(new URL('../src/amino/mcat.css',import.meta.url),'utf8');
+assert(chapter4MCATCSS.includes('.aa-mcat-two input.wa-ph-gradient-slider{')&&chapter4MCATCSS.includes('min-height:12px;')&&chapter4MCATCSS.includes('height:12px;'),'Charge-prediction slider matches slim 12px universal indicator track');
+assert(chapter4MCATCSS.includes('width:21px;')&&chapter4MCATCSS.includes('height:21px;'),'Charge-prediction slider thumb matches Chapter 4 pH slider');
 assert(aminoMCATUI.includes('fill={phIndicatorColor(selected.pH)}'),'Draggable titration marker uses the correct selected pH color');
 assert(aminoMCATUI.includes('onEquivalentsChange={setEq}')&&aminoMCATUI.includes('<PlotExportToolbar'),'Titration dragging and PNG/SVG export remain available');
-console.log('Topic 4.3 visual consistency checks passed: prediction slider and titration colors, vertical pH axis, preserved chemistry and exports.');
+console.log('Topic 4.3 visual consistency checks passed: matching slim pH slider, titration colors, horizontal pH axis, preserved chemistry and exports.');
