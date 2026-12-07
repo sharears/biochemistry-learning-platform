@@ -156,7 +156,7 @@ export function PeptideChargeLab(){
   <p>Enter a short N→C sequence using one-letter amino-acid codes. This model counts each <strong>ionizable side chain</strong> and the <strong>two free termini only once</strong>. Internal peptide backbone amides are not free amino or carboxyl groups.</p>
   <div className="aa-mcat-controls">
    <label>Peptide sequence (1–12 letters)<input type="text" maxLength={24} value={seq} onChange={changeSeq} placeholder="GHK, KED, GG" autoCapitalize="characters"/></label>
-   <label>Solution pH: <strong>{ph.toFixed(1)}</strong><input type="range" min="0" max="14" step=".1" value={ph} onChange={e=>{setPh(Number(e.target.value));setGuess('');setChecked(false);setReveal(false);}}/></label>
+   <label>Solution pH: <strong>{ph.toFixed(1)}</strong><PHGradientRange id="aa-peptide-charge-ph" min={0} max={14} step={.1} value={ph} onChange={v=>{setPh(v);setGuess('');setChecked(false);setReveal(false);}}/></label>
   </div>
   <div className="aa-mcat-examples" role="group" aria-label="Try an example peptide">{['GHK','KED','GG','DDK','CWHY'].map(s=><button key={s} type="button" onClick={()=>changeSeq({target:{value:s}})}>{s}</button>)}</div>
   {error?<p className="aa-mcat-feedback try" role="alert">{error}</p>:<>

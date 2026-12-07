@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import {PHGradientRange} from '../water/PHCalculator.jsx';
 import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
 import {aminoAcids,aminoByLetter} from './aminoData.js';
 import {
@@ -106,7 +107,7 @@ export function MutationExplorer(){
    <label>Original peptide (1–12 residues)<input type="text" maxLength="16" value={sequence} onChange={change} autoCapitalize="characters"/></label>
    <label>Position to replace<select value={result?.position??position} disabled={!result} onChange={e=>{setPosition(Number(e.target.value));setReveal(false);setPrediction('');}}>{result&&[...result.sequence].map((aa,i)=><option key={i} value={i+1}>{i+1} · {aminoByLetter[aa].name}</option>)}</select></label>
    <label>Replacement amino acid<select value={replacement} onChange={e=>{setReplacement(e.target.value);setReveal(false);setPrediction('');}}>{aminoAcids.map(a=><option key={a.one} value={a.one}>{a.name} ({a.one})</option>)}</select></label>
-   <label>pH <strong>{pH.toFixed(1)}</strong><input type="range" min="0" max="14" step=".1" value={pH} onChange={e=>{setPH(Number(e.target.value));setReveal(false);setPrediction('');}}/></label>
+   <label>pH <strong>{pH.toFixed(1)}</strong><PHGradientRange id="aa-substitution-ph" min={0} max={14} step={.1} value={pH} onChange={v=>{setPH(v);setReveal(false);setPrediction('');}}/></label>
   </div>
   {error?<p role="alert" className="aa-p2-error">{error}</p>:result&&<>
    <div className="aa-p2-mutation-seq">
@@ -146,14 +147,14 @@ export function PeptideSeparationLab(){
  const parsed=samples.map(s=>{try{return separationPrediction(s,pH);}catch(e){return {error:e.message,sequence:s};}});
  const valid=parsed.every(p=>!p.error);
  const choose=(i,value)=>setSamples(prev=>prev.map((x,j)=>j===i?value.toUpperCase():x));
- const width=740,height=310,cx=369,left=95,right=638;
+ const width=740,height=mode==='ief'?335:310,cx=369,left=95,right=638;
  return <section className="aa-mcat-lab aa-p2-lab" aria-label="Virtual peptide electrophoresis and isoelectric focusing lab">
   <span className="aa-label">CHAPTER 4 · PHASE 2 · ELECTROPHORETIC SEPARATION</span>
   <h3>Predict peptide migration from charge and pI</h3>
   <p>Choose three unmodified peptides and a buffer pH. Predict the <strong>direction</strong> of migration in an electric field. Compare conventional electrophoresis with a conceptual isoelectric focusing (IEF) gradient, then examine ion-exchange binding.</p>
   <div className="aa-p2-controls">
    {samples.map((s,i)=><label key={i}>Peptide {i+1} (1–12 residues)<input value={s} maxLength="16" type="text" onChange={e=>choose(i,e.target.value)} autoCapitalize="characters"/></label>)}
-   <label>Buffer pH <strong>{pH.toFixed(1)}</strong><input type="range" min="0" max="14" step=".1" value={pH} onChange={e=>setPH(Number(e.target.value))}/></label>
+   <label>Buffer pH <strong>{pH.toFixed(1)}</strong><PHGradientRange id="aa-separation-buffer-ph" min={0} max={14} step={.1} value={pH} onChange={setPH}/></label>
   </div>
   <div className="aa-p2-view-modes" role="group" aria-label="Choose a separation view">
    <button type="button" className={mode==='gel'?'active':''} aria-pressed={mode==='gel'} onClick={()=>setMode('gel')}>Electrophoresis</button>
@@ -173,6 +174,7 @@ export function PeptideSeparationLab(){
        <text x="72" y="30" fontSize="16" fontWeight="800" fill="#426a56">+ Anode · acidic</text>
        <text x="670" y="30" fontSize="16" fontWeight="800" textAnchor="end" fill="#426a56">− Cathode · basic</text>
        {Array.from({length:9},(_,i)=>i).map(i=><g key={i}><line x1={left+(right-left)*i/8} x2={left+(right-left)*i/8} y1="62" y2="272" stroke="#d1e2d5"/><text x={left+(right-left)*i/8} y="291" textAnchor="middle" fontSize="12" fill="#708d79">{2+i*1.25}</text></g>)}
+       <text x={(left+right)/2} y="320" textAnchor="middle" fontSize="13" fontWeight="700" fill="#436d55">pH gradient (2–12)</text>
       </>}
       {parsed.map((s,i)=>{
        const y=105+i*59;

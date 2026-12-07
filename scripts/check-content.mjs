@@ -855,3 +855,24 @@ assert(chapter4MCATCSS.includes('width:21px;')&&chapter4MCATCSS.includes('height
 assert(aminoMCATUI.includes('fill={phIndicatorColor(selected.pH)}'),'Draggable titration marker uses the correct selected pH color');
 assert(aminoMCATUI.includes('onEquivalentsChange={setEq}')&&aminoMCATUI.includes('<PlotExportToolbar'),'Titration dragging and PNG/SVG export remain available');
 console.log('Topic 4.3 visual consistency checks passed: matching slim pH slider, titration colors, horizontal pH axis, preserved chemistry and exports.');
+
+
+/* Six requested refinements: three matching 0–14 pH sliders and three horizontal chart-axis labels. */
+assert(aminoMCATUI.includes('<PHGradientRange id="aa-peptide-charge-ph" min={0} max={14}'),'Peptide-charge lab uses the shared pH indicator slider');
+assert(aminoMCATUI.includes("onChange={v=>{setPh(v);setGuess('');setChecked(false);setReveal(false);}}"),'Peptide-charge slider still resets predictions on change');
+assert(aminoPhase2UI.includes('<PHGradientRange id="aa-substitution-ph" min={0} max={14}'),'Amino acid substitution lab uses the shared pH indicator slider');
+assert(aminoPhase2UI.includes("onChange={v=>{setPH(v);setReveal(false);setPrediction('');}}"),'Residue-substitution slider still resets the prediction');
+assert(aminoPhase2UI.includes('<PHGradientRange id="aa-separation-buffer-ph" min={0} max={14}'),'Peptide separation lab uses the shared pH indicator slider');
+assert(aminoPhase2UI.includes('onChange={setPH}'),'Peptide separation maintains its pH state updates');
+assert(chapter4MCATCSS.includes('.aa-mcat-controls input.wa-ph-gradient-slider{')&&chapter4MCATCSS.includes('min-height:12px;'),'Peptide-charge form grid cannot stretch its slim indicator slider');
+assert(aminoPhase2CSS.includes('.aa-p2-controls input.wa-ph-gradient-slider{')&&aminoPhase2CSS.includes('min-height:12px;'),'Amino Phase 2 form grid cannot stretch its slim indicator sliders');
+const fractionChartSix=phase2UI.slice(phase2UI.indexOf('function FractionChart'),phase2UI.indexOf('export function PolyproticSpeciesLab'));
+const titrationChartSix=phase2UI.slice(phase2UI.indexOf('function TitrationChart'),phase2UI.indexOf('export function AdvancedTitrationLab'));
+assert(fractionChartSix.includes('>Species fraction (%)</text>')&&fractionChartSix.includes('y={top-9}'),'Distribution chart labels percentage Y-axis horizontally');
+assert(titrationChartSix.includes('>pH</text>')&&titrationChartSix.includes('y={top-8}'),'Triprotic titration Y-axis pH label is horizontal');
+assert(!fractionChartSix.includes('rotate(')&&!titrationChartSix.includes('rotate('),'New chart-axis labels are not rotated');
+const iefChartSix=aminoPhase2UI.slice(aminoPhase2UI.indexOf('export function PeptideSeparationLab'),aminoPhase2UI.indexOf('export function AminoAcidSynthesisConnections'));
+assert(iefChartSix.includes('>pH gradient (2–12)</text>'),'IEF chart labels its x-axis pH gradient');
+assert(iefChartSix.includes("height=mode==='ief'?335:310"),'IEF chart height keeps x-axis title fully visible without affecting gel view');
+assert(phase2UI.includes('stroke={phIndicatorColor((p.pH+series[i].pH)/2)}')&&aminoMCATUI.includes('stroke="url(#aa-mcat-titration-ph-gradient)"'),'Existing titration pH color scales preserved');
+console.log('Six visual refinements passed: 3 matching pH sliders and 3 horizontal plot labels; chemistry and color curves retained.');

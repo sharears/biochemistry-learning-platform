@@ -66,3 +66,37 @@
  .aa-p2-predict input{max-width:none;width:100%;flex-basis:100%}
  .aa-p2-separation-visual{padding:6px}
 }
+
+
+/* Topic 4 residue substitution and peptide separation: preserve the
+ * shared pH-gradient control's slim track inside the 43px input form grid. */
+.aa-p2-controls input.wa-ph-gradient-slider{
+  -webkit-appearance:none;
+  appearance:none;
+  height:12px;
+  min-height:12px;
+  padding:0;
+  margin:12px 0;
+  border:0;
+  border-radius:999px;
+  background-clip:padding-box;
+}
+.aa-p2-controls input.wa-ph-gradient-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:21px;
+  height:21px;
+  margin-top:-4.5px;
+  border:3px solid #fff;
+  border-radius:50%;
+  background:#263b38;
+  box-shadow:0 0 0 1px #425a53,0 2px 5px #0004;
+}
+.aa-p2-controls input.wa-ph-gradient-slider::-moz-range-thumb{
+  width:15px;
+  height:15px;
+  border:3px solid #fff;
+  border-radius:50%;
+  background:#263b38;
+  box-shadow:0 0 0 1px #425a53,0 2px 5px #0004;
+}

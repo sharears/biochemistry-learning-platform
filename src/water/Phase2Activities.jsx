@@ -27,6 +27,7 @@ function FractionChart({system,ph,onPhChange}){
  const lines=model.species.map((_,k)=>data.map((d,i)=>(i===0?'M':'L')+gx(d.pH).toFixed(2)+','+gy(d.fractions[k]).toFixed(2)).join(' '));
  return <div className="wa-p2-graph-wrap">
   <svg viewBox={'0 0 '+w+' '+h} role="group" aria-label={'Fractional abundance of four '+model.label.toLowerCase()+' species over pH 0 to 14, with selected pH marked'} className="wa-p2-graph">
+   <text x={left} y={top-9} textAnchor="start" fontSize="13" fontWeight="700" fill="#4d685b">Species fraction (%)</text>
    {[0,.25,.5,.75,1].map(f=><g key={f}><line x1={left} y1={gy(f)} x2={w-right} y2={gy(f)} stroke="#dfe9e2" strokeWidth="1"/><text x={left-8} y={gy(f)+4} textAnchor="end" fontSize="12" fill="#607967">{(f*100).toFixed(0)}%</text></g>)}
    {Array.from({length:8},(_,i)=>i*2).map(x=><g key={x}><text x={gx(x)} y={h-bottom+21} fontSize="12" textAnchor="middle" fill="#607967">{x}</text></g>)}
    {model.pKas.map((p,i)=><g key={i}><line x1={gx(p)} y1={top} x2={gx(p)} y2={h-bottom} stroke="#97ac9d" strokeDasharray="4 5" strokeWidth="1.2"/><text x={gx(p)+4} y={top+11+i*15} fontSize="12" fill="#61796d">{'pKa'+(i+1)+' '+p.toFixed(2)}</text></g>)}
@@ -99,6 +100,7 @@ function TitrationChart({system,options,selected,onEquivalentsChange}){
  const model=triproticSystems[system];
  return <div className="wa-p2-graph-wrap">
   <svg className="wa-p2-graph" viewBox={'0 0 '+w+' '+h} role="group" aria-label={'Charge-balanced '+model.label.toLowerCase()+' acid titration curve, pH versus 0 to 3.5 moles NaOH per mole of acid'}>
+   <text x={left} y={top-8} textAnchor="start" fontSize="14" fontWeight="700" fill="#476d58">pH</text>
    {[0,2,4,6,8,10,12,14].map(p=><g key={p}><line x1={left} x2={w-right} y1={gy(p)} y2={gy(p)} stroke="#dce9e1"/><text x={left-10} y={gy(p)+4} textAnchor="end" fontSize="12" fill="#657c6d">{p}</text></g>)}
    {[0,.5,1,1.5,2,2.5,3,3.5].map(eq=><text key={eq} x={gx(eq)} y={h-bottom+22} textAnchor="middle" fontSize="12" fill="#657c6d">{eq}</text>)}
    {[1,2,3].map(eq=><g key={eq}><line x1={gx(eq)} x2={gx(eq)} y1={top} y2={h-bottom} stroke="#8aa896" strokeDasharray="4 5"/><text x={gx(eq)+4} y={top+14} fill="#547662" fontSize="11">{eq} eq</text></g>)}

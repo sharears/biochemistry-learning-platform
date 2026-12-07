@@ -120,3 +120,37 @@
   background:#263b38;
   box-shadow:0 0 0 1px #425a53,0 2px 5px #0004;
 }
+
+
+/* Topic 4 peptide-charge slider: match the slim universal-indicator pH control.
+ * The generic input min-height (42px) must not enlarge the gradient range. */
+.aa-mcat-controls input.wa-ph-gradient-slider{
+  -webkit-appearance:none;
+  appearance:none;
+  height:12px;
+  min-height:12px;
+  padding:0;
+  margin:12px 0;
+  border:0;
+  border-radius:999px;
+  background-clip:padding-box;
+}
+.aa-mcat-controls input.wa-ph-gradient-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:21px;
+  height:21px;
+  margin-top:-4.5px;
+  border:3px solid #fff;
+  border-radius:50%;
+  background:#263b38;
+  box-shadow:0 0 0 1px #425a53,0 2px 5px #0004;
+}
+.aa-mcat-controls input.wa-ph-gradient-slider::-moz-range-thumb{
+  width:15px;
+  height:15px;
+  border:3px solid #fff;
+  border-radius:50%;
+  background:#263b38;
+  box-shadow:0 0 0 1px #425a53,0 2px 5px #0004;
+}
