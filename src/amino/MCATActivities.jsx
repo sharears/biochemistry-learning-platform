@@ -1,6 +1,9 @@
 import React,{useMemo,useState} from 'react';
 import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
 import CurveDragTarget from '../water/CurveDragTarget.jsx';
+import {PHGradientRange} from '../water/PHCalculator.jsx';
+import {PH_STOPS,phIndicatorColor} from '../water/phIndicator.js';
+import '../water/water.css';
 import MoleculeViewer from './MoleculeViewer.jsx';
 import {aminoAcids,aminoByLetter,ionizationExamples,netCharge,isoelectricPoint} from './aminoData.js';
 import {TITRATION_CHOICES,alphaStereoByLetter,peptideCharge,peptidePI,normalizePeptide,freeAminoTitration} from './mcatChemistry.js';
@@ -85,7 +88,7 @@ export function ChargePredictionChallenge(){
   <p>Choose a free amino acid and pH. Predict the net charge to two decimal places <strong>before revealing</strong> the independent-site equilibrium model result.</p>
   <div className="aa-mcat-two">
    <label>Amino acid<select value={one} onChange={e=>{setIdx(species.indexOf(e.target.value));setChecked(false);setGuess('');}}>{species.map(k=><option key={k} value={k}>{aminoByLetter[k].name}</option>)}</select></label>
-   <label>Solution pH <strong>{ph.toFixed(1)}</strong><input type="range" min="0" max="14" step=".1" value={ph} onChange={e=>{setPh(Number(e.target.value));setChecked(false);setGuess('');}}/></label>
+   <label>Solution pH <strong>{ph.toFixed(1)}</strong><PHGradientRange id="aa-mcat-charge-prediction-ph" min={0} max={14} step={.1} value={ph} onChange={v=>{setPh(v);setChecked(false);setGuess('');}}/></label>
   </div>
   <form className="aa-mcat-prediction" onSubmit={e=>{e.preventDefault();setChecked(true);}}><label htmlFor="aa-predicted-charge">Average net charge (e.g. −0.90)</label><div><input id="aa-predicted-charge" type="number" step="any" min="-3" max="3" value={guess} onChange={e=>{setGuess(e.target.value);setChecked(false);}}/><button disabled={guess.trim()===''||!Number.isFinite(Number(guess))} type="submit">Check prediction</button></div></form>
   {checked&&<div role="status" className={'aa-mcat-feedback '+(accepted(guess,n,.12)?'good':'try')}><strong>{accepted(guess,n,.12)?'Correct within rounding!':'Compare your prediction with the model.'} Average net charge: {n>=0?'+':''}{n.toFixed(3)}.</strong><p>The protonated α-amino group contributes positive charge, the deprotonated α-carboxyl group contributes negative charge, and ionizable side chains add their population-weighted contributions. A single molecule still has an integer formal charge.</p></div>}
@@ -94,16 +97,20 @@ export function ChargePredictionChallenge(){
 function Curve({one,c,v,b,eq,onEquivalentsChange}){
  const totalSites=ionizationExamples[one].side?3:2,end=totalSites+.5;
  const curve=useMemo(()=>Array.from({length:75},(_,i)=>freeAminoTitration(one,c,v,b,end*i/74)),[one,c,v,b,end]);
- const w=750,h=300,l=46,r=22,t=18,bottom=43;
+ const w=750,h=300,l=58,r=22,t=18,bottom=43;
  const X=x=>l+x/end*(w-l-r),Y=y=>t+(14-Math.max(0,Math.min(14,y)))/14*(h-t-bottom);
  const points=curve.map((s,i)=>(i?'L':'M')+X(s.equivalents).toFixed(1)+' '+Y(s.pH).toFixed(1)).join(' ');
  const selected=freeAminoTitration(one,c,v,b,eq);
- return <div className="aa-mcat-chart-scroller"><svg viewBox={'0 0 '+w+' '+h} role="group" aria-label={'Calculated pH versus NaOH equivalents for '+aminoByLetter[one].name+' fully protonated amino-acid chloride salt'}>
+ return <div className="aa-mcat-chart-scroller"><svg viewBox={'0 0 '+w+' '+h} role="group" aria-label={'Calculated pH versus NaOH equivalents for '+aminoByLetter[one].name+' fully protonated amino-acid chloride salt. The curve is colored by the universal pH indicator scale.'}>
+  <defs><linearGradient id="aa-mcat-titration-ph-gradient" x1="0" y1={Y(14)} x2="0" y2={Y(0)} gradientUnits="userSpaceOnUse">
+    {PH_STOPS.slice().reverse().map(([p,color])=><stop key={p} offset={((14-p)/14*100).toFixed(3)+'%'} stopColor={color}/>)}
+  </linearGradient></defs>
+  <text x="18" y={(t+h-bottom)/2} transform={'rotate(-90 18 '+((t+h-bottom)/2)+')'} textAnchor="middle" fontSize="15" fontWeight="700" fill="#436d55">pH</text>
   {[0,2,4,6,8,10,12,14].map(p=><g key={p}><line x1={l} x2={w-r} y1={Y(p)} y2={Y(p)} stroke="#e1e9e2"/><text x={l-7} y={Y(p)+4} textAnchor="end" fontSize="12" fill="#567963">{p}</text></g>)}
   {Array.from({length:totalSites+1},(_,i)=>i).map(n=><g key={n}><line x1={X(n)} x2={X(n)} y1={t} y2={h-bottom} stroke="#b4d1c0" strokeDasharray="4 5"/><text x={X(n)} y={h-bottom+17} textAnchor="middle" fontSize="12" fill="#5d806b">{n}</text></g>)}
-  <path d={points} fill="none" stroke="#288463" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round"/>
+  <path d={points} fill="none" stroke="url(#aa-mcat-titration-ph-gradient)" strokeWidth="3.8" strokeLinejoin="round" strokeLinecap="round"/>
   <line x1={X(eq)} x2={X(eq)} y1={t} y2={h-bottom} stroke="#264f41" strokeWidth="1.8" strokeDasharray="4 4"/>
-  <circle cx={X(eq)} cy={Y(selected.pH)} r="7" fill="#e2a44a" stroke="#2c7056" strokeWidth="2"/>
+  <circle cx={X(eq)} cy={Y(selected.pH)} r="7" fill={phIndicatorColor(selected.pH)} stroke="#284f41" strokeWidth="2"/>
   <CurveDragTarget left={l} right={w-r} top={t} bottom={h-bottom}
     value={eq} min={0} max={end} step={.05}
     onChange={v=>onEquivalentsChange(Math.round(v*20)/20)}
@@ -111,7 +118,7 @@ function Curve({one,c,v,b,eq,onEquivalentsChange}){
     valueText={eq.toFixed(2)+' NaOH equivalents'}/>
   <text x={w/2} y={h-7} textAnchor="middle" fontSize="14" fontWeight="700" fill="#436d55">NaOH equivalents per mole of amino acid</text>
  </svg><PlotExportToolbar fileBase={'chapter-4-'+one+'-amino-acid-titration'} title={aminoByLetter[one].name+' titration with NaOH'}/>
- <p className="aa-plot-interaction-hint">Click or drag along the curve to change the NaOH equivalents. The external slider stays synchronized.</p>
+ <p className="aa-plot-interaction-hint">Click or drag along the curve to change the NaOH equivalents. The external slider stays synchronized. Curve colors follow the approximate universal pH indicator scale; they do not represent the color of a solution without an indicator.</p>
  </div>;
 }
 export function AminoTitrationLab(){

@@ -839,3 +839,15 @@ assert(glycolysisDiagramV2UI.includes('<PlotExportToolbar'),'Existing glycolysis
 assert(glycolysisExplorerV2UI.includes('the connected details and energy accounting'),'Glycolysis linked controls are explained honestly');
 assert([1,3,5,6,9,14,28].every(n=>topicsForChapter(n).every(t=>!t.implemented)),'Empty textbook chapters remain placeholders, not fake interactive content');
 console.log('Cross-chapter activity organization and export checks passed: filled topics in chapters 2,4,7,8 plus active glycolysis tool; placeholders untouched.');
+
+
+/* Chapter 4, Topic 4.3: keep both pH visuals consistent with Chapter 2. */
+assert(aminoMCATUI.includes('<PHGradientRange id="aa-mcat-charge-prediction-ph"'),'Charge prediction uses the shared universal-indicator pH slider');
+assert(aminoMCATUI.includes('onChange={v=>{setPh(v);setChecked(false);setGuess(\'\');}}'),'Updating the prediction pH resets the revealed/entered answer');
+assert(aminoMCATUI.includes("import {PH_STOPS,phIndicatorColor} from '../water/phIndicator.js';"),'Titration reuses the shared indicator color model');
+assert(aminoMCATUI.includes('id="aa-mcat-titration-ph-gradient"')&&aminoMCATUI.includes('PH_STOPS.slice().reverse()'),'Titration curve has a top-basic/bottom-acidic SVG indicator gradient');
+assert(aminoMCATUI.includes('stroke="url(#aa-mcat-titration-ph-gradient)"'),'Titration curve uses the universal-indicator gradient');
+assert(aminoMCATUI.includes('>pH</text>')&&aminoMCATUI.includes('rotate(-90 18'),'Titration graph has a vertical Y-axis label pH');
+assert(aminoMCATUI.includes('fill={phIndicatorColor(selected.pH)}'),'Draggable titration marker uses the correct selected pH color');
+assert(aminoMCATUI.includes('onEquivalentsChange={setEq}')&&aminoMCATUI.includes('<PlotExportToolbar'),'Titration dragging and PNG/SVG export remain available');
+console.log('Topic 4.3 visual consistency checks passed: prediction slider and titration colors, vertical pH axis, preserved chemistry and exports.');
