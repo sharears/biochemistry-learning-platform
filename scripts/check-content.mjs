@@ -876,3 +876,22 @@ assert(iefChartSix.includes('>pH gradient (2–12)</text>'),'IEF chart labels it
 assert(iefChartSix.includes("height=mode==='ief'?335:310"),'IEF chart height keeps x-axis title fully visible without affecting gel view');
 assert(phase2UI.includes('stroke={phIndicatorColor((p.pH+series[i].pH)/2)}')&&aminoMCATUI.includes('stroke="url(#aa-mcat-titration-ph-gradient)"'),'Existing titration pH color scales preserved');
 console.log('Six visual refinements passed: 3 matching pH sliders and 3 horizontal plot labels; chemistry and color curves retained.');
+
+
+/* Chapter 7 and 8: extend diagram interaction and export consistency to populated content. */
+const carbohydrateLipidUI=readFileSync(new URL('../src/biomolecules/BiomoleculeInteractive.jsx',import.meta.url),'utf8');
+const carbohydrateLipidCSS=readFileSync(new URL('../src/biomolecules/biomolecules.css',import.meta.url),'utf8');
+assert(carbohydrateLipidUI.includes('onToggleAnomer={()=>setAnomer(current=>current===\'alpha\'?\'beta\':\'alpha\')}'),'Haworth C1 direct interaction updates the same state as the anomer dropdown');
+assert(carbohydrateLipidUI.includes('role={c.n===1?\'button\':undefined}')&&carbohydrateLipidUI.includes("event.key==='Enter'||event.key===' '"),'Haworth C1 interaction is accessible to keyboard users');
+assert(carbohydrateLipidUI.includes('className={c.n===1?\'bm-haworth-anomer-target\':undefined}'),'Haworth C1 direct interaction has keyboard-focus styling');
+assert((carbohydrateLipidUI.match(/<CurveDragTarget/g)||[]).length===3,'Lipid packing and two transport concentration bars are directly adjustable');
+assert(carbohydrateLipidUI.includes("setUnsaturation(Math.round(value/10)*10)")&&carbohydrateLipidUI.includes("min={0} max={100} step={10} value={unsaturation}"),'Membrane diagram drag synchronizes the existing percentage slider and respects its step');
+assert(carbohydrateLipidUI.includes("value={outside}")&&carbohydrateLipidUI.includes("value={inside}")&&carbohydrateLipidUI.includes("setOutside(Math.round(value))")&&carbohydrateLipidUI.includes("setInside(Math.round(value))"),'Diagram concentration bars synchronize the two existing mM sliders');
+assert(carbohydrateLipidUI.includes("30 mM</text>")&&carbohydrateLipidUI.includes("0</text>"),'Membrane concentration diagram has numeric units and endpoint labels');
+assert((carbohydrateLipidUI.match(/<PlotExportToolbar/g)||[]).length===9,'All original carbohydrate and lipid SVG export menus are preserved');
+for(const key of ['chapter-7-glycosidic-linkage-','chapter-7-polysaccharide-','chapter-7-glycoconjugate-','chapter-8-membrane-packing-','chapter-8-membrane-transport-','chapter-8-membrane-proteins-']){
+ assert(carbohydrateLipidUI.includes(key),'Diagram export filenames describe their selected state: '+key);
+}
+assert(carbohydrateLipidCSS.includes('height:12px;')&&carbohydrateLipidCSS.includes('min-height:12px;')&&carbohydrateLipidCSS.includes('width:21px;'),'Lipids use the same slim track and thumb dimensions as the pH slider, without pH colors');
+assert(carbohydrateLipidCSS.includes('.bm-figure .wa-curve-drag-target:focus-visible')&&carbohydrateLipidCSS.includes('.bm-haworth-anomer-target:focus-visible'),'Figure keyboard controls have visible focus indicators');
+console.log('Chapters 7 and 8 checks passed: C1 anomer direct interaction, linked membrane and transport controls, slim sliders, annotated concentrations, and nine exportable diagrams.');

@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import './biomolecules.css';
 import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
+import CurveDragTarget from '../water/CurveDragTarget.jsx';
 
 const sugarProfiles={
  glucose:{name:'D-glucose',ring:'D-glucopyranose',positions:['R','L','R','R'],epimer:'Reference configuration: C2 right, C3 left, C4 right, C5 right'},
@@ -26,7 +27,7 @@ function Fischer({profile}){
   <text x="150" y="324" textAnchor="middle" fontSize="10" fill="#6b9380">C2 → C5 configuration</text>
  </svg>;
 }
-function Haworth({profile,anomer}){
+function Haworth({profile,anomer,onToggleAnomer}){
  const {positions}=profile;
  // Conventional D-pyranose OH placements: C2/3/4 Fischer right=down, left=up.
  const carbons=[
@@ -44,7 +45,14 @@ function Haworth({profile,anomer}){
     const lx=c.x+(c.n===4?-13:c.n===1?10:0);
     const endY=c.y+dy;
     const labelY=endY+(dy<0?-5:20);
-    return <g key={c.n}>
+    return <g key={c.n}
+      className={c.n===1?'bm-haworth-anomer-target':undefined}
+      role={c.n===1?'button':undefined}
+      tabIndex={c.n===1?0:undefined}
+      aria-label={c.n===1?'Change anomer at C1 from '+(anomer==='alpha'?'alpha to beta':'beta to alpha'):undefined}
+      onClick={c.n===1?onToggleAnomer:undefined}
+      onKeyDown={c.n===1?(event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onToggleAnomer();}}):undefined}>
+     {c.n===1&&<rect x={c.x-24} y={Math.min(c.y,endY)-20} width="75" height={Math.abs(endY-c.y)+50} rx="9" fill="transparent"/>}
      <circle cx={c.x} cy={c.y} r="4.5" fill="#21674f"/>
      <text x={c.x+(c.n===1?12:c.n===4?-21:9)} y={c.y-3} fontSize="12" fontWeight="750" fill="#21674f">C{c.n}</text>
      <path d={'M'+c.x+' '+c.y+' L'+lx+' '+endY} stroke="#4d9880" strokeWidth="2.7" fill="none"/>
@@ -64,7 +72,7 @@ function SugarStereochemistry(){
    <label>C1 anomer<select value={anomer} onChange={e=>setAnomer(e.target.value)}><option value="alpha">α (down OH)</option><option value="beta">β (up OH)</option></select></label></div>
   </div>
   <div className="bm-figure-grid"><div className="bm-figure"><strong>Open chain · Fischer projection</strong><Fischer profile={chosen}/><PlotExportToolbar noun="diagram" fileBase={'chapter-7-'+sugar+'-fischer'} title={chosen.name+' Fischer projection'}/></div>
-    <div className="bm-figure"><strong>{anomer==='alpha'?'α':'β'}-{chosen.ring} · Haworth schematic</strong><Haworth profile={chosen} anomer={anomer}/><PlotExportToolbar noun="diagram" fileBase={'chapter-7-'+sugar+'-'+anomer+'-haworth'} title={chosen.name+' '+anomer+' Haworth projection'}/></div></div>
+    <div className="bm-figure"><strong>{anomer==='alpha'?'α':'β'}-{chosen.ring} · Haworth schematic</strong><Haworth profile={chosen} anomer={anomer} onToggleAnomer={()=>setAnomer(current=>current==='alpha'?'beta':'alpha')}/><PlotExportToolbar noun="diagram" fileBase={'chapter-7-'+sugar+'-'+anomer+'-haworth'} title={chosen.name+' '+anomer+' Haworth projection'}/><span className="bm-direct-hint">Select the C1 OH group in the diagram to switch between α and β. The anomer selector above stays synchronized.</span></div></div>
   <div className="bm-insight"><strong>What changed?</strong><p>{chosen.epimer}. The {anomer==='alpha'?'alpha':'beta'} anomer has its C1 OH {anomer==='alpha'?'down (trans to C5 CH₂OH)':'up (cis to C5 CH₂OH)'}. D/L remains D in both cases.</p></div>
   <p className="bm-disclaimer">Teaching diagrams of D-aldohexose pyranoses, not measured conformers or equilibrium populations. The Fischer form and Haworth form are related by cyclization; OH orientation is schematic, with several hydrogen atoms omitted.</p>
  </div>;
@@ -93,7 +101,7 @@ function LinkageExplorer(){
    <text x="300" y="116" textAnchor="middle" fontSize="19" fontWeight="800" fill="#92602f">{d.bond}</text>
    <text x="147" y="183" textAnchor="middle" fontSize="12" fill="#648779">{d.start} donor</text>
    <text x="447" y="183" textAnchor="middle" fontSize="12" fill="#648779">{d.end} acceptor</text>
-  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-7-glycosidic-linkage" title={d.name+' glycosidic linkage'}/><span className="bm-figure-caption">Simplified ring connectivity: the bridge denotes an O-glycosidic bond, not a geometric atomic structure.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase={'chapter-7-glycosidic-linkage-'+selected} title={d.name+' glycosidic linkage'}/><span className="bm-figure-caption">Simplified ring connectivity: the bridge denotes an O-glycosidic bond, not a geometric atomic structure.</span></div>
   <div className="bm-result-grid"><div><small>GLYCOSIDIC LINKAGE</small><strong>{d.bond}</strong></div><div><small>REDUCING END?</small><strong>{d.reducing?'Yes':'No'}</strong></div></div>
   <p className="bm-insight">{d.details}</p>
  </div>;
@@ -123,7 +131,7 @@ function PolymerExplorer(){
    <text x="62" y="188" textAnchor="middle" fontSize="12" fill="#648978">nonreducing end</text>
    <text x="574" y="188" textAnchor="middle" fontSize="12" fill="#648978">reducing end</text>
    <text x="320" y="240" textAnchor="middle" fontWeight="700" fontSize="14" fill="#557d6a">Backbone {which==='cellulose'?'β':'α'}(1→4) · {extra.length?'branches α(1→6)':'no branch in this schematic'}</text>
-  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-7-polysaccharide" title={p.name+' polymer diagram'}/></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase={'chapter-7-polysaccharide-'+which} title={p.name+' polymer diagram'}/></div>
   <div className="bm-result-grid"><div><small>LINKAGES</small><strong>{p.linkage}</strong></div><div><small>MAIN ROLE</small><strong>{p.role}</strong></div></div>
   <p className="bm-insight">{p.explain}</p>
   <p className="bm-disclaimer">Eight-residue conceptual backbone; branch count/placement and glucose conformations are illustrative, not a quantitative statement about natural polymer size or branch frequency.</p>
@@ -160,7 +168,7 @@ function GlycoconjugateExplorer(){
     </g>;
    })}
    <text x="325" y="282" textAnchor="middle" fill="#5c7d6d" fontSize="12">{d.anchor}</text>
-  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-7-glycoconjugate" title={d.label+' glycan attachment'}/><span className="bm-figure-caption">Topology schematic only: symbols do not specify glycan monosaccharide composition or exact linkage chemistry.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase={'chapter-7-glycoconjugate-'+kind} title={d.label+' glycan attachment'}/><span className="bm-figure-caption">Topology schematic only: symbols do not specify glycan monosaccharide composition or exact linkage chemistry.</span></div>
   <div className="bm-insight"><strong>{d.label}</strong><p>{d.desc}</p></div>
  </div>;
 }
@@ -232,7 +240,12 @@ function MembranePackingExplorer(){
    })}
    <text x="325" y="19" textAnchor="middle" fontSize="13" fill="#587b6c">Extracellular aqueous space</text>
    <text x="325" y="247" textAnchor="middle" fontSize="13" fill="#587b6c">Cytosolic aqueous space</text>
-  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-8-membrane-packing" title={'Membrane packing, '+unsaturation+' percent unsaturated, '+temperature}/><span className="bm-figure-caption">Cartoon of phospholipid packing; colored heads and tail bends represent composition, not a molecular dynamics simulation.</span></div>
+   <CurveDragTarget left={40} right={610} top={35} bottom={220}
+    min={0} max={100} step={10} value={unsaturation}
+    onChange={value=>setUnsaturation(Math.round(value/10)*10)}
+    label="Set percent of cis-unsaturated tails directly on the membrane diagram"
+    valueText={unsaturation+'% cis-unsaturated tails'}/>
+  </svg><PlotExportToolbar noun="diagram" fileBase={'chapter-8-membrane-packing-'+unsaturation+'pct-'+temperature} title={'Membrane packing, '+unsaturation+' percent unsaturated, '+temperature}/><span className="bm-figure-caption">Click or drag horizontally on the membrane diagram to change the percentage of cis-unsaturated tails. The slider above updates at the same time. Colored heads and tail bends represent composition, not a molecular dynamics simulation.</span></div>
   <div className="bm-insight"><strong>Qualitative interpretation</strong><p>{explanation} {temperature==='cool'?'At lower temperatures, reduced molecular motion favors ordering; cis bends can oppose dense packing.':temperature==='warm'?'At higher temperatures, greater thermal motion tends to increase disorder.':'At an intermediate temperature, lipid composition still strongly influences packing and dynamics.'}</p></div>
   <p className="bm-disclaimer">No numerical fluidity or transition temperature is calculated. Cholesterol, headgroups, hydration and specific lipid mixtures also matter.</p>
  </div>;
@@ -255,10 +268,26 @@ function TransportExplorer(){
    <rect x="301" y="65" width="38" height="130" rx="15" fill="#5f9db7" stroke="#417a9a" strokeWidth="2"/>
    <text x="111" y="55" textAnchor="middle" fill="#316a54" fontSize="17" fontWeight="750">Outside</text><text x="526" y="55" textAnchor="middle" fill="#316a54" fontSize="17" fontWeight="750">Inside</text>
    <text x="111" y="90" textAnchor="middle" fontSize="21" fontWeight="800" fill="#477a60">{outside} mM</text><text x="526" y="90" textAnchor="middle" fontSize="21" fontWeight="800" fill="#477a60">{inside} mM</text>
+   <rect x="38" y="108" width="176" height="13" rx="6" fill="#e1e9e3"/>
+   <rect x="38" y="108" width={176*outside/30} height="13" rx="6" fill="#529f81"/>
+   <rect x="426" y="108" width="176" height="13" rx="6" fill="#e1e9e3"/>
+   <rect x="426" y="108" width={176*inside/30} height="13" rx="6" fill="#529f81"/>
+   <text x="38" y="143" fontSize="11" fill="#628473">0</text><text x="214" y="143" fontSize="11" textAnchor="end" fill="#628473">30 mM</text>
+   <text x="426" y="143" fontSize="11" fill="#628473">0</text><text x="602" y="143" fontSize="11" textAnchor="end" fill="#628473">30 mM</text>
+   <CurveDragTarget left={38} right={214} top={101} bottom={127}
+    min={0} max={30} step={1} value={outside}
+    onChange={value=>setOutside(Math.round(value))}
+    label="Adjust outside solute concentration directly on the outside concentration bar"
+    valueText={outside+' millimolar outside'}/>
+   <CurveDragTarget left={426} right={602} top={101} bottom={127}
+    min={0} max={30} step={1} value={inside}
+    onChange={value=>setInside(Math.round(value))}
+    label="Adjust inside solute concentration directly on the inside concentration bar"
+    valueText={inside+' millimolar inside'}/>
    <text x="320" y="149" textAnchor="middle" fontSize="23" fontWeight="800" fill="white">X</text>
    <text x="320" y="263" textAnchor="middle" fontSize="27" fontWeight="800" fill={type==='active'?'#9b6d34':'#287753'}>{arrow}</text>
    {type==='active'&&<text x="320" y="23" textAnchor="middle" fontSize="13" fontWeight="800" fill="#b17a3b">Energy coupling required (conceptual)</text>}
-  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-8-membrane-transport" title={'Membrane transport, '+type}/><span className="bm-figure-caption">Arrow shows the favored net concentration-driven direction (passive) or the uphill direction that energy coupling could support.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase={'chapter-8-membrane-transport-'+type+'-outside-'+outside+'-inside-'+inside+'mM'} title={'Membrane transport, '+type}/><span className="bm-figure-caption">Click or drag either concentration bar to change outside or inside concentration (0–30 mM); the sliders and direction update together. The arrow shows the favored passive direction or the uphill direction requiring energy coupling.</span></div>
   <div className="bm-result-grid"><div><small>{type==='passive'?'FAVORED NET DIRECTION':'UPHILL TARGET DIRECTION'}</small><strong>{direction}</strong></div><div><small>CONCENTRATION DIFFERENCE</small><strong>{Math.abs(outside-inside)} mM</strong></div></div>
   <div className="bm-insight">{equal?'When concentrations match, there is no net concentration-driven passive flux (though individual molecules continue to move).':type==='passive'?'Passive net movement follows the higher-to-lower concentration gradient; a compatible channel or carrier may facilitate flux, but does not directly force uphill transport.':'Moving X from the lower to the higher concentration requires an energy source, such as ATP or a coupled ion gradient. This is a hypothetical transporter; the diagram does not represent a particular pump.'}</div>
  </div>;
@@ -286,7 +315,7 @@ function MembraneProteinExplorer(){
    {p.kind==='anchored'&&<g><ellipse cx="300" cy="79" rx="88" ry="36" fill="#bedbf3" stroke="#407cae" strokeWidth="3"/>
      <path d="M300 115 L300 163 L321 199" stroke="#b67e42" strokeWidth="7" fill="none" strokeLinecap="round"/>
      <path d="M300 163 L282 199" stroke="#b67e42" strokeWidth="7" fill="none" strokeLinecap="round"/></g>}
-  </svg><PlotExportToolbar noun="diagram" fileBase="chapter-8-membrane-proteins" title={p.label+' membrane protein topology'}/><span className="bm-figure-caption">Membrane topology schematic: not an atomic protein structure, and no unique fold is implied.</span></div>
+  </svg><PlotExportToolbar noun="diagram" fileBase={'chapter-8-membrane-proteins-'+which} title={p.label+' membrane protein topology'}/><span className="bm-figure-caption">Membrane topology schematic: not an atomic protein structure, and no unique fold is implied.</span></div>
   <div className="bm-insight"><strong>{p.label}</strong><p>{p.desc}</p></div>
  </div>;
 }
