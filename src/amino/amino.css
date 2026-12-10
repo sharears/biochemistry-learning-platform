@@ -283,3 +283,40 @@
  .aa-calc-expander{display:none}
  .aa-calc-body{padding:14px}
 }
+
+
+/* Topic 4.1: Fischer scaffold first, followed by readable full-atom 2D and 3D. */
+.aa-fischer-overview{
+  border:1px solid #d3e7d8;
+  border-radius:14px;
+  background:#fff;
+  padding:20px;
+  margin:16px 0 22px;
+  color:#315e4a;
+}
+.aa-fischer-heading h3,.aa-full-structure-heading h3{
+  color:#24674b;
+  font-size:20px;
+  line-height:1.4;
+  margin:8px 0;
+}
+.aa-fischer-heading p,.aa-fischer-footnote,.aa-full-structure-heading p{
+  color:#668674;
+  font-size:14px;
+  line-height:1.75;
+  margin:8px 0 12px;
+}
+.aa-fischer-figure{background:#f7fbf8;border:1px solid #e0ede3;border-radius:12px;padding:10px}
+.aa-fischer-figure svg{display:block;width:100%;height:auto}
+.aa-fischer-footnote{margin:12px 0 0;font-size:13px}
+.aa-full-structure-heading{margin:24px 0 15px}
+.aa-full-structure-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:17px;min-width:0}
+.aa-full-structure-grid>div{min-width:0}
+.aa-full-structure-grid h4{color:#2e7956;font-size:16px;margin:0 0 9px}
+.aa-full-structure-grid .aa-molecule-card{margin-bottom:0}
+.aa-full-structure-grid .aa-mol-canvas svg{max-height:none}
+@media(max-width:560px){
+ .aa-fischer-overview{padding:11px}
+ .aa-fischer-figure{padding:5px}
+ .aa-full-structure-grid .aa-molecule-card{padding:10px}
+}

@@ -895,3 +895,43 @@ for(const key of ['chapter-7-glycosidic-linkage-','chapter-7-polysaccharide-','c
 assert(carbohydrateLipidCSS.includes('height:12px;')&&carbohydrateLipidCSS.includes('min-height:12px;')&&carbohydrateLipidCSS.includes('width:21px;'),'Lipids use the same slim track and thumb dimensions as the pH slider, without pH colors');
 assert(carbohydrateLipidCSS.includes('.bm-figure .wa-curve-drag-target:focus-visible')&&carbohydrateLipidCSS.includes('.bm-haworth-anomer-target:focus-visible'),'Figure keyboard controls have visible focus indicators');
 console.log('Chapters 7 and 8 checks passed: C1 anomer direct interaction, linked membrane and transport controls, slim sliders, annotated concentrations, and nine exportable diagrams.');
+
+
+/* Chapter 4.1: common Fischer scaffold precedes complete 2D/3D structural views. */
+import {moleculeGraphs as chapter41Graphs} from '../src/amino/moleculeGraphs.js';
+import {withExplicitHydrogens,bondedHydrogenCount} from '../src/amino/explicitHydrogens.js';
+const chapter41UI=readFileSync(new URL('../src/amino/AminoChapter.jsx',import.meta.url),'utf8');
+const chapter41Viewer=readFileSync(new URL('../src/amino/MoleculeViewer.jsx',import.meta.url),'utf8');
+const chapter41Fischer=readFileSync(new URL('../src/amino/FischerOverview.jsx',import.meta.url),'utf8');
+assert(chapter41UI.includes('<FischerOverview one={selected}/>'),'Topic 4.1 displays the fixed Fischer scaffold');
+assert(chapter41UI.indexOf('<FischerOverview one={selected}/>')<chapter41UI.indexOf('className="aa-full-structure-grid"'),'Fischer is the first molecular visualization in Topic 4.1');
+assert(chapter41UI.includes('viewMode="2d" hideViewToggle showHydrogens')&&chapter41UI.includes('viewMode="3d" hideViewToggle showHydrogens'),'Both expanded 2D and 3D representations appear together below Fischer');
+assert(chapter41Fischer.includes('const SIDE_CHAINS=')&&'ARNDCQEGHILKMF PSTWYV'.replace(/ /g,'').split('').every(one=>chapter41Fischer.includes(one+":'")),'All 20 amino acids have an explicit condensed side-chain formula in the Fischer overview');
+assert(chapter41Fischer.includes("one==='P'")&&chapter41Fischer.includes("one==='G'"),'Proline and glycine special cases appear in Fischer notes');
+assert(chapter41Viewer.includes('withExplicitHydrogens(data,one)')&&chapter41Viewer.includes('showHydrogens=false'),'Hydrogen expansion is opt-in and does not disturb earlier topic viewers');
+assert(chapter41Viewer.includes('viewMode=null')&&chapter41Viewer.includes("mode==='3d'"),'2D and rotatable 3D modes remain supported');
+assert(chapter41Fischer.includes('<PlotExportToolbar')&&chapter41Viewer.includes('<PlotExportToolbar'),'Fischer, 2D and 3D preserve image exports');
+const chapter41ExpectedH={A:7,R:15,N:8,D:6,C:7,Q:10,E:8,G:5,H:9,I:13,L:13,K:15,M:11,F:11,P:9,S:7,T:9,W:12,Y:11,V:11};
+for(const [one,expected] of Object.entries(chapter41ExpectedH)){
+ const input=chapter41Graphs[one],originalLength=input[0].length;
+ assert(input,'Missing molecular graph for '+one);
+ const [atoms,bonds]=withExplicitHydrogens(input,one);
+ const added=atoms.slice(originalLength);
+ assert.equal(added.length,expected,one+' must show its chemically expected count of bonded hydrogens near neutral pH');
+ assert.deepEqual(atoms.slice(0,originalLength),input[0],one+' retains existing heavy-atom geometry and ordering');
+ assert.deepEqual(bonds.slice(0,input[1].length),input[1],one+' retains existing bonds');
+ for(let i=originalLength;i<atoms.length;i++){
+  assert.equal(atoms[i][0],'H',one+' added atom must be H');
+  assert(atoms[i].slice(2).every(Number.isFinite),one+' added hydrogen coordinates must be finite');
+  const hb=bonds.filter(b=>b[0]===i||b[1]===i);
+  assert.equal(hb.length,1,one+' added H must have exactly one bond');
+  assert.equal(hb[0][2],2,one+' added hydrogen bond is single');
+  assert(hb[0][0]<originalLength,one+' hydrogen bonds to a heavy atom, not another hydrogen');
+ }
+ for(let i=0;i<originalLength;i++){
+  assert.equal(bonds.filter(b=>b[0]===i&&b[1]>=originalLength).length,bondedHydrogenCount(input[0],input[1],i,one),'Hydrogen count matches the valence of heavy atom '+i+' in '+one);
+ }
+}
+assert.equal(bondedHydrogenCount(chapter41Graphs.G[0],chapter41Graphs.G[1],1,'G'),2,'Glycine alpha carbon has two explicit hydrogens');
+assert.equal(bondedHydrogenCount(chapter41Graphs.P[0],chapter41Graphs.P[1],7,'P'),2,'Proline protonated ring nitrogen has two explicit hydrogens');
+console.log('Chapter 4.1 Fischer/2D/3D and explicit-H checks passed for all 20 standard amino acids.');

@@ -2,14 +2,16 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import PlotExportToolbar from '../water/PlotExportToolbar.jsx';
 import {aminoByLetter} from './aminoData.js';
 import {moleculeGraphs} from './moleculeGraphs.js';
+import {withExplicitHydrogens} from './explicitHydrogens.js';
 
-const ELEMENT_COLORS={C:'#607b84',N:'#4974c5',O:'#d95e65',S:'#e7ab4d',Se:'#bc82bf'};
+const ELEMENT_COLORS={C:'#607b84',N:'#4974c5',O:'#d95e65',S:'#e7ab4d',Se:'#bc82bf',H:'#e9eef4'};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const getColor=e=>ELEMENT_COLORS[e]||'#8ba59b';
 const chargeSign=n=>n>0?'+':n<0?'−':'';
-const atomsFor=one=>{
+const atomsFor=(one,showHydrogens=false)=>{
  const data=moleculeGraphs[one]||moleculeGraphs.A;
- return {atoms:data[0],bonds:data[1]};
+ const [atoms,bonds]=showHydrogens?withExplicitHydrogens(data,one):data;
+ return {atoms,bonds};
 };
 function diagram2d(atoms){
  const xs=atoms.map(a=>a[2]),ys=atoms.map(a=>a[3]);
@@ -33,8 +35,9 @@ function diagram3d(atoms,ax,ay,zoom){
 }
 function Atom({p,i,mode,selected,onPick,protonationLabel=null}){
  // Larger atom glyphs in both views, with circles scaled to keep labels clear.
- const [symbol,charge]=p.atom,rad=mode==='3d'?(symbol==='C'?16:18):symbol==='C'?15:17;
- const elementFontSize=symbol==='C'?15:16;
+ const [symbol,charge]=p.atom,isH=symbol==='H';
+ const rad=isH?(mode==='3d'?9:10):mode==='3d'?(symbol==='C'?16:18):symbol==='C'?15:17;
+ const elementFontSize=isH?11:symbol==='C'?15:16;
  const emphasized=Boolean(protonationLabel);
  const badgeWidth=emphasized?Math.max(50,protonationLabel.text.length*13+18):0;
  return <g onClick={()=>onPick(i)} role="button" tabIndex="0"
@@ -48,17 +51,17 @@ function Atom({p,i,mode,selected,onPick,protonationLabel=null}){
   </g>:<g>
    <circle cx={p.x} cy={p.y} r={rad+(selected===i?5:2)} fill={selected===i?'#d3edcf':'transparent'} stroke={selected===i?'#2d946d':'none'} strokeWidth="2"/>
    <circle cx={p.x} cy={p.y} r={rad} fill={getColor(symbol)} stroke="#fff" strokeWidth="1.7"/>
-   {mode==='3d'&&<circle cx={p.x-3} cy={p.y-4} r="3.2" fill="#fff" fillOpacity=".40"/>}
-   <text x={p.x} y={p.y+5} textAnchor="middle" fontSize={elementFontSize} fontWeight="800" fill="#fff">{symbol}</text>
+   {mode==='3d'&&<circle cx={p.x-3} cy={p.y-4} r={isH?2:3.2} fill="#fff" fillOpacity=".40"/>}
+   <text x={p.x} y={p.y+(isH?4:5)} textAnchor="middle" fontSize={elementFontSize} fontWeight="800" fill={isH?'#344b57':'#fff'}>{symbol}</text>
    {charge!==0&&<text x={p.x+rad-1} y={p.y-rad+2} fontSize="15" fill="#2e5960" fontWeight="900">{chargeSign(charge)}</text>}
   </g>}
  </g>;
 }
 function Bond({from,to,bond,mode}){
- const order=bond[2];
+ const order=bond[2],hydrogen=from.atom[0]==='H'||to.atom[0]==='H';
  const dx=to.x-from.x,dy=to.y-from.y,dist=Math.hypot(dx,dy)||1;
  const ox=-dy/dist*3,oy=dx/dist*3;
- const drawLine=(shift,key,width=mode==='3d'?6:3)=><line key={key} x1={from.x+ox*shift} y1={from.y+oy*shift}
+ const drawLine=(shift,key,width=hydrogen?(mode==='3d'?3.3:2.2):mode==='3d'?6:3)=><line key={key} x1={from.x+ox*shift} y1={from.y+oy*shift}
    x2={to.x+ox*shift} y2={to.y+oy*shift} stroke={mode==='3d'?'#97a6a3':'#8ca49d'} strokeWidth={width} strokeLinecap="round"/>;
  if(mode==='3d')return <>{drawLine(0,'main')}</>;
  if(order===4)return <>{drawLine(-1,'a',2.4)}{drawLine(1,'b',2.4)}</>;
@@ -71,12 +74,12 @@ function Bond({from,to,bond,mode}){
  * and rotatable 3D conformers generated from a chemical toolkit.
  * No external API, script, account, or network request required.
  */
-export default function MoleculeViewer({one='A',compact=false,viewMode=null,hideViewToggle=false,protonationLabels=null,maskIdentity=false}){
+export default function MoleculeViewer({one='A',compact=false,viewMode=null,hideViewToggle=false,protonationLabels=null,maskIdentity=false,showHydrogens=false}){
  const [localMode,setLocalMode]=useState('2d'),[angles,setAngles]=useState({x:-0.35,y:0.55});
  const mode=viewMode??localMode;
  const [zoom,setZoom]=useState(1),[selected,setSelected]=useState(null);
  const dragging=useRef(null);
- const {atoms,bonds}=useMemo(()=>atomsFor(one),[one]);
+ const {atoms,bonds}=useMemo(()=>atomsFor(one,showHydrogens),[one,showHydrogens]);
  // Clear selections when changing molecules, including switching from a
  // larger molecule to glycine with fewer indexed atoms.
  useEffect(()=>setSelected(null),[one]);
@@ -111,12 +114,12 @@ export default function MoleculeViewer({one='A',compact=false,viewMode=null,hide
      </svg>
      <span className="aa-mol-watermark">{mode==='3d'?'Computational conformer · drag to rotate':'Atom and bond connectivity · tap atoms'}</span>
    </div>
-   <PlotExportToolbar noun="diagram" fileBase={maskIdentity?'chapter-4-unidentified-amino-acid':('chapter-4-amino-acid-'+amino.one+'-'+mode)} title={maskIdentity?'Unknown amino acid structure':amino.name+' '+mode.toUpperCase()+' structure'}/>
+   <PlotExportToolbar noun="diagram" fileBase={maskIdentity?'chapter-4-unidentified-amino-acid':('chapter-4-amino-acid-'+amino.one+'-'+mode+(showHydrogens?'-all-hydrogens':''))} title={maskIdentity?'Unknown amino acid structure':amino.name+' '+mode.toUpperCase()+' structure'}/>
    <div className="aa-mol-controls">
-     <div className="aa-element-legend"><span><i style={{background:getColor('C')}}/>C</span><span><i style={{background:getColor('N')}}/>N</span><span><i style={{background:getColor('O')}}/>O</span><span><i style={{background:getColor('S')}}/>S</span></div>
+     <div className="aa-element-legend"><span><i style={{background:getColor('C')}}/>C</span><span><i style={{background:getColor('N')}}/>N</span><span><i style={{background:getColor('O')}}/>O</span><span><i style={{background:getColor('S')}}/>S</span>{showHydrogens&&<span><i style={{background:getColor('H')}}/>H</span>}</div>
      {mode==='3d'&&<div className="aa-rotation-buttons"><button onClick={()=>setZoom(z=>clamp(z-.12,.6,1.7))} aria-label="Zoom molecule out">−</button><button onClick={()=>setZoom(z=>clamp(z+.12,.6,1.7))} aria-label="Zoom molecule in">+</button><button onClick={()=>{setAngles({x:-.35,y:.55});setZoom(1);}} title="Reset 3D view">↺</button></div>}
    </div>
-   {safeSelected!==null&&<p className="aa-atom-detail" aria-live="polite">Atom {safeSelected+1}: <strong>{protonationLabels?.[safeSelected]?.text||atoms[safeSelected][0]}</strong>{protonationLabels?.[safeSelected]?' · '+protonationLabels[safeSelected].group:(atoms[safeSelected][1]!==0?' · formal charge '+(atoms[safeSelected][1]>0?'+':'')+atoms[safeSelected][1]:'')} · bonded to {bonds.filter(b=>b[0]===safeSelected||b[1]===safeSelected).length} heavy atom(s). {protonationLabels?'Hydrogens on highlighted ionizable groups are shown in their labels; other hydrogens are implicit.':'Hydrogen atoms are implicit.'}</p>}
-   <p className="aa-mol-disclaimer">{protonationLabels?'Predominant protonation states at the selected pH are shown as labels at the actual titratable atoms. Other hydrogens remain implicit. 3D coordinates do not re-optimize with pH; this is a structural teaching model.':'Free amino acid, illustrated near neutral pH. Hydrogen atoms are implicit; 3D geometry is computational and schematic, not experimental. Titrating groups and peptide-bound residues can have different protonation.'}</p>
+   {safeSelected!==null&&<p className="aa-atom-detail" aria-live="polite">Atom {safeSelected+1}: <strong>{protonationLabels?.[safeSelected]?.text||atoms[safeSelected][0]}</strong>{protonationLabels?.[safeSelected]?' · '+protonationLabels[safeSelected].group:(atoms[safeSelected][1]!==0?' · formal charge '+(atoms[safeSelected][1]>0?'+':'')+atoms[safeSelected][1]:'')} · bonded to {bonds.filter(b=>b[0]===safeSelected||b[1]===safeSelected).length} atom(s). {showHydrogens?'All hydrogens and their bonds are drawn explicitly.':protonationLabels?'Hydrogens on highlighted ionizable groups are shown in their labels; other hydrogens are implicit.':'Hydrogen atoms are implicit.'}</p>}
+   <p className="aa-mol-disclaimer">{showHydrogens?'All bonded hydrogens are shown for the illustrated predominant free-amino-acid ionization state near neutral pH. Original heavy-atom 3D conformers come from a computational model; added hydrogen positions are schematic, not a newly optimized conformer. Protonation can change with pH, and protein-bound residues differ.':protonationLabels?'Predominant protonation states at the selected pH are shown as labels at the actual titratable atoms. Other hydrogens remain implicit. 3D coordinates do not re-optimize with pH; this is a structural teaching model.':'Free amino acid, illustrated near neutral pH. Hydrogen atoms are implicit; 3D geometry is computational and schematic, not experimental. Titrating groups and peptide-bound residues can have different protonation.'}</p>
  </section>;
 }

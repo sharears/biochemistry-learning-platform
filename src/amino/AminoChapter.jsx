@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import MoleculeViewer from './MoleculeViewer.jsx';
+import FischerOverview from './FischerOverview.jsx';
 import SideBySideCompare from './SideBySideCompare.jsx';
 import IonizationStructure from './IonizationStructure.jsx';
 import ChargeCalculation from './ChargeCalculation.jsx';
@@ -123,8 +124,14 @@ function ModificationLab(){
 function TheInteractive({topicId,selected,onSelect,stage}){
  const activities={
   structure:[
-   {id:'browse',title:'Browse amino acid structures',description:'Select a residue to update its connected molecular viewer, then inspect its atoms and bonds.',
-    content:<><ProfilePicker selected={selected} onSelect={onSelect}/><MoleculeViewer one={selected}/></>},
+   {id:'browse',title:'Browse amino acid structures',description:'Start with a fixed Fischer-style backbone and the changing chemical R group, then compare detailed 2D and rotatable 3D structures with all hydrogens visible.',
+    content:<><ProfilePicker selected={selected} onSelect={onSelect}/>
+      <FischerOverview one={selected}/>
+      <div className="aa-full-structure-heading"><span className="aa-label">NEXT · COMPLETE ATOM-AND-BOND VIEWS</span><h3>Compare the detailed 2D and 3D structures</h3><p>Both diagrams update with your amino acid selection. Every hydrogen is drawn with its bond; drag the 3D structure to rotate it.</p></div>
+      <div className="aa-full-structure-grid">
+       <div><h4>2D molecular structure</h4><MoleculeViewer key={'two-'+selected} one={selected} compact viewMode="2d" hideViewToggle showHydrogens/></div>
+       <div><h4>3D molecular structure</h4><MoleculeViewer key={'three-'+selected} one={selected} compact viewMode="3d" hideViewToggle showHydrogens/></div>
+      </div></>},
    {id:'stereo',title:'Challenge stereochemistry',description:'Use Fischer projections to distinguish L/D and R/S configurations.',content:<StereochemistryChallenge/>},
    {id:'synthesis',title:'Explore amino acid synthesis',description:'Compare conceptual Strecker and Gabriel–malonic ester routes and their stereochemical limits.',content:<AminoAcidSynthesisConnections/>}
   ],
