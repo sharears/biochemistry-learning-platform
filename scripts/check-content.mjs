@@ -904,7 +904,7 @@ const chapter41UI=readFileSync(new URL('../src/amino/AminoChapter.jsx',import.me
 const chapter41Viewer=readFileSync(new URL('../src/amino/MoleculeViewer.jsx',import.meta.url),'utf8');
 const chapter41Fischer=readFileSync(new URL('../src/amino/FischerOverview.jsx',import.meta.url),'utf8');
 assert(chapter41UI.includes('<FischerOverview one={selected}/>'),'Topic 4.1 displays the fixed Fischer scaffold');
-assert(chapter41UI.indexOf('<FischerOverview one={selected}/>')<chapter41UI.indexOf('className="aa-full-structure-grid"'),'Fischer is the first molecular visualization in Topic 4.1');
+assert(chapter41UI.indexOf('<FischerOverview one={selected}/>')<chapter41UI.indexOf('<LinkedStructurePair key={selected} one={selected}/>'),'Fischer remains the first molecular visualization in Topic 4.1');
 assert(chapter41UI.includes('viewMode="2d" hideViewToggle showHydrogens')&&chapter41UI.includes('viewMode="3d" hideViewToggle showHydrogens'),'Both expanded 2D and 3D representations appear together below Fischer');
 assert(chapter41Fischer.includes('const SIDE_CHAINS=')&&'ARNDCQEGHILKMF PSTWYV'.replace(/ /g,'').split('').every(one=>chapter41Fischer.includes(one+":'")),'All 20 amino acids have an explicit condensed side-chain formula in the Fischer overview');
 assert(chapter41Fischer.includes("one==='P'")&&chapter41Fischer.includes("one==='G'"),'Proline and glycine special cases appear in Fischer notes');
@@ -935,3 +935,19 @@ for(const [one,expected] of Object.entries(chapter41ExpectedH)){
 assert.equal(bondedHydrogenCount(chapter41Graphs.G[0],chapter41Graphs.G[1],1,'G'),2,'Glycine alpha carbon has two explicit hydrogens');
 assert.equal(bondedHydrogenCount(chapter41Graphs.P[0],chapter41Graphs.P[1],7,'P'),2,'Proline protonated ring nitrogen has two explicit hydrogens');
 console.log('Chapter 4.1 Fischer/2D/3D and explicit-H checks passed for all 20 standard amino acids.');
+
+
+/* Chapter 4.1 follow-up: responsive parallel structure views and shared atom selection. */
+const chapter41CSS=readFileSync(new URL('../src/amino/amino.css',import.meta.url),'utf8');
+assert(chapter41CSS.includes('.aa-full-structure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'),'2D and 3D appear in two columns on wide screens');
+assert(chapter41CSS.includes('@media(max-width:900px)')&&chapter41CSS.includes('.aa-full-structure-grid{grid-template-columns:minmax(0,1fr)}'),'2D and 3D stack on narrow screens');
+const pairSource=chapter41UI.slice(chapter41UI.indexOf('function LinkedStructurePair'),chapter41UI.indexOf('function TheInteractive'));
+assert(pairSource.includes('const [selectedAtom,setSelectedAtom]=useState(null)'),'Linked viewers have one shared selection state');
+assert((pairSource.match(/selectedAtom={selectedAtom} onAtomSelect={setSelectedAtom}/g)||[]).length===2,'Both 2D and 3D views receive the same selection and setter');
+assert(pairSource.includes('viewMode="2d" hideViewToggle showHydrogens')&&pairSource.includes('viewMode="3d" hideViewToggle showHydrogens'),'Both linked views retain all explicit hydrogens');
+assert(chapter41UI.includes('<LinkedStructurePair key={selected} one={selected}/>'),'Changing amino acids resets selected atom by remounting linked pair');
+assert(chapter41Viewer.includes('selectedAtom=null,onAtomSelect=null'),'Viewer supports optional controlled atom selection');
+assert(chapter41Viewer.includes('const activeSelection=onAtomSelect?selectedAtom:selected')&&chapter41Viewer.includes('const pickAtom=onAtomSelect||setSelected'),'Linked selections update the shared index while standalone viewers retain local state');
+assert(chapter41Viewer.includes('onPick={pickAtom}')&&chapter41Viewer.includes('selected={safeSelected}'),'Atom taps and highlights both use the same selected index');
+assert(chapter41Viewer.includes("mode==='3d'")&&chapter41Viewer.includes("setAngles({x:d.angles.x+"),'3D dragging and its rotation state are preserved');
+console.log('Chapter 4.1 linked viewer checks passed: responsive 2-column layout, shared 2D/3D atom highlighting, hydrogen support, and 3D rotation.');

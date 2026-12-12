@@ -49,7 +49,7 @@ function Atom({p,i,mode,selected,onPick,protonationLabel=null}){
      fill="#e0f4e9" stroke={selected===i?"#168360":"#63b08c"} strokeWidth={selected===i?3:2}/>
    <text x={p.x} y={p.y+6} textAnchor="middle" fontSize="18" fontWeight="800" fill="#17684d">{protonationLabel.text}</text>
   </g>:<g>
-   <circle cx={p.x} cy={p.y} r={rad+(selected===i?5:2)} fill={selected===i?'#d3edcf':'transparent'} stroke={selected===i?'#2d946d':'none'} strokeWidth="2"/>
+   <circle cx={p.x} cy={p.y} r={rad+(selected===i?8:2)} fill={selected===i?'#d3edcf':'transparent'} stroke={selected===i?'#17865c':'none'} strokeWidth={selected===i?3:2}/>
    <circle cx={p.x} cy={p.y} r={rad} fill={getColor(symbol)} stroke="#fff" strokeWidth="1.7"/>
    {mode==='3d'&&<circle cx={p.x-3} cy={p.y-4} r={isH?2:3.2} fill="#fff" fillOpacity=".40"/>}
    <text x={p.x} y={p.y+(isH?4:5)} textAnchor="middle" fontSize={elementFontSize} fontWeight="800" fill={isH?'#344b57':'#fff'}>{symbol}</text>
@@ -74,7 +74,7 @@ function Bond({from,to,bond,mode}){
  * and rotatable 3D conformers generated from a chemical toolkit.
  * No external API, script, account, or network request required.
  */
-export default function MoleculeViewer({one='A',compact=false,viewMode=null,hideViewToggle=false,protonationLabels=null,maskIdentity=false,showHydrogens=false}){
+export default function MoleculeViewer({one='A',compact=false,viewMode=null,hideViewToggle=false,protonationLabels=null,maskIdentity=false,showHydrogens=false,selectedAtom=null,onAtomSelect=null}){
  const [localMode,setLocalMode]=useState('2d'),[angles,setAngles]=useState({x:-0.35,y:0.55});
  const mode=viewMode??localMode;
  const [zoom,setZoom]=useState(1),[selected,setSelected]=useState(null);
@@ -83,7 +83,12 @@ export default function MoleculeViewer({one='A',compact=false,viewMode=null,hide
  // Clear selections when changing molecules, including switching from a
  // larger molecule to glycine with fewer indexed atoms.
  useEffect(()=>setSelected(null),[one]);
- const safeSelected=selected!==null&&selected>=0&&selected<atoms.length?selected:null;
+ // A paired viewer can supply a shared atom index; standalone viewers keep
+ // their original local selection behavior. Heavy-atom and hydrogen indices
+ // are deterministic for both 2D and 3D depictions of the same molecule.
+ const activeSelection=onAtomSelect?selectedAtom:selected;
+ const safeSelected=Number.isInteger(activeSelection)&&activeSelection>=0&&activeSelection<atoms.length?activeSelection:null;
+ const pickAtom=onAtomSelect||setSelected;
  const coords=mode==='2d'?diagram2d(atoms):diagram3d(atoms,angles.x,angles.y,zoom);
  const amino=aminoByLetter[one]||aminoByLetter.A;
  const ordered=[...coords.keys()].sort((a,b)=>coords[a].z-coords[b].z);
@@ -110,7 +115,7 @@ export default function MoleculeViewer({one='A',compact=false,viewMode=null,hide
        tabIndex={mode==='3d'?0:undefined} style={{touchAction:mode==='3d'?'none':'auto'}}>
        <rect width="700" height="380" rx="16" fill="#f8fbf9"/>
        <g>{bonds.map((bond,i)=><Bond key={i} from={coords[bond[0]]} to={coords[bond[1]]} bond={bond} mode={mode}/>)}</g>
-       <g>{ordered.map(i=><Atom key={i} i={i} p={coords[i]} mode={mode} selected={safeSelected} onPick={setSelected} protonationLabel={protonationLabels?.[i]}/>)}</g>
+       <g>{ordered.map(i=><Atom key={i} i={i} p={coords[i]} mode={mode} selected={safeSelected} onPick={pickAtom} protonationLabel={protonationLabels?.[i]}/>)}</g>
      </svg>
      <span className="aa-mol-watermark">{mode==='3d'?'Computational conformer · drag to rotate':'Atom and bond connectivity · tap atoms'}</span>
    </div>

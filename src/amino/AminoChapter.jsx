@@ -121,17 +121,31 @@ function ModificationLab(){
   <p>{m.effect}</p><p className="aa-scope">Condensed group formulas are simplified annotations, not full structural drawings. Selenocysteine incorporation differs mechanistically from post-translational modification.</p>
  </div>;
 }
+/**
+ * Both renderers use the same stable atom indices, including appended H atoms.
+ * Selection is stored once so highlighting remains synchronized while the
+ * 3D model rotates. Remount the pair when the selected amino acid changes.
+ */
+function LinkedStructurePair({one}){
+ const [selectedAtom,setSelectedAtom]=useState(null);
+ return <div className="aa-full-structure-grid" aria-label="Linked two-dimensional and three-dimensional amino acid structures">
+  <div><h4>2D molecular structure</h4>
+   <MoleculeViewer one={one} compact viewMode="2d" hideViewToggle showHydrogens
+    selectedAtom={selectedAtom} onAtomSelect={setSelectedAtom}/></div>
+  <div><h4>3D molecular structure</h4>
+   <MoleculeViewer one={one} compact viewMode="3d" hideViewToggle showHydrogens
+    selectedAtom={selectedAtom} onAtomSelect={setSelectedAtom}/></div>
+ </div>;
+}
+
 function TheInteractive({topicId,selected,onSelect,stage}){
  const activities={
   structure:[
-   {id:'browse',title:'Browse amino acid structures',description:'Start with a fixed Fischer-style backbone and the changing chemical R group, then compare detailed 2D and rotatable 3D structures with all hydrogens visible.',
+   {id:'browse',title:'Browse amino acid structures',description:'Start with a fixed Fischer-style backbone and the changing chemical R group, then compare linked 2D and rotatable 3D structures with all hydrogens visible.',
     content:<><ProfilePicker selected={selected} onSelect={onSelect}/>
       <FischerOverview one={selected}/>
-      <div className="aa-full-structure-heading"><span className="aa-label">NEXT · COMPLETE ATOM-AND-BOND VIEWS</span><h3>Compare the detailed 2D and 3D structures</h3><p>Both diagrams update with your amino acid selection. Every hydrogen is drawn with its bond; drag the 3D structure to rotate it.</p></div>
-      <div className="aa-full-structure-grid">
-       <div><h4>2D molecular structure</h4><MoleculeViewer key={'two-'+selected} one={selected} compact viewMode="2d" hideViewToggle showHydrogens/></div>
-       <div><h4>3D molecular structure</h4><MoleculeViewer key={'three-'+selected} one={selected} compact viewMode="3d" hideViewToggle showHydrogens/></div>
-      </div></>},
+      <div className="aa-full-structure-heading"><span className="aa-label">NEXT · LINKED 2D AND 3D VIEWS</span><h3>Compare both structures side by side</h3><p>Select an atom in the 2D view to highlight that same atom in 3D (or select it in 3D to find it in 2D). This includes all explicit hydrogens. Drag the 3D structure to rotate it; the highlight stays on the selected atom.</p></div>
+      <LinkedStructurePair key={selected} one={selected}/></>},
    {id:'stereo',title:'Challenge stereochemistry',description:'Use Fischer projections to distinguish L/D and R/S configurations.',content:<StereochemistryChallenge/>},
    {id:'synthesis',title:'Explore amino acid synthesis',description:'Compare conceptual Strecker and Gabriel–malonic ester routes and their stereochemical limits.',content:<AminoAcidSynthesisConnections/>}
   ],
