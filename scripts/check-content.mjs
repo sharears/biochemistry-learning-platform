@@ -906,8 +906,8 @@ const chapter41Fischer=readFileSync(new URL('../src/amino/FischerOverview.jsx',i
 assert(chapter41UI.includes('<FischerOverview one={selected}/>'),'Topic 4.1 displays the fixed Fischer scaffold');
 assert(chapter41UI.indexOf('<FischerOverview one={selected}/>')<chapter41UI.indexOf('<LinkedStructurePair key={selected} one={selected}/>'),'Fischer remains the first molecular visualization in Topic 4.1');
 assert(chapter41UI.includes('viewMode="2d" hideViewToggle showHydrogens')&&chapter41UI.includes('viewMode="3d" hideViewToggle showHydrogens'),'Both expanded 2D and 3D representations appear together below Fischer');
-assert(chapter41Fischer.includes('const SIDE_CHAINS=')&&'ARNDCQEGHILKMF PSTWYV'.replace(/ /g,'').split('').every(one=>chapter41Fischer.includes(one+":'")),'All 20 amino acids have an explicit condensed side-chain formula in the Fischer overview');
-assert(chapter41Fischer.includes("one==='P'")&&chapter41Fischer.includes("one==='G'"),'Proline and glycine special cases appear in Fischer notes');
+assert(chapter41Fischer.includes('fischerSidechain(one)')&&chapter41Fischer.includes('d.nodes.map')&&chapter41Fischer.includes('d.bonds.map'),'Fischer now draws the side-chain molecular graph instead of a text formula');
+assert(chapter41Fischer.includes('d.proline')&&chapter41Fischer.includes('d.glycine'),'Proline and glycine special cases remain explained in the Fischer overview');
 assert(chapter41Viewer.includes('withExplicitHydrogens(data,one)')&&chapter41Viewer.includes('showHydrogens=false'),'Hydrogen expansion is opt-in and does not disturb earlier topic viewers');
 assert(chapter41Viewer.includes('viewMode=null')&&chapter41Viewer.includes("mode==='3d'"),'2D and rotatable 3D modes remain supported');
 assert(chapter41Fischer.includes('<PlotExportToolbar')&&chapter41Viewer.includes('<PlotExportToolbar'),'Fischer, 2D and 3D preserve image exports');
@@ -951,3 +951,55 @@ assert(chapter41Viewer.includes('const activeSelection=onAtomSelect?selectedAtom
 assert(chapter41Viewer.includes('onPick={pickAtom}')&&chapter41Viewer.includes('selected={safeSelected}'),'Atom taps and highlights both use the same selected index');
 assert(chapter41Viewer.includes("mode==='3d'")&&chapter41Viewer.includes("setAngles({x:d.angles.x+"),'3D dragging and its rotation state are preserved');
 console.log('Chapter 4.1 linked viewer checks passed: responsive 2-column layout, shared 2D/3D atom highlighting, hydrogen support, and 3D rotation.');
+
+
+/* Topic 4.1 R-group structural bonds, branching, carbonyl and aromatic rings. */
+import {fischerSidechain,identifyAminoBackbone} from '../src/amino/fischerSidechain.js';
+const all20Codes='ARNDCQEGHILKMFPSTWYV'.split('');
+assert.equal(all20Codes.length,20);
+for(const one of all20Codes){
+ const source=chapter41Graphs[one];
+ const d=fischerSidechain(one);
+ const backbone=identifyAminoBackbone(source);
+ assert.equal(d.alpha,backbone.alpha,one+' side chain uses the correct alpha carbon');
+ assert(source[0][d.amino][0]==='N'&&source[0][d.carboxyl][0]==='C',one+' keeps the amino and carboxyl group fixed');
+ const selected=new Set(d.nodes.filter(n=>n.index>=0).map(n=>n.index));
+ assert.equal(selected.size,d.nodes.filter(n=>n.index>=0).length,one+' has no duplicated chemical atoms in its side-chain drawing');
+ for(const atom of d.nodes){
+  assert(Number.isFinite(atom.x)&&Number.isFinite(atom.y),one+' side-chain atom has finite SVG coordinates');
+  assert(atom.x>70&&atom.x<730&&atom.y>175&&atom.y<449,one+' side-chain atom fits the highlighted chemical-drawing area');
+ }
+ for(const bond of d.bonds){
+  assert(d.positions.has(bond.from)&&d.positions.has(bond.to),one+' every drawn bond connects two displayed atom positions');
+  assert([2,4].includes(bond.order),one+' bonds are drawn as single or chemical double bonds');
+  assert(bond.from===d.alpha||bond.to===d.alpha||bond.from===d.amino||bond.to===d.amino||
+    (selected.has(bond.from)&&selected.has(bond.to)),one+' every side-chain bond stays within its graph');
+ }
+ if(one!=='G'){
+  assert(d.root!==undefined&&selected.has(d.root),one+' has a connected R-group attachment to the alpha carbon');
+  assert(d.bonds.some(b=>(b.from===d.alpha&&b.to===d.root)||(b.from===d.root&&b.to===d.alpha)),one+' Fischer R group is bonded directly to C-alpha');
+ }else{
+  assert.equal(d.root,undefined,'Glycine side chain has no additional heavy atom');
+  assert.equal(d.nodes.length,1,'Glycine displays H as its entire variable side chain');
+  assert.equal(d.nodes[0].label,'H');
+ }
+}
+const prolineDrawing=fischerSidechain('P');
+assert(prolineDrawing.bonds.some(b=>b.from===prolineDrawing.amino||b.to===prolineDrawing.amino),'Proline side chain visibly closes its ring onto the backbone N');
+for(const one of ['F','Y','H','W']){
+ const drawing=fischerSidechain(one);
+ assert(drawing.bonds.filter(b=>b.order===4).length>=2,one+' aromatic side chain has recognizable alternating double bonds');
+}
+for(const one of ['D','E','N','Q']){
+ const d=fischerSidechain(one);
+ assert(d.bonds.some(b=>b.order===4),one+' side-chain carbonyl C=O must be drawn as a double bond');
+}
+for(const one of ['V','I','L','T']){
+ const d=fischerSidechain(one);
+ assert(d.bonds.some(b=>d.nodes.some(n=>n.index>=0&&d.bonds.filter(bond=>bond.from===n.index||bond.to===n.index).length>=3)),one+' retains branched side-chain connectivity');
+}
+const valineGraph=chapter41Graphs.V[1];
+assert(valineGraph.some(b=>b[0]===3&&b[1]===5&&b[2]===2),'Valine carboxylate must bond to alpha carbon');
+assert(!valineGraph.some(b=>(b[0]===4&&b[1]===5)||(b[0]===5&&b[1]===4)),'Valine carboxylate must not be incorrectly bonded to amino nitrogen');
+assert(chapter41Fischer.includes('The R group is drawn as a flat structural formula')&&chapter41Fischer.includes('full atom-by-atom hydrogen visibility'),'Fischer projection distinguishes chemically connected 2D R-group drawing from all-H molecular views');
+console.log('Fischer connected side-chain diagrams passed: all 20 amino acids, correct alpha attachments, aromatic/double bonds, branching and proline ring.');
