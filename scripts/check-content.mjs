@@ -1003,3 +1003,9 @@ assert(valineGraph.some(b=>b[0]===3&&b[1]===5&&b[2]===2),'Valine carboxylate mus
 assert(!valineGraph.some(b=>(b[0]===4&&b[1]===5)||(b[0]===5&&b[1]===4)),'Valine carboxylate must not be incorrectly bonded to amino nitrogen');
 assert(chapter41Fischer.includes('The R group is drawn as a flat structural formula')&&chapter41Fischer.includes('full atom-by-atom hydrogen visibility'),'Fischer projection distinguishes chemically connected 2D R-group drawing from all-H molecular views');
 console.log('Fischer connected side-chain diagrams passed: all 20 amino acids, correct alpha attachments, aromatic/double bonds, branching and proline ring.');
+
+
+/* The Fischer side-chain heading stays outside the atom/bond drawing region. */
+assert(chapter41Fischer.includes('<text x="30" y="32" fontSize="13" fontWeight="800" fill="#348669" letterSpacing=".5">VARIABLE SIDE CHAIN · CHEMICAL STRUCTURE</text>'),'Fischer variable side-chain heading is in the upper-left reserved area, clear of all 20 R-group structures');
+assert(!chapter41Fischer.includes('<text x="90" y="205"'),'Fischer heading is no longer positioned over the R-group chemical drawing');
+console.log('Fischer side-chain heading placement check passed: label is outside the chemical structure area.');

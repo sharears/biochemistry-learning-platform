@@ -40,7 +40,7 @@ export default function FischerOverview({one='A'}){
     aria-label={'Fixed Fischer-style zwitterionic backbone of '+amino.name+' with the full connected two-dimensional structure of its variable side chain shown below the alpha carbon'}>
     <rect x="3" y="3" width="794" height="494" rx="15" fill="#f7fbf8" stroke="#d9e9df"/>
     <rect x="70" y="179" width="660" height="270" rx="15" fill="#eaf6ee" stroke="#a6d4b7" strokeWidth="1.4"/>
-    <text x="90" y="205" fontSize="13" fontWeight="800" fill="#348669" letterSpacing=".5">VARIABLE SIDE CHAIN · CHEMICAL STRUCTURE</text>
+    <text x="30" y="32" fontSize="13" fontWeight="800" fill="#348669" letterSpacing=".5">VARIABLE SIDE CHAIN · CHEMICAL STRUCTURE</text>
     <g stroke="#5c9c7a" strokeWidth="3.3" strokeLinecap="round">
      <path d="M400 145 V76 M400 145 H305 M400 145 H491"/>
     </g>
