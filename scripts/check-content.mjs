@@ -231,9 +231,9 @@ for(const topic of chapter2Topics)assert(waterUI.includes("if(topicId==='"+topic
 const reusableUI=readFileSync(new URL('../src/biomolecules/BiomoleculeChapter.jsx',import.meta.url),'utf8');
 assert(reusableUI.includes('chapter===2?<WaterInteractive'),'Chapter 2 must use actual interactive lessons');
 const platformUI=readFileSync(new URL('../src/Platform.jsx',import.meta.url),'utf8');
-assert(platformUI.includes('[2,7,8].includes(Number(numberMatch[1]))'),'Chapter 2 chapter routing missing');
-assert(platformUI.includes('[2,7,8].includes(Number(topicMatch[1]))'),'Chapter 2 topic routing missing');
-assert(platformUI.includes('[2,7,8].map(n=>'),'Chapter 2 progress reporting missing');
+assert(platformUI.includes('[2,7,8,11].includes(Number(numberMatch[1]))'),'Chapter 2 chapter routing missing');
+assert(platformUI.includes('[2,7,8,11].includes(Number(topicMatch[1]))'),'Chapter 2 topic routing missing');
+assert(platformUI.includes('[2,7,8,11].map(n=>'),'Chapter 2 progress reporting missing');
 assert(platformUI.includes('/chapters/2/topics/acids-bases-and-ph/practice'),'Practice page must include Chapter 2');
 
 assert.equal(KW_25C,1e-14,'25 C water Kw');
@@ -805,7 +805,7 @@ console.log('Chapter 2 plot export checks passed: five plots, four actions, high
 
 
 /* December 6 cross-chapter navigation clarity and scientific figure export.
- * Exclude planned/empty chapters: only chapters 2, 4, 7, 8 have these active topic components. */
+ * Exclude planned/empty chapters: chapters 2, 4, 7, 8 and 11 have these active topic components. */
 const commonActivityUI=readFileSync(new URL('../src/components/ActivityGuide.jsx',import.meta.url),'utf8');
 const commonActivityCSS=readFileSync(new URL('../src/components/activityGuide.css',import.meta.url),'utf8');
 const aminoLayoutV2UI=readFileSync(new URL('../src/amino/AminoChapter.jsx',import.meta.url),'utf8');
@@ -1009,3 +1009,31 @@ console.log('Fischer connected side-chain diagrams passed: all 20 amino acids, c
 assert(chapter41Fischer.includes('<text x="30" y="32" fontSize="13" fontWeight="800" fill="#348669" letterSpacing=".5">VARIABLE SIDE CHAIN · CHEMICAL STRUCTURE</text>'),'Fischer variable side-chain heading is in the upper-left reserved area, clear of all 20 R-group structures');
 assert(!chapter41Fischer.includes('<text x="90" y="205"'),'Fischer heading is no longer positioned over the R-group chemical drawing');
 console.log('Fischer side-chain heading placement check passed: label is outside the chemical structure area.');
+
+// Chapter 11: complete lesson data, model checks, and live routing.
+import {enzymeLessons,enzymeIntroduction} from '../src/enzymes/enzymeLessons.js';
+import {michaelisMenten,hillRate,inhibitionParameters,phosphorylatedFraction,cleavedFraction,fitError} from '../src/enzymes/enzymeModels.js';
+assert(chapters.find(c=>c.number===11).implemented);
+assert(enzymeIntroduction.length>100);
+assert.equal(topicsForChapter(11).length,8);
+assert.equal(Object.keys(enzymeLessons).length,8);
+for(const topic of topicsForChapter(11)){
+ assert(topic.implemented);
+ const l=enzymeLessons[topic.id];
+ assert(l&&l.intro.length>100&&l.points.length>=5&&l.key.length>=4);
+ assert(l.caseStudy.text.length>70&&l.callout.length>50&&l.explore.length>70);
+ assert(l.questions.length>=3&&l.questions.every(q=>q.options.length===4&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4&&q.why.length>20));
+ assert(l.apply.kind==='choice'?l.apply.options.length===4&&Number.isInteger(l.apply.correct):Number.isFinite(l.apply.answer));
+}
+assert.equal(michaelisMenten(4,4,100),50);
+assert.equal(hillRate(4,4,100,3),50);
+assert.equal(hillRate(2,4,100,2),20);
+assert.deepEqual(inhibitionParameters(4,100,1,'competitive'),{km:8,vmax:100});
+assert.deepEqual(inhibitionParameters(4,100,1,'uncompetitive'),{km:2,vmax:50});
+assert.deepEqual(inhibitionParameters(4,100,1,'noncompetitive'),{km:4,vmax:50});
+assert.equal(phosphorylatedFraction(3,1),.75);
+assert.equal(cleavedFraction(0,5),0);
+assert(Math.abs(cleavedFraction(1,1)-(1-Math.exp(-1)))<1e-10);
+assert(fitError(4,100)<fitError(8,100));
+assert(reusableUI.includes('chapter===11?<EnzymeInteractive'));
+console.log('Chapter 11 checks passed: eight topics, 40 stages, 24 practice questions and eight applications.');

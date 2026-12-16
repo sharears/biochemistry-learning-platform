@@ -7,9 +7,12 @@ import {ActivityGuide} from '../components/ActivityGuide.jsx';
 import WaterInteractive from '../water/WaterInteractive.jsx';
 import {WorkedQuantitativeExamples,GuidedNumericalPractice} from '../water/QuantitativeActivities.jsx';
 import {waterLessons,waterIntroduction} from '../water/waterLessons.js';
-const allLessons={...biomoleculeLessons,2:waterLessons};
-const allIntroductions={...chapterIntroductions,2:waterIntroduction};
+import {enzymeLessons,enzymeIntroduction} from '../enzymes/enzymeLessons.js';
+import EnzymeInteractive from '../enzymes/EnzymeInteractive.jsx';
+const allLessons={...biomoleculeLessons,2:waterLessons,11:enzymeLessons};
+const allIntroductions={...chapterIntroductions,2:waterIntroduction,11:enzymeIntroduction};
 const INTERACTIVE_OVERVIEWS={
+ 11:Object.fromEntries(Object.entries(enzymeLessons).map(([id,lesson])=>[id,{title:'Explore this kinetic or regulatory model',description:lesson.callout}])),
  2:{
   'properties-of-water':{title:'Explore water and hydration',description:'Select a molecular interaction and inspect how water is oriented around nearby molecules.'},
   'noncovalent-interactions':{title:'Compare noncovalent interactions',description:'Choose a contact and examine the governing structural factors; the histidine–glutamate controls work together.'}
@@ -28,7 +31,7 @@ const INTERACTIVE_OVERVIEWS={
  }
 };
 function ChapterInteractive({chapter,topicId,stage}){
- const interactive=chapter===2?<WaterInteractive topicId={topicId}/>:<BiomoleculeInteractive chapter={chapter} topicId={topicId}/>;
+ const interactive=chapter===2?<WaterInteractive topicId={topicId}/>:chapter===11?<EnzymeInteractive topicId={topicId}/>:<BiomoleculeInteractive chapter={chapter} topicId={topicId}/>;
  // Topic 2.2 and 2.3 own their specialized multi-activity maps.
  if(chapter===2&&['acids-bases-and-ph','buffers-in-biology'].includes(topicId))return interactive;
  const item=INTERACTIVE_OVERVIEWS[chapter]?.[topicId];
@@ -150,7 +153,7 @@ export default function BiomoleculeChapter({number,navigate,topicId,stageId}){
  if(!chapter||!lessons)return null;
  if(!topic)return <div className="aa-page bm-chapter">
    <BreadCrumb navigate={navigate} chapter={chapter}/>
-   <div className="aa-chapter-hero"><span className="aa-label">{number===2?'PART I · FOUNDATIONS OF BIOCHEMISTRY':'PART II · STRUCTURE AND FUNCTION OF BIOMOLECULES'}</span><h1>Chapter {number} — {chapter.title}</h1><p>{allIntroductions[number]}</p>
+   <div className="aa-chapter-hero"><span className="aa-label">{number===2?'PART I · FOUNDATIONS OF BIOCHEMISTRY':number===11?'PART III · ENZYMES AND BIOCHEMICAL TECHNIQUES':'PART II · STRUCTURE AND FUNCTION OF BIOMOLECULES'}</span><h1>Chapter {number} — {chapter.title}</h1><p>{allIntroductions[number]}</p>
      <div><span>{topics.length} topics</span><span>Learn · Explore · Practice · Apply · Review</span><span>{completed}/{topics.length*5} stages marked complete</span></div></div>
    <div className="aa-chapter-intro"><h2>Choose a topic</h2><p>Each topic contains guided reading, interactive exploration, practice, application and review. Activities are embedded in the lessons.</p></div>
    <div className="aa-topic-cards">{topics.map(t=><button key={t.id} onClick={()=>visit(t.id)}>
