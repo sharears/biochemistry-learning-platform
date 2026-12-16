@@ -27,7 +27,16 @@ const chapterTopics={
   8:['Fatty acids and lipid classes','Membrane organization','Membrane transport','Membrane proteins'],
   9:['Nucleotide chemistry','DNA and RNA structures','Nucleic acid interactions','Nucleic acid stability'],
   10:['Enzymes and activation energy','Catalytic strategies','Cofactors and coenzymes','Enzyme mechanisms'],
-  11:['Reaction rates and Michaelis–Menten kinetics','Enzyme inhibition','Allosteric regulation','Interpreting kinetic data'],
+  11:[
+    'Reaction rates and Michaelis–Menten kinetics',
+    'Enzyme inhibition',
+    'Regulatory enzymes and their roles',
+    'Allosteric regulation',
+    'Cooperativity and sigmoidal kinetics',
+    'Regulation by covalent modification',
+    'Regulation by proteolytic cleavage',
+    'Interpreting kinetic data'
+  ],
   12:['Separation and purification','Spectroscopy','Electrophoresis and chromatography','Structural biochemistry techniques'],
   13:['Catabolism and anabolism','Pathway organization','Cofactors and metabolic regulation'],
   14:[{id:'overview',title:'Overview of glycolysis'},{id:'glycolysis',title:'Glycolysis reaction pathway'},{id:'regulation',title:'Regulation and energy balance'}],
